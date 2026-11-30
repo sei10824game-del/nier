@@ -41,6 +41,11 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         bones.forEach((n, p) -> { float[] r = rest.get(n); if (r == null) return;
             p.setPos(r[0], r[1], r[2]); p.xRot = r[3]; p.yRot = r[4]; p.zRot = r[5]; p.xScale = p.yScale = p.zScale = 1f; });
         idle(e, limbSwing, limbSwingAmount, age, headYaw, headPitch);
+        // shared life: breathing in the torso, relaxed arm sway when standing still
+        float still = 1f - Math.min(1f, limbSwingAmount * 3f);
+        ModelPart tor = bones.get("torso");
+        if (tor != null) { tor.xRot += Math.sin(age * 0.09f) * 0.025f * still; tor.zRot += Math.sin(age * 0.045f) * 0.012f * still; }
+        for (String a : new String[]{"rightArm", "leftArm"}) { ModelPart ar = bones.get(a); if (ar != null && e.getSkillId() == 0) ar.zRot += (a.equals("rightArm") ? 1 : -1) * (0.035f + Math.sin(age * 0.09f) * 0.02f) * still; }
         AnimClip c = clips.get(e.getSkillId());
         if (c != null) c.apply(bones, rest, e.skillTime + (age - e.tickCount));
     }

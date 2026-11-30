@@ -88,6 +88,7 @@ public abstract class NierUnit extends PathfinderMob {
             cooldowns.replaceAll((k, v) -> Math.max(0, v - 1));
             if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 5 == 0 && !isCasting()) retarget();
+            if (tickCount % 20 == 0) { bossMusic(); if (getTarget() == null && musicOn && tickCount % 200 == 0) stopMusic(); }
         }
     }
 
@@ -113,6 +114,24 @@ public abstract class NierUnit extends PathfinderMob {
         else super.playStepSound(pos, st);
     }
     @Override public float getVoicePitch() { return faction() == Faction.MACHINE ? 1.5f - Math.min(0.7f, getBbHeight() * 0.12f) : super.getVoicePitch(); }
+    // ---- boss music: a vanilla music disc starts when the fight does and is cut when the boss dies ----
+    private boolean musicOn;
+    private net.minecraft.sounds.SoundEvent bossTrack() {
+        var t = new net.minecraft.sounds.SoundEvent[]{net.minecraft.sounds.SoundEvents.MUSIC_DISC_PIGSTEP, net.minecraft.sounds.SoundEvents.MUSIC_DISC_OTHERSIDE,
+                net.minecraft.sounds.SoundEvents.MUSIC_DISC_RELIC, net.minecraft.sounds.SoundEvents.MUSIC_DISC_5};
+        return t[Math.abs(getType().getDescriptionId().hashCode()) % t.length];
+    }
+    private void bossMusic() {
+        if (musicOn || getTarget() == null || bossName() == null) return;
+        musicOn = true; level().playSound(null, getX(), getY(), getZ(), bossTrack(), net.minecraft.sounds.SoundSource.RECORDS, 5f, 1f);
+    }
+    private void stopMusic() {
+        if (!musicOn || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        musicOn = false;
+        var pk = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(net.minecraftforge.registries.ForgeRegistries.SOUND_EVENTS.getKey(bossTrack()), net.minecraft.sounds.SoundSource.RECORDS);
+        for (var p : sl.players()) if (p.distanceToSqr(this) < 128 * 128) p.connection.send(pk);
+    }
+
     /** Extra lives (Goose, Jack...): on lethal damage the unit stands back up at half health. */
     protected int revives() { return 0; }
     private int revivesUsed;
@@ -125,6 +144,7 @@ public abstract class NierUnit extends PathfinderMob {
             return;
         }
         if (!level().isClientSide) {
+            stopMusic();
             net.minecraft.world.phys.Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
             int rgb = faction() == Faction.MACHINE ? Fx.MACHINE_HOT : Fx.YORHA;
             Fx.burst(level(), c, rgb, 18 + (int) (getBbHeight() * 6));
@@ -145,6 +165,7 @@ public abstract class NierUnit extends PathfinderMob {
             if (r.nextInt(4) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 1 + r.nextInt(2)));
             if (r.nextInt(8) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE, 1 + r.nextInt(3)));
         } else if (r.nextInt(3) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET, 1 + r.nextInt(3)));
+        if (faction() == Faction.MACHINE && (boss || r.nextInt(6) == 0)) spawnAtLocation(new net.minecraft.world.item.ItemStack(com.nier.automata.NierAutomata.MACHINE_CORE.get(), boss ? 3 + r.nextInt(3) : 1));
         if (boss) {
             spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 6 + r.nextInt(8)));
             spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 1 + r.nextInt(3)));

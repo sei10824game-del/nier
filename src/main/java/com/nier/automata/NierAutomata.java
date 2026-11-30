@@ -23,6 +23,7 @@ public class NierAutomata {
     public static final String MODID = "nierautomata";
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
+    public static final RegistryObject<Item> MACHINE_CORE = ITEMS.register("machine_core", () -> new Item(new Item.Properties()));
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     @SuppressWarnings({"unchecked", "rawtypes"})

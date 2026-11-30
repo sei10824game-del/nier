@@ -33,6 +33,12 @@ public class AllyModel<T extends AllyUnit> extends NierModel<T> {
         PartDefinition la = torso.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(12, 32).addBox(-1, -2, -1.5f, 3, 12, 3), PartPose.offset(5, -10, 0));
         PartDefinition rl = body.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(24, 32).addBox(-1.5f, 0, -1.5f, 3, 12, 3), PartPose.offset(-2, 0, 0));
         PartDefinition ll = body.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(36, 32).addBox(-1.5f, 0, -1.5f, 3, 12, 3), PartPose.offset(2, 0, 0));
+        // silhouette details reusing the sleeve / torso / leg UV blocks: shoulder pads, belt, boot cuffs
+        ra.addOrReplaceChild("pad", CubeListBuilder.create().texOffs(0, 32).addBox(-3.2f, -3.2f, -2.2f, 5, 2, 4), PartPose.ZERO);
+        la.addOrReplaceChild("pad", CubeListBuilder.create().texOffs(12, 32).addBox(-1.8f, -3.2f, -2.2f, 5, 2, 4), PartPose.ZERO);
+        torso.addOrReplaceChild("belt", CubeListBuilder.create().texOffs(16, 16).addBox(-4.4f, -3f, -2.4f, 8.8f, 1.4f, 4.8f), PartPose.ZERO);
+        rl.addOrReplaceChild("cuff", CubeListBuilder.create().texOffs(24, 32).addBox(-2f, 8f, -2f, 4, 2, 4), PartPose.ZERO);
+        ll.addOrReplaceChild("cuff", CubeListBuilder.create().texOffs(36, 32).addBox(-2f, 8f, -2f, 4, 2, 4), PartPose.ZERO);
         CubeListBuilder pc = CubeListBuilder.create();
         if (pod) pc.texOffs(96, 0).addBox(-2, -3, -3, 4, 5, 6).texOffs(116, 0).addBox(-3, -2, -2, 1, 3, 4).texOffs(116, 0).addBox(2, -2, -2, 1, 3, 4);
         PartDefinition pd = body.addOrReplaceChild("pod", pc, PartPose.offset(-10, -22, 6));
