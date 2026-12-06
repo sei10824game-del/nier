@@ -2,9 +2,9 @@
 
 Minecraft 1.20.1 / Forge 47.3.0 mod adding NieR:Automata + NieR Replicant units as entities (~128 entity types, 30 boss sigils).
 Owner prefs: Japanese, terse answers, no preamble; fidelity to the originals (looks, every attack, forms); effects/animation must be elaborate.
-Branch: `claude/happy-archimedes-2ao4bx` (push there only). Built jar is committed at `dist/nierautomata-0.1.0.jar` (refresh after every build: `cp build/libs/*.jar dist/ && git add -f dist/*.jar`).
+Branch: push to the session's assigned `claude/*` branch (latest work: `claude/dazzling-hopper-g7fqyn`). Built jar is committed at `dist/nierautomata-0.1.0.jar` (refresh after every build: `cp build/libs/*.jar dist/ && git add -f dist/*.jar`).
 
-## Build / verify (JDK 17 at /opt/jdk17 in the cloud box; Gradle wrapper 8.1.1, use `--offline`)
+## Build / verify (JDK 17 at /opt/jdk17; if missing, download Temurin 17 from api.adoptium.net. Gradle wrapper 8.1.1; `--offline` only when ~/.gradle cache exists)
     export JAVA_HOME=/opt/jdk17; ./gradlew build --no-daemon --offline -q     # must print nothing
     python3 tools/check.py                                                    # asset consistency (egg/sigil models, ja lang, textures)
     # dedicated-server start MUST be checked after adding any module (client classes loaded server-side crash it):
@@ -34,3 +34,6 @@ Skin: add to `MachineVariant.Skin`, palette in `SKINS` + `NEED` in `tools/gen/ma
 
 ## Known gaps / ideas
 Per-character hand-drawn textures and richer geometry (hair, skirts, armour); skill animation review from real play; Hansel/Gretel true look; Shahriyar split; Wendy/Hook/Goose exact shapes; dedicated music/sounds; combat balance and natural-spawn tuning (needs real play-testing); Administrators (Automata) and civilians not added.
+
+
+Session log: added Hansel halberd/Gretel dark lance (+rear blind spot x1.5), Hook tail sweep, Goose shade volley, Shahriyar 50% split (small stubby x2). All attack kits are guesses (wiki has no move lists) and untested in-game; dedicated-server start not re-verified (needs run/eula.txt).
