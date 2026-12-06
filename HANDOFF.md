@@ -1,0 +1,36 @@
+# HANDOFF (read this first)
+
+Minecraft 1.20.1 / Forge 47.3.0 mod adding NieR:Automata + NieR Replicant units as entities (~128 entity types, 30 boss sigils).
+Owner prefs: Japanese, terse answers, no preamble; fidelity to the originals (looks, every attack, forms); effects/animation must be elaborate.
+Branch: `claude/happy-archimedes-2ao4bx` (push there only). Built jar is committed at `dist/nierautomata-0.1.0.jar` (refresh after every build: `cp build/libs/*.jar dist/ && git add -f dist/*.jar`).
+
+## Build / verify (JDK 17 at /opt/jdk17 in the cloud box; Gradle wrapper 8.1.1, use `--offline`)
+    export JAVA_HOME=/opt/jdk17; ./gradlew build --no-daemon --offline -q     # must print nothing
+    python3 tools/check.py                                                    # asset consistency (egg/sigil models, ja lang, textures)
+    # dedicated-server start MUST be checked after adding any module (client classes loaded server-side crash it):
+    rm -rf run/world; timeout 150 ./gradlew runServer --no-daemon --offline    # expect "Done (" and no FATAL
+    # client screenshots under Xvfb (dev harness `PreviewDriver`, enabled by -Ppreview):
+    tools/dev/runprev.sh "<id,id|empty=all>" <skillsPerUnit> <distanceFactor>  # writes run/preview/NN_<id>_{idle,sN_a,sN_b}.png
+    python3 tools/dev/sheet.py "*_idle.png" <outPrefix>                        # contact sheets; tools/dev/zoom.py for crops
+(runprev.sh expects `run/world` to exist: create it by starting the server once; it copies it to run/saves/preview.)
+
+## Layout
+- `core/`: `NierUnit` (skills, forms, factions, retarget, revives, boss bar+music, sounds, loot), `Skill`, `NierCombatGoal` (faces target before/while skills), `Fx` (slash/beam/shock/burst/pillar particles), `NierEvents`.
+- `client/`: `NierModel` (bone binding by last path segment, AnimClip clips per skill id, idle breathing), `AnimClip`, `NierRenderer` (form->model, GlowLayer using `<tex>_glow.png`), `PreviewDriver` (dev only).
+- `unit/yorha` 2B/9S/A2/2B Copy; `unit/ally` YoRHa soldiers/8B/22B/64B/heavy, Commander, Operators, Resistance, Anemone, Jackass, Pascal, Devola/Popola, Emil(+Hacked), Pod, Grimoires, Replicant humans (`ReplicantUnit` kits 0-6: Nier brother/father, Kaine, Emil, Shadowlords, King of Facade, Fyra...); `unit/boss` Adam, Eve, Engels, Marx, Hegel (9 spheres w/ own HP), Grun, Simone, Red Girls; `unit/machine` ~60 machine variants driven by `MachineVariant` (arch+size+weapon+skin) and `MachineModules`.
+- Registration: `Modules.ALL` (add new modules there), `NierAutomata` (entities, eggs, sigils, Machine Core, spawn placement).
+- Textures are GENERATED: `tools/gen/*.py` (machine.py = machine archetype specs -> `MachineGeo.java` + textures + lang; ally_common.py; boss_*.py; android_base.py), `tools/boxtex.py` (bevel/detail/face_detail/strands), then `tools/glow.py` (emissive maps) and `python3 tools/lang.py` (merge lang parts). Regenerate all: `cd tools/gen && for f in *.py; do python3 $f; done; cd ../..; python3 tools/glow.py; python3 tools/lang.py`.
+- Data: biome modifiers `data/.../forge/biome_modifier/*.json` (natural spawns), sigil recipes `data/.../recipes/*_sigil.json` (verified loaded: 30).
+
+## Adding a machine variant (fast path)
+Skin: add to `MachineVariant.Skin`, palette in `SKINS` + `NEED` in `tools/gen/machine.py`; variant in `MachineModules` (+ list); name in `NAMES`; spawn-egg item model JSON; run machine.py + lang.py. Parts toggled in the model `idle()` by skin/weapon. Texture sheet too small -> raise arch size in `ARCH[...]`.
+
+## Pitfalls learned
+- Never reference client classes (NierRenderer, models) from a Module class body: put them in a `*Client` helper (dedicated server crashes otherwise).
+- Every entity needs `models/item/<id>_spawn_egg.json` (check.py enforces) and ja/en lang parts.
+- Skill ids must be unique per unit (skillById returns first). Clips are keyed by skill id; bone names must exist in the model (`bind(...)`).
+- Preview harness: NoAI entities; it runs skill ticks manually; Fx particles are server-side only.
+- JVM source encoding is ASCII: avoid non-ASCII literals in Java.
+
+## Known gaps / ideas
+Per-character hand-drawn textures and richer geometry (hair, skirts, armour); skill animation review from real play; Hansel/Gretel true look; Shahriyar split; Wendy/Hook/Goose exact shapes; dedicated music/sounds; combat balance and natural-spawn tuning (needs real play-testing); Administrators (Automata) and civilians not added.
