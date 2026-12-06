@@ -192,8 +192,16 @@ public abstract class MachineUnit extends NierUnit {
         }
         else if ((v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) && src.getSourcePosition() != null
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3) amt *= 1.5f; // blind spot at the back
-        return super.hurt(src, amt);
+        boolean r = super.hurt(src, amt);
+        if (r && !splitDone && v.id().equals("machine_shahriyar") && !level().isClientSide && getHealth() < getMaxHealth() * 0.5f) {
+            splitDone = true; // split into two small cubes at half HP
+            for (int i = 0; i < 2; i++) { var e = MachineModules.SMALL_STUBBY.type.get().create(level());
+                if (e != null) { e.moveTo(getX() + (i * 2 - 1) * 2.5, getY(), getZ(), 0, 0); level().addFreshEntity(e); } }
+            playSound(net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 1f, 0.7f);
+        }
+        return r;
     }
+    private boolean splitDone;
     @Override public boolean causeFallDamage(float d, float m, net.minecraft.world.damagesource.DamageSource s) { return false; }
     @Override public boolean isPushable() { return v.scale() < 2.5f && super.isPushable(); }
 }
