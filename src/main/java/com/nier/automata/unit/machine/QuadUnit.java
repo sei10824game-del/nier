@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 
 /** Medium quadruped: pounce, charging gore, tail-blade whip. */
 public class QuadUnit extends MachineUnit {
-    public static final int POUNCE = 1, CHARGE = 2, TAIL = 3;
+    public static final int POUNCE = 1, CHARGE = 2, TAIL = 3, SHADE_VOLLEY = 4;
 
     public QuadUnit(EntityType<? extends NierUnit> t, Level l, MachineVariant v) { super(t, l, v); }
     @Override public double preferredRange() { return 2.0 * v.scale(); }
@@ -32,6 +32,11 @@ public class QuadUnit extends MachineUnit {
             if (k == 12) { sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.9f); swing(3.4 * s, 300, dmg(1.3), 0.8, true); }
             if (k >= 10 && k <= 15) fx(ParticleTypes.SWEEP_ATTACK, at(-1.5 * s, 0.8 * s, 0), 1, 0.4, 0);
         }).weight(2));
+        if (v.id().equals("machine_goose")) l.add(new Skill(SHADE_VOLLEY, "Shade Volley", 40, 80, 4, 18, (u, t, k) -> {
+            if (k < 12 && k % 3 == 0) fx(ParticleTypes.SOUL, at(1.0 * s, 1.8 * s, 0), 3, 0.4, 0.02);
+            if (k >= 12 && k <= 32 && k % 4 == 0) { sound(SoundEvents.EVOKER_CAST_SPELL, 0.8f, 0.6f);
+                MachineShot.fire(this, at(1.0 * s, 1.8 * s, (k % 8 == 0 ? 0.6 : -0.6) * s), targetPos(t).subtract(at(1.0 * s, 1.8 * s, 0)).normalize().scale(0.5), MachineShot.Kind.HARD_ORB, dmg(0.8), null); }
+        }).weight(3));
         return l;
     }
 }
