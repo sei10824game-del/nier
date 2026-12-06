@@ -190,6 +190,8 @@ public abstract class MachineUnit extends NierUnit {
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) > 0.4) {
             playSound(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, 1f, 1f); amt *= 0.2f;
         }
+        else if ((v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) && src.getSourcePosition() != null
+                && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3) amt *= 1.5f; // blind spot at the back
         return super.hurt(src, amt);
     }
     @Override public boolean causeFallDamage(float d, float m, net.minecraft.world.damagesource.DamageSource s) { return false; }

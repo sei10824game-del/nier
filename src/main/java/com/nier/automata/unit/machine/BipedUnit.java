@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 public class BipedUnit extends MachineUnit {
     private final java.util.List<Vec3> marks = new java.util.ArrayList<>();
     public static final int LIGHTNING = 30, FLAIL = 1, CHARGE = 2, CLUB = 3, SWEEP = 4, COMBO = 5, LASER = 6, JUMP_SLAM = 7, STOMP = 8,
-            ORB_VOLLEY = 9, FIST_SLAM = 10, KICK = 11, SHIELD_BASH = 12;
+            ORB_VOLLEY = 9, FIST_SLAM = 10, KICK = 11, SHIELD_BASH = 12, HALBERD = 13;
 
     public BipedUnit(EntityType<? extends NierUnit> t, Level l, MachineVariant v) { super(t, l, v); }
 
@@ -95,6 +95,15 @@ public class BipedUnit extends MachineUnit {
                 shoot(at(0.8 * s, 1.0 * s, (right ? 0.5 : -0.5) * s), targetPos(t), 0.6, Kind.HARD_ORB, dmg(0.7));
                 sound(SoundEvents.CROSSBOW_SHOOT, 0.7f, 1.2f); }
         }).weight(3));
+        if (v.id().equals("machine_hansel")) l.add(new Skill(HALBERD, "Halberd Thrust", 30, 50, 0, 4 * s, (u, t, k) -> {
+            if (k >= 10 && k < 14) { dash(0.5); swing(3.6 * s, 40, dmg(1.6), 1.4, true); if (k == 10) sound(SoundEvents.TRIDENT_THROW, 0.8f, 0.8f); }
+        }).weight(3));
+        if (v.id().equals("machine_gretel")) l.add(new Skill(ORB_VOLLEY, "Dark Lance", 40, 70, 4, 18, (u, t, k) -> {
+            if (k < 12 && k % 3 == 0) fx(LASER_FX, at(0.8 * s, 1.6 * s, 0), 3, 0.4, 0.02);
+            if (k >= 12 && k <= 32 && k % 4 == 0) { boolean right = (k / 4) % 2 == 0;
+                shoot(at(0.8 * s, 1.0 * s, (right ? 0.5 : -0.5) * s), targetPos(t), 0.55, Kind.HARD_ORB, dmg(0.8));
+                sound(SoundEvents.EVOKER_CAST_SPELL, 0.7f, 0.7f); }
+        }).weight(4));
         return l;
     }
 }
