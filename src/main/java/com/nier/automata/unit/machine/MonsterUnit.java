@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 
 /** Monster Type: hunched bipedal predator with a hinged jaw and claws - bite, claw rake, pounce. */
 public class MonsterUnit extends MachineUnit {
-    public static final int BITE = 1, CLAWS = 2, POUNCE = 3;
+    public static final int BITE = 1, CLAWS = 2, POUNCE = 3, TAIL = 4;
 
     public MonsterUnit(EntityType<? extends NierUnit> t, Level l, MachineVariant v) { super(t, l, v); }
     @Override public double preferredRange() { return 2.2 * v.scale(); }
@@ -31,6 +31,10 @@ public class MonsterUnit extends MachineUnit {
             if (k >= 14 && k < 26) swing(2.6 * s, 160, dmg(1.2), 0.6, true);
             if (!landed && k >= 18 && onGround()) { landed = true; area(position(), 2.8 * s, dmg(1.6), 1.0, true); dust(position(), 20, 0.7 * s); com.nier.automata.core.Fx.shock(level(), position(), 2.5 * s, com.nier.automata.core.Fx.MACHINE_HOT); }
         }).weight(2));
+        if (v.id().equals("machine_hook")) l.add(new Skill(TAIL, "Tail Sweep", 34, 50, 0, 4 * s, (u, t, k) -> {
+            if (k == 12) sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
+            if (k >= 12 && k <= 20) { swing(4 * s, 360, dmg(1.4), 1.2, true); if (k == 14) dust(position(), 25, 0.9 * s); }
+        }).weight(3));
         return l;
     }
 }
