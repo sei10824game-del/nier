@@ -84,6 +84,17 @@ public class TankUnit extends MachineUnit {
                 fx(ParticleTypes.POOF, p, 10, 0.3, 0.05); sound(SoundEvents.PISTON_EXTEND, 1f, 0.6f);
             }
         }).when(u -> level().getEntitiesOfClass(StubbyUnit.class, getBoundingBox().inflate(16)).size() < 4));
+        if (v.skin() == MachineVariant.Skin.GEPPETTO) {   // wiki: pairs of homing rockets, then giant continuous wave cannon
+            l.add(new Skill(20, "Homing Rocket Pairs", 50, 90, 4, 30, (u, t, k) -> {
+                if (k >= 12 && k <= 36 && k % 6 == 0) { for (int i = -1; i <= 1; i += 2) shoot(muzzle(getYRot()).add(fwd(getYRot() + 90).scale(i)), targetPos(t), 0.45, MachineShot.Kind.MISSILE, dmg(0.8)); sound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1f, 0.8f); }
+            }).weight(3));
+            l.add(new Skill(21, "Wave Cannon", 80, 200, 4, 28, (u, t, k) -> {
+                if (k == 0 && t != null) lockYaw = yawTo(t.position());
+                face(lockYaw);
+                if (k < 24 && k % 2 == 0) fx(LASER_FX, muzzle(lockYaw), 4, 0.3, 0);
+                if (k >= 24 && k <= 70) { beam(muzzle(lockYaw), fwd(lockYaw), 28, dmg(0.8), k); if (k % 6 == 0) sound(SoundEvents.BEACON_AMBIENT, 2f, 0.6f); }
+            }).noTurn());
+        }
         return l;
     }
 }

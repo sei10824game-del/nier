@@ -35,6 +35,15 @@ public class MultiLegUnit extends MachineUnit {
         if (v.skin() == MachineVariant.Skin.LOUISE) l.add(new Skill(10, "Tentacle Lash", 36, 50, 0, 7 * s, (u, t, k) -> {
             if (k == 12 || k == 18 || k == 24) { swing(6.5 * s, 200, dmg(1.4), 0.9, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f); com.nier.automata.core.Fx.shock(level(), position(), 5.0 * s, 0x2a1a30); }
         }).weight(3));
+        if (v.skin() == MachineVariant.Skin.LOUISE) {   // wiki: shoots magic orbs, scream deals physical damage
+            l.add(new Skill(11, "Magic Orbs", 40, 80, 4, 20, (u, t, k) -> {
+                if (k >= 12 && k <= 30 && k % 3 == 0) { shoot(at(0, 2.5 * s, 0), targetPos(t), 0.5, MachineShot.Kind.ORB, dmg(0.6)); sound(SoundEvents.BLAZE_SHOOT, 0.6f, 1.2f); }
+            }).weight(3));
+            l.add(new Skill(12, "Scream", 50, 110, 0, 8, (u, t, k) -> {
+                if (k == 20) sound(SoundEvents.GHAST_SCREAM, 2f, 0.5f);
+                if (k >= 22 && k <= 38 && k % 4 == 2) { hit.clear(); ring(position(), (k - 20) * 0.5, dmg(1.1)); }
+            }).weight(2));
+        }
         return l;
     }
 }

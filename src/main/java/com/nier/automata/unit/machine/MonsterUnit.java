@@ -44,6 +44,23 @@ public class MonsterUnit extends MachineUnit {
                     sound(SoundEvents.BLAZE_SHOOT, 0.5f, 1.5f); }
             }).weight(3));
         }
+        if (v.id().equals("machine_jack")) {   // wiki: ground punch (double-jump it), chained dark orbs, earthquakes
+            l.add(new Skill(20, "Ground Punch", 44, 60, 0, 8 * s, (u, t, k) -> {
+                if (k == 22) { dust(position(), 30, 1.2 * s); sound(SoundEvents.GENERIC_EXPLODE, 1f, 0.6f); }
+                if (k >= 22 && k <= 34) ring(position(), (k - 21) * 0.7 * s, dmg(1.4));
+            }).weight(3));
+            l.add(new Skill(21, "Chained Dark Orbs", 46, 90, 4, 20, (u, t, k) -> {
+                if (k >= 12 && k <= 30 && k % 3 == 0) { shoot(at(1.2 * s, 2.4 * s, 0), targetPos(t), 0.45, MachineShot.Kind.ORB, dmg(0.7)); sound(SoundEvents.BLAZE_SHOOT, 0.6f, 0.7f); }
+            }).weight(2));
+        }
+        if (v.id().equals("machine_mourning_mother")) {   // wiki: attacks with Song, Light element
+            l.add(new Skill(22, "Song: Salvation & Ruin", 60, 120, 0, 9, (u, t, k) -> {
+                if (k >= 20 && k % 8 == 4) { ring(position(), (k - 18) * 0.35, dmg(1.0)); hit.clear(); sound(SoundEvents.AMETHYST_BLOCK_CHIME, 2f, 0.6f); }
+            }).weight(2));
+            l.add(new Skill(23, "Song: Enlightenment", 50, 100, 4, 22, (u, t, k) -> {
+                if (k >= 14 && k <= 38 && k % 4 == 2) { shoot(at(0, 3 * s, 0), targetPos(t), 0.5, MachineShot.Kind.HARD_ORB, dmg(0.7)); sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.4f); }
+            }).weight(2));
+        }
         return l;
     }
 }

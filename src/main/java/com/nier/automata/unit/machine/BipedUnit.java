@@ -104,6 +104,17 @@ public class BipedUnit extends MachineUnit {
                 shoot(at(0.8 * s, 1.0 * s, (right ? 0.5 : -0.5) * s), targetPos(t), 0.55, Kind.HARD_ORB, dmg(0.8));
                 sound(SoundEvents.EVOKER_CAST_SPELL, 0.7f, 0.7f); }
         }).weight(4));
+        if (v.skin() == MachineVariant.Skin.KOSHI || v.skin() == MachineVariant.Skin.ROSHI) {   // wiki: frontal cone projectiles, tracking missiles, rapid claws under 1/4 HP
+            l.add(new Skill(20, "Cone Barrage", 44, 80, 4, 22, (u, t, k) -> {
+                if (k == 14 || k == 20 || k == 26) for (int i = -3; i <= 3; i++) shoot(at(0.8 * s, 1.4 * s, 0), targetPos(t).add(fwd(getYRot() + 90).scale(i * 1.2)), 0.5, MachineShot.Kind.ORB, dmg(0.5));
+            }).weight(3));
+            l.add(new Skill(21, "Tracking Missiles", 48, 110, 5, 26, (u, t, k) -> {
+                if (k >= 14 && k <= 30 && k % 4 == 2) { shoot(at(0, 2.2 * s, (k % 8 == 2 ? 1 : -1) * s), targetPos(t), 0.4, MachineShot.Kind.MISSILE, dmg(0.7)); sound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8f, 1f); }
+            }).weight(2));
+            l.add(new Skill(22, "Rapid Claws", 36, 30, 0, 3.2 * s, (u, t, k) -> {
+                if (k == 8 || k == 12 || k == 16 || k == 20) { swing(3.2 * s, 140, dmg(1.2), 0.5, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.2f); }
+            }).weight(4).when(u -> getHealth() < getMaxHealth() * 0.25f));
+        }
         return l;
     }
 }
