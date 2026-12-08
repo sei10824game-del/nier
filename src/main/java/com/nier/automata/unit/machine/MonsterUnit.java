@@ -31,10 +31,19 @@ public class MonsterUnit extends MachineUnit {
             if (k >= 14 && k < 26) swing(2.6 * s, 160, dmg(1.2), 0.6, true);
             if (!landed && k >= 18 && onGround()) { landed = true; area(position(), 2.8 * s, dmg(1.6), 1.0, true); dust(position(), 20, 0.7 * s); com.nier.automata.core.Fx.shock(level(), position(), 2.5 * s, com.nier.automata.core.Fx.MACHINE_HOT); }
         }).weight(2));
-        if (v.id().equals("machine_hook")) l.add(new Skill(TAIL, "Tail Sweep", 34, 50, 0, 4 * s, (u, t, k) -> {
-            if (k == 12) sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
-            if (k >= 12 && k <= 20) { swing(4 * s, 360, dmg(1.4), 1.2, true); if (k == 14) dust(position(), 25, 0.9 * s); }
-        }).weight(3));
+        if (v.id().equals("machine_hook")) {
+            // wiki: telegraphs shockwave by raising an arm (long windup, double-jump over the ring); fires energy orbs at Nier
+            l.add(new Skill(TAIL, "Leg Shockwave", 46, 60, 0, 6 * s, (u, t, k) -> {
+                if (k == 8) sound(SoundEvents.RAVAGER_ROAR, 1f, 0.6f);
+                if (k == 24) { dust(position(), 25, 0.9 * s); com.nier.automata.core.Fx.shock(level(), position(), 6 * s, com.nier.automata.core.Fx.MACHINE_HOT); }
+                if (k >= 24 && k <= 34) ring(position(), (k - 23) * 0.6 * s, dmg(1.3));
+            }).weight(3));
+            l.add(new Skill(5, "Orb Barrage", 40, 90, 4, 18, (u, t, k) -> {
+                if (k >= 10 && k <= 30 && k % 4 == 2) {
+                    shoot(at(1.0 * s, 2.0 * s, 0), targetPos(t), 0.5, k % 8 == 2 ? Kind.HARD_ORB : Kind.ORB, dmg(0.6));
+                    sound(SoundEvents.BLAZE_SHOOT, 0.5f, 1.5f); }
+            }).weight(3));
+        }
         return l;
     }
 }
