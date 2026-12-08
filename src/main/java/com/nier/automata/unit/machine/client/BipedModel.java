@@ -115,6 +115,10 @@ public class BipedModel extends NierModel<MachineUnit> {
 
         clip(SHIELD_BASH, MachineClips.shieldBash(26, 10));
         clip(HALBERD, MachineClips.shieldBash(30, 10));
+
+        clip(20, MachineClips.volley(44, 12, 14, 26, 6, true, "rightArm", "leftArm", "body", "head", -1.55f));
+        clip(21, MachineClips.volley(48, 12, 14, 30, 4, false, "rightArm", "leftArm", "body", "head", -1.55f));
+        clip(22, MachineClips.rake(36, "rightArm", "leftArm", "body", 8, 12, 16, 20));
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {

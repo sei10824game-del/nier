@@ -77,6 +77,24 @@ public class TankModel extends NierModel<MachineUnit> {
             .bone("boom").rot(0, 0, 0, 0).rot(14, 0.6f, 0, 0).rot(19, 0.6f, 0, 0).rot(20, -0.2f, 0, 0, IN).rot(23, 0.6f, 0, 0).rot(26, -0.2f, 0, 0, IN).rot(34, 0, 0, 0)
             .bone("hammer").rot(0, 0, 0, 0).rot(20, 0.3f, 0, 0).rot(22, -0.2f, 0, 0).rot(26, 0.3f, 0, 0).rot(30, 0, 0, 0)
             .bone("hull").rot(0, 0, 0, 0).rot(12, 0.05f, 0, 0).rot(30, 0.05f, 0, 0).rot(40, 0, 0, 0).done());
+
+        // Geppetto Homing Rocket Pairs (20, len50): pods raised, pulses at 12,18,24,30,36
+        AnimClip hr = AnimClip.of(50);
+        AnimClip.Bone hrr = hr.bone("rightPod").rot(0, 0, 0, 0).rot(10, -0.6f, 0, 0).pos(0, 0, 0, 0);
+        AnimClip.Bone hrl = hr.bone("leftPod").rot(0, 0, 0, 0).rot(10, -0.6f, 0, 0).pos(0, 0, 0, 0);
+        for (int f = 12; f <= 36; f += 6) { hrr.pos(f, 0, 0, 1.5f, OUT).rot(f, -0.7f, 0, 0, OUT).pos(f + 2, 0, 0, 0).rot(f + 2, -0.6f, 0, 0);
+            hrl.pos(f, 0, 0, 1.5f, OUT).rot(f, -0.7f, 0, 0, OUT).pos(f + 2, 0, 0, 0).rot(f + 2, -0.6f, 0, 0); }
+        hrr.rot(42, -0.6f, 0, 0).rot(50, 0, 0, 0).pos(50, 0, 0, 0); hrl.rot(42, -0.6f, 0, 0).rot(50, 0, 0, 0).pos(50, 0, 0, 0);
+        hr.bone("turret").rot(0, 0, 0, 0).rot(10, -0.05f, 0, 0).rot(40, -0.05f, 0, 0).rot(50, 0, 0, 0);
+        clip(20, hr);
+        // Geppetto Wave Cannon (21, len80): charge 0-23, continuous beam 24-70
+        clip(21, AnimClip.of(80)
+            .bone("cannon").rot(0, 0, 0, 0).rot(22, 0.1f, 0, 0).rot(70, 0.1f, 0, 0).rot(80, 0, 0, 0)
+                .pos(0, 0, 0, 0).pos(20, 0, 0, 4).pos(24, 0, 0, -2, OUT).pos(70, 0, 0, -2).pos(78, 0, 0, 0)
+                .scale(0, 1, 1, 1).scale(23, 1.3f, 1.3f, 1).scale(25, 1, 1, 1)
+            .bone("rightPod").rot(0, 0, 0, 0).rot(22, 0.3f, 0, 0).rot(70, 0.3f, 0, 0).rot(80, 0, 0, 0)
+            .bone("leftPod").rot(0, 0, 0, 0).rot(22, 0.3f, 0, 0).rot(70, 0.3f, 0, 0).rot(80, 0, 0, 0)
+            .bone("hull").pos(0, 0, 0, 0).pos(24, 0, 0.6f, 0).pos(70, 0, 0.6f, 0).pos(80, 0, 0, 0).done());
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {

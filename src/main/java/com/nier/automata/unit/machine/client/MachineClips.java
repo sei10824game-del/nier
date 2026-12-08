@@ -84,4 +84,35 @@ final class MachineClips {
             .bone("leftArm").rot(0, 0, 0, 0).rot(hit - 1, -0.6f, 0, -0.9f).rot(hit, 0.2f, 0, -0.5f).rot(len, 0, 0, 0)
             .bone("head").rot(0, 0, 0, 0).rot(hit - 1, -0.25f, 0, 0.1f).rot(hit, 0.3f, 0, 0).rot(hit + 7, 0.2f, 0, 0).rot(len, 0, 0, 0).done();
     }
+
+    /** Arms levelled forward from `ready`, recoil at each shot frame first..last (every `step`); `both` = both arms fire together. */
+    public static AnimClip volley(int len, int ready, int first, int last, int step, boolean both, String r, String l, String body, String head, float aim) {
+        AnimClip c = AnimClip.of(len).blend(3);
+        AnimClip.Bone a = c.bone(r).rot(0, 0, 0, 0).rot(ready, aim, 0, 0), b = c.bone(l).rot(0, 0, 0, 0).rot(ready, aim, 0, 0);
+        AnimClip.Bone bd = c.bone(body).rot(0, 0, 0, 0).rot(ready, 0.1f, 0, 0), hd = c.bone(head).rot(0, 0, 0, 0).rot(ready, 0.1f, 0, 0);
+        int n = 0;
+        for (int f = first; f <= last; f += step, n++) {
+            boolean right = n % 2 == 0;
+            if (both || right) a.rot(f, aim - 0.35f, 0, 0, OUT).rot(f + 2, aim, 0, 0);
+            if (both || !right) b.rot(f, aim - 0.35f, 0, 0, OUT).rot(f + 2, aim, 0, 0);
+            bd.rot(f, 0.0f, right ? 0.12f : -0.12f, 0, OUT).rot(f + 2, 0.1f, 0, 0);
+        }
+        a.rot(last + 6, aim, 0, 0).rot(len, 0, 0, 0); b.rot(last + 6, aim, 0, 0).rot(len, 0, 0, 0);
+        bd.rot(last + 6, 0.1f, 0, 0).rot(len, 0, 0, 0); hd.rot(last + 6, 0.1f, 0, 0).rot(len, 0, 0, 0);
+        return c;
+    }
+
+    /** Alternating arm rakes landing on the given frames (right first). */
+    public static AnimClip rake(int len, String r, String l, String body, int... hits) {
+        AnimClip c = AnimClip.of(len).blend(2);
+        AnimClip.Bone a = c.bone(r).rot(0, 0, 0, 0), b = c.bone(l).rot(0, 0, 0, 0), bd = c.bone(body).rot(0, 0, 0, 0);
+        for (int i = 0; i < hits.length; i++) {
+            int h = hits[i]; boolean right = i % 2 == 0; AnimClip.Bone w = right ? a : b; float side = right ? 1 : -1;
+            w.rot(h - 3, -1.8f, 0, 0.4f * side).rot(h, -0.4f, 0, -0.5f * side, OUT).rot(h + 2, -0.5f, 0, -0.4f * side);
+            bd.rot(h - 3, 0, 0.4f * side, 0).rot(h, 0.1f, -0.5f * side, 0, OUT);
+        }
+        int e = hits[hits.length - 1] + 3;
+        a.rot(e, 0, 0, 0).rot(len, 0, 0, 0); b.rot(e, 0, 0, 0).rot(len, 0, 0, 0); bd.rot(e, 0, 0, 0).rot(len, 0, 0, 0);
+        return c;
+    }
 }

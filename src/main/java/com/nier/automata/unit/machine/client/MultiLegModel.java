@@ -54,6 +54,23 @@ public class MultiLegModel extends NierModel<MachineUnit> {
             .bone("panelR").rot(0, 0, 0, 0).rot(9, 0, 1.5f, 0).rot(41, 0, 1.5f, 0).rot(48, 0, 0, 0)
             .bone("panelL").rot(0, 0, 0, 0).rot(9, 0, -1.5f, 0).rot(41, 0, -1.5f, 0).rot(48, 0, 0, 0)
             .bone("head").rot(0, 0, 0, 0).rot(9, 0.2f, 0, 0).rot(41, 0.2f, 0, 0).rot(50, 0, 0, 0).done());
+
+        // Louise Magic Orbs (11, len40): hands thrust forward at 12,15,..30
+        clip(11, AnimClip.of(40).blend(3)
+            .bone("handR").rot(0, 0, 0, 0).rot(10, 0, 0.8f, 0).rot(12, 0, 0.4f, 0, OUT).rot(18, 0, 0.8f, 0).rot(21, 0, 0.4f, 0, OUT).rot(27, 0, 0.8f, 0).rot(30, 0, 0.4f, 0, OUT).rot(40, 0, 0, 0)
+            .bone("handL").rot(0, 0, 0, 0).rot(10, 0, -0.8f, 0).rot(15, 0, -0.4f, 0, OUT).rot(24, 0, -0.4f, 0, OUT).rot(33, 0, -0.8f, 0).rot(40, 0, 0, 0)
+            .bone("armR").rot(0, 0, 0, 0).rot(10, 0, 0, 0.5f).rot(32, 0, 0, 0.5f).rot(40, 0, 0, 0)
+            .bone("armL").rot(0, 0, 0, 0).rot(10, 0, 0, -0.5f).rot(32, 0, 0, -0.5f).rot(40, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(10, -0.15f, 0, 0).rot(32, -0.15f, 0, 0).rot(40, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(10, -0.3f, 0, 0).rot(32, -0.3f, 0, 0).rot(40, 0, 0, 0).done());
+        // Louise Scream (12, len50): head thrown back 0-20, shaking 22-38
+        clip(12, AnimClip.of(50).blend(3)
+            .bone("head").rot(0, 0, 0, 0).rot(18, -0.9f, 0, 0).rot(24, -0.9f, 0.15f, 0).rot(28, -0.9f, -0.15f, 0).rot(32, -0.9f, 0.15f, 0).rot(36, -0.9f, -0.15f, 0).rot(42, -0.5f, 0, 0).rot(50, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(18, -0.4f, 0, 0).rot(24, -0.4f, 0.1f, 0).rot(30, -0.4f, -0.1f, 0).rot(36, -0.4f, 0.1f, 0).rot(42, -0.2f, 0, 0).rot(50, 0, 0, 0)
+            .bone("armR").rot(0, 0, 0, 0).rot(18, 0, 0, 1.2f).rot(40, 0, 0, 1.2f).rot(50, 0, 0, 0)
+            .bone("armL").rot(0, 0, 0, 0).rot(18, 0, 0, -1.2f).rot(40, 0, 0, -1.2f).rot(50, 0, 0, 0)
+            .bone("panelR").rot(0, 0, 0, 0).rot(18, 0, 1.5f, 0).rot(40, 0, 1.5f, 0).rot(50, 0, 0, 0)
+            .bone("panelL").rot(0, 0, 0, 0).rot(18, 0, -1.5f, 0).rot(40, 0, -1.5f, 0).rot(50, 0, 0, 0).done());
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
