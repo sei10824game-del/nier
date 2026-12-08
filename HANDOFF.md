@@ -37,3 +37,8 @@ Per-character hand-drawn textures and richer geometry (hair, skirts, armour); sk
 
 
 Session log: added Hansel halberd/Gretel dark lance (+rear blind spot x1.5), Hook tail sweep, Goose shade volley, Shahriyar 50% split (small stubby x2). All attack kits are guesses (wiki has no move lists) and untested in-game; dedicated-server start not re-verified (needs run/eula.txt).
+
+## Next session (needs Firecrawl MCP)
+Goal: replace guessed attack kits with real ones from wikis/videos. Fandom (nier.fandom.com) blocks curl (Cloudflare) -> use firecrawl_scrape; Fextralife loops on redirects; nicovideo API works (snapshot.search.nicovideo.jp, ext.nicovideo.jp/api/getthumbinfo) but only titles/descriptions.
+Targets (all in unit/machine): Hansel/Gretel (BipedUnit HALBERD / ORB_VOLLEY 'Dark Lance'; blind spot in MachineUnit.hurt), Hook (MonsterUnit TAIL), Goose (QuadUnit SHADE_VOLLEY), Wendy (SphereUnit WHIP), Shahriyar (split at 50% in MachineUnit.hurt -> 2x small stubby). Hansel = blue eyes (skin _silverb), Gretel = red (_silver); source: a niconico commentator's correction only.
+Check skills with grep; build: JAVA_HOME=/opt/jdk17 ./gradlew build --no-daemon -q (no --offline unless cache exists); python3 tools/check.py; then cp build/libs/*.jar dist/ && git add -f dist. Server-start check pending (needs run/eula.txt=true; auto-mode refused creating it).
