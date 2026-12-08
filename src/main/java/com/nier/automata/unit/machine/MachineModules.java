@@ -89,7 +89,7 @@ public final class MachineModules {
         SHADE_MULTI_LIMB = m("machine_shade_multi_limb", "Multi-limb Shade", MachineVariant.Arch.MONSTER, LARGE, NONE, MachineVariant.Skin.SHADE, 2.4f, 2.4f, 2.4f, 220, 16, 0.3, 8),
         WOLF = m("machine_wolf", "Wolf", MachineVariant.Arch.QUAD, SMALL, NONE, MachineVariant.Skin.WOLF, 1.1f, 1f, 1.1f, 24, 5, 0.38, 0),
         SCORPION = m("machine_scorpion", "Scorpion", MachineVariant.Arch.QUAD, SMALL, NONE, MachineVariant.Skin.SCORPION, 1.0f, 1f, 0.8f, 20, 6, 0.3, 2),
-        HANSEL = m("machine_hansel", "Hansel", BIPED, MEDIUM, SHIELD, MachineVariant.Skin.SILVER, 1.8f, 1.2f, 3.2f, 360, 14, 0.25, 14),
+        HANSEL = m("machine_hansel", "Hansel", BIPED, MEDIUM, SHIELD, MachineVariant.Skin.SILVERB, 1.8f, 1.2f, 3.2f, 360, 14, 0.25, 14),
         GRETEL = m("machine_gretel", "Gretel", BIPED, MEDIUM, CLUB, MachineVariant.Skin.SILVER, 1.8f, 1.2f, 3.2f, 360, 16, 0.26, 12),
         ROC = m("machine_roc", "Roc", MachineVariant.Arch.QUAD, LARGE, NONE, MachineVariant.Skin.ROC, 2.8f, 2.8f, 2.8f, 420, 18, 0.36, 8),
         HOOK = m("machine_hook", "Hook", MachineVariant.Arch.MONSTER, LARGE, NONE, MachineVariant.Skin.HOOK, 3.2f, 3f, 3f, 520, 22, 0.28, 10),

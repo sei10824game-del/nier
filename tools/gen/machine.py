@@ -195,6 +195,7 @@ SKINS = {  # plate, dark, steel, eye, glow
     '_wolf': ((150, 112, 72), (84, 60, 40), (210, 190, 160), (255, 220, 80), (255, 200, 80)),
     '_scorpion': ((96, 64, 44), (50, 32, 24), (150, 120, 90), (255, 200, 60), (255, 160, 60)),
     '_silver': ((206, 212, 224), (90, 96, 116), (236, 238, 245), (255, 60, 60), (255, 200, 80)),
+    '_silverb': ((206, 212, 224), (90, 96, 116), (236, 238, 245), (70, 140, 255), (255, 200, 80)),
     '_roc': ((46, 42, 40), (24, 22, 22), (214, 170, 70), (255, 240, 120), (255, 240, 160)),
     '_jack': ((22, 20, 26), (10, 10, 12), (236, 206, 40), (255, 230, 40), (255, 230, 60)),
     '_louise': ((24, 22, 28), (10, 8, 12), (206, 164, 60), (255, 200, 90), (255, 180, 60)),
@@ -209,7 +210,7 @@ SKINS = {  # plate, dark, steel, eye, glow
 
 ARCH_BASE = {'goliath': ((150, 104, 74), (82, 62, 48), (150, 140, 128), (255, 48, 32), (255, 150, 40)),
              'tank': ((190, 170, 128), (98, 86, 62), (160, 154, 140), (255, 48, 32), (255, 150, 40))}
-NEED = {'_beepy': ('stubby',), '_cube': ('goliath',), '_geppetto': ('tank',), '_wendy': ('sphere',), '_hook': ('monster',), '_jack': ('monster',), '_louise': ('multileg',), '_stone': ('sphere', 'monster'), '_silver': ('biped',), '_roc': ('quad',), '_shade': ('shade', 'quad', 'multileg', 'flyer', 'monster'), '_wolf': ('quad',), '_scorpion': ('quad',), '_blue': ('sphere',), '_pale': ('sphere',), '_tier': ('stubby',), '_reverse': ('goliath',), '_samurai': ('stubby',), '_flightw': ('flyer',), '_flightb': ('flyer',), '_bronze': ('stubby',), '_blood': ('stubby',), '_grave': ('stubby',), '_clown': ('biped',), '_dying': ('goliath',), '_monster': ('monster',), '_animal': ('quad',), '_koshi': ('biped',), '_roshi': ('biped',), '_rampage': ('stubby', 'biped'), '_gold': ('stubby', 'goliath', 'tank'), '_hacked': ('stubby', 'biped', 'sphere'), '_burn': ('stubby', 'sphere')}
+NEED = {'_beepy': ('stubby',), '_cube': ('goliath',), '_geppetto': ('tank',), '_wendy': ('sphere',), '_hook': ('monster',), '_jack': ('monster',), '_louise': ('multileg',), '_stone': ('sphere', 'monster'), '_silver': ('biped',), '_silverb': ('biped',), '_roc': ('quad',), '_shade': ('shade', 'quad', 'multileg', 'flyer', 'monster'), '_wolf': ('quad',), '_scorpion': ('quad',), '_blue': ('sphere',), '_pale': ('sphere',), '_tier': ('stubby',), '_reverse': ('goliath',), '_samurai': ('stubby',), '_flightw': ('flyer',), '_flightb': ('flyer',), '_bronze': ('stubby',), '_blood': ('stubby',), '_grave': ('stubby',), '_clown': ('biped',), '_dying': ('goliath',), '_monster': ('monster',), '_animal': ('quad',), '_koshi': ('biped',), '_roshi': ('biped',), '_rampage': ('stubby', 'biped'), '_gold': ('stubby', 'goliath', 'tank'), '_hacked': ('stubby', 'biped', 'sphere'), '_burn': ('stubby', 'sphere')}
 
 def pack(w, boxes):
     # shelf packer; footprint of a box = (2(d+w), d+h)
