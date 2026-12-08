@@ -40,7 +40,7 @@ public class MonsterUnit extends MachineUnit {
             }).weight(3));
             l.add(new Skill(5, "Orb Barrage", 40, 90, 4, 18, (u, t, k) -> {
                 if (k >= 10 && k <= 30 && k % 4 == 2) {
-                    shoot(at(1.0 * s, 2.0 * s, 0), targetPos(t), 0.5, k % 8 == 2 ? Kind.HARD_ORB : Kind.ORB, dmg(0.6));
+                    shoot(at(1.0 * s, 2.0 * s, 0), targetPos(t), 0.5, k % 8 == 2 ? MachineShot.Kind.HARD_ORB : MachineShot.Kind.ORB, dmg(0.6));
                     sound(SoundEvents.BLAZE_SHOOT, 0.5f, 1.5f); }
             }).weight(3));
         }
