@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Sphere machine: rolling ram, bounce slam, orb burst, fin spin; overheats (form 1) and self-destructs at low HP. */
 public class SphereUnit extends MachineUnit {
-    public static final int ROLL = 1, BOUNCE = 2, BURST = 3, FIN_SPIN = 4, SELF_DESTRUCT = 5, DRILL = 6, SAW = 7, WHIP = 8;
+    public static final int ROLL = 1, BOUNCE = 2, BURST = 3, FIN_SPIN = 4, SELF_DESTRUCT = 5, DRILL = 6, SAW = 7, WHIP = 8, EYE_BEAM = 9;
     private Skill selfDestruct;
 
     public SphereUnit(EntityType<? extends NierUnit> t, Level l, MachineVariant v) { super(t, l, v); }
@@ -57,6 +57,12 @@ public class SphereUnit extends MachineUnit {
             if (k < 12 && k % 3 == 0) fx(CHARGE_FX, at(-1.5 * s, 0.6 * s, 0), 3, 0.3, 0);
             if (k == 14 || k == 24) { swing(6.0 * s, 330, dmg(1.6), 0.9, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f); com.nier.automata.core.Fx.shock(level(), position(), 5.0 * s, com.nier.automata.core.Fx.MACHINE_HOT); }
         }).weight(4).when(u -> v.weapon() == MachineVariant.Weapon.LINK));
+        if (v.id().equals("machine_wendy")) l.add(new Skill(EYE_BEAM, "Eye Beam", 70, 160, 4, 30, (u, t, k) -> {   // wiki: fires a beam once HP is low; eye exposed meanwhile
+            if (k == 0) { eyeOpenUntil = tickCount + 90; if (t != null) lockYaw = yawTo(t.position()); }
+            face(lockYaw);
+            if (k < 24 && k % 2 == 0) fx(CHARGE_FX, at(0, 2.2 * s, 0), 4, 0.4, 0);
+            if (k >= 24 && k <= 60) { beam(at(0, 2.2 * s, 0), fwd(lockYaw).add(0, -0.25, 0), 26, dmg(0.9), k); if (k % 6 == 0) sound(SoundEvents.BEACON_AMBIENT, 2f, 0.8f); }
+        }).weight(5).noTurn().when(u -> getHealth() < getMaxHealth() * 0.6f));
         l.add(selfDestruct = new Skill(SELF_DESTRUCT, "Self-Destruct", 50, 0, 0, 999, (u, t, k) -> {
             if (k == 0) { setForm(1); sound(SoundEvents.CREEPER_PRIMED, 1f, 0.6f); }
             fx(ParticleTypes.LARGE_SMOKE, at(0, 0.8 * s, 0), 1, 0.2, 0.02);
@@ -67,5 +73,5 @@ public class SphereUnit extends MachineUnit {
         return l;
     }
 
-    @Override @Nullable protected Skill forcedSkill() { return getHealth() < getMaxHealth() * 0.25f ? selfDestruct : null; }
+    @Override @Nullable protected Skill forcedSkill() { return getHealth() < getMaxHealth() * 0.25f && !v.id().equals("machine_wendy") ? selfDestruct : null; }
 }

@@ -71,6 +71,13 @@ public class SphereModel extends NierModel<MachineUnit> {
         wh.bone("link3").rot(0, 0, 0, 0).rot(12, 0, 0.9f, 0).rot(20, 0, -0.9f, 0).rot(30, 0, 0.6f, 0).rot(44, 0, 0, 0);
         clip(WHIP, wh);
 
+        // Wendy Eye Beam (9, len70): rears up charging 0-23, holds beam 24-60
+        clip(9, AnimClip.of(70).blend(3)
+            .bone("ball").rot(0, 0, 0, 0).rot(22, -0.5f, 0, 0).rot(60, -0.5f, 0, 0).rot(70, 0, 0, 0)
+                .pos(0, 0, 0, 0).pos(22, 0, 2, 0).pos(60, 0, 2, 0).pos(70, 0, 0, 0)
+            .bone("rightFin").rot(0, 0, 0, 0).rot(22, 0, 0, 1.1f).rot(60, 0, 0, 1.1f).rot(70, 0, 0, 0)
+            .bone("leftFin").rot(0, 0, 0, 0).rot(22, 0, 0, -1.1f).rot(60, 0, 0, -1.1f).rot(70, 0, 0, 0).done());
+
         // Self-Destruct: overheating shudder while rushing 0-39, swelling 40-49
         AnimClip sd = AnimClip.of(50).blend(2);
         AnimClip.Bone b = sd.bone("ball").pos(0, 0, 0, 0).scale(0, 1, 1, 1).scale(39, 1.05f, 1.05f, 1.05f).scale(49, 1.5f, 1.5f, 1.5f);

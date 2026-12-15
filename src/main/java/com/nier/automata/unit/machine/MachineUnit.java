@@ -28,6 +28,7 @@ public abstract class MachineUnit extends NierUnit {
     public final MachineVariant v;
     /** Per-cast state, reset when a skill starts. */
     protected final Set<Integer> hit = new HashSet<>();
+    protected int eyeOpenUntil;
     protected Vec3 aim = Vec3.ZERO;
     protected float lockYaw;
     protected boolean landed;
@@ -192,6 +193,7 @@ public abstract class MachineUnit extends NierUnit {
         }
         else if ((v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) && src.getSourcePosition() != null
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3) amt *= 1.5f; // blind spot at the back
+        if (v.id().equals("machine_wendy") && tickCount % 200 < 140 && tickCount > eyeOpenUntil) { playSound(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, 1f, 0.6f); amt *= 0.2f; } // wiki: eye only vulnerable when unshielded
         boolean r = super.hurt(src, amt);
         if (r && !splitDone && v.id().equals("machine_shahriyar") && !level().isClientSide && getHealth() < getMaxHealth() * 0.5f) {
             splitDone = true; // split into two small cubes at half HP
