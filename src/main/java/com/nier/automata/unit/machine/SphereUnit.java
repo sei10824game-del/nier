@@ -60,8 +60,8 @@ public class SphereUnit extends MachineUnit {
         if (v.id().equals("machine_wendy")) l.add(new Skill(EYE_BEAM, "Eye Beam", 70, 160, 4, 30, (u, t, k) -> {   // wiki: fires a beam once HP is low; eye exposed meanwhile
             if (k == 0) { eyeOpenUntil = tickCount + 90; if (t != null) lockYaw = yawTo(t.position()); }
             face(lockYaw);
-            if (k < 24 && k % 2 == 0) fx(CHARGE_FX, at(0, 2.2 * s, 0), 4, 0.4, 0);
-            if (k >= 24 && k <= 60) { beam(at(0, 2.2 * s, 0), fwd(lockYaw).add(0, -0.25, 0), 26, dmg(0.9), k); if (k % 6 == 0) sound(SoundEvents.BEACON_AMBIENT, 2f, 0.8f); }
+            if (k < 24 && k % 2 == 0) fx(CHARGE_FX, at(0, getBbHeight() * 0.6, 0.8 * s), 4, 0.4, 0);
+            if (k >= 24 && k <= 60) { beam(at(0, getBbHeight() * 0.6, 0.8 * s), fwd(lockYaw).add(0, -0.1, 0), 26, dmg(0.9), k); if (k % 6 == 0) sound(SoundEvents.BEACON_AMBIENT, 2f, 0.8f); }
         }).weight(5).noTurn().when(u -> getHealth() < getMaxHealth() * 0.6f));
         l.add(selfDestruct = new Skill(SELF_DESTRUCT, "Self-Destruct", 50, 0, 0, 999, (u, t, k) -> {
             if (k == 0) { setForm(1); sound(SoundEvents.CREEPER_PRIMED, 1f, 0.6f); }
