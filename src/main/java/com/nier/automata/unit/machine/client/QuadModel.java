@@ -45,6 +45,14 @@ public class QuadModel extends NierModel<MachineUnit> {
             .bone("body").rot(0, 0, 0, 0).rot(9, 0, 0.6f, 0).rot(12, 0, -0.9f, 0, OUT).rot(20, 0, -0.3f, 0).rot(26, 0, 0, 0)
             .bone("head").rot(0, 0, 0, 0).rot(9, 0, -0.5f, 0).rot(12, 0, 0.6f, 0).rot(26, 0, 0, 0)
             .bone("tail").rot(0, 0, 0, 0).rot(9, 0, 1.2f, 0.3f).rot(12, 0, -1.4f, -0.3f, OUT).rot(20, 0, -0.5f, 0).rot(26, 0, 0, 0).done());
+
+        // Goose Dark Beam (20, len64): head lowered and thrust forward charging 0-15, held 16-48
+        clip(20, AnimClip.of(64).blend(3)
+            .bone("head").rot(0, 0, 0, 0).rot(14, 0.5f, 0, 0).rot(48, 0.5f, 0, 0).rot(64, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(14, 0.15f, 0, 0).rot(48, 0.15f, 0, 0).rot(64, 0, 0, 0)
+                .pos(0, 0, 0, 0).pos(14, 0, -0.5f, -2).pos(48, 0, -0.5f, -2).pos(64, 0, 0, 0)
+            .bone("legR0").rot(0, 0, 0, 0).rot(14, -0.3f, 0, 0).rot(48, -0.3f, 0, 0).rot(64, 0, 0, 0)
+            .bone("legL0").rot(0, 0, 0, 0).rot(14, -0.3f, 0, 0).rot(48, -0.3f, 0, 0).rot(64, 0, 0, 0).done());
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {

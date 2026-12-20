@@ -90,6 +90,15 @@ public class GoliathUnit extends MachineUnit {
                 if ((k > 28 && onGround()) || k == 46) { landed = true; landTick = k; dust(position(), 50, s); sound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.6f); setDeltaMovement(Vec3.ZERO); } }
             if (landed && k - landTick <= 14) ring(position(), (k - landTick + 1) * 0.6 * s, dmg(1.4));
         }));
+        if (v.skin() == MachineVariant.Skin.CUBE) {   // video: blue cubes flung in volleys, big slow pink orbs
+            l.add(new Skill(31, "Cube Swarm", 50, 80, 4, 26, (u, t, k) -> {
+                if (k >= 12 && k <= 36 && k % 4 == 0) for (int i = -1; i <= 1; i++) shoot(at(0, 3.2 * s, i * 1.5 * s), targetPos(t).add(fwd(getYRot() + 90).scale(i * 1.5)), 0.5, MachineShot.Kind.HARD_ORB, dmg(0.6));
+            }).weight(3));
+            l.add(new Skill(32, "Pink Orb", 56, 120, 5, 30, (u, t, k) -> {
+                if (k < 20 && k % 4 == 0) fx(ParticleTypes.WITCH, at(0, 3.2 * s, 0), 4, 0.5, 0.02);
+                if (k == 20) { shoot(at(0, 3.2 * s, 0), targetPos(t), 0.3, MachineShot.Kind.HARD_ORB, dmg(1.8)); sound(SoundEvents.EVOKER_CAST_SPELL, 1.2f, 0.5f); }
+            }).weight(2));
+        }
         return l;
     }
 }

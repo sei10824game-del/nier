@@ -37,6 +37,12 @@ public class QuadUnit extends MachineUnit {
             if (k >= 12 && k <= 32 && k % 4 == 0) { sound(SoundEvents.EVOKER_CAST_SPELL, 0.8f, 0.6f);
                 MachineShot.fire(this, at(1.0 * s, 1.8 * s, (k % 8 == 0 ? 0.6 : -0.6) * s), targetPos(t).subtract(at(1.0 * s, 1.8 * s, 0)).normalize().scale(0.5), MachineShot.Kind.HARD_ORB, dmg(0.8), null); }
         }).weight(3));
+        if (v.id().equals("machine_goose")) l.add(new Skill(20, "Dark Beam", 64, 120, 4, 28, (u, t, k) -> {   // video: long red beam along the ground from its face
+            if (k == 0 && t != null) lockYaw = yawTo(t.position());
+            face(lockYaw);
+            if (k < 16 && k % 2 == 0) fx(ParticleTypes.SOUL, at(1.6 * s, 1.0 * s, 0), 3, 0.3, 0.02);
+            if (k >= 16 && k <= 48) { float yaw = lockYaw + (k - 32) * 0.9f; beam(at(1.6 * s, 1.0 * s, 0), fwd(yaw).add(0, -0.05, 0), 28, dmg(0.9), k); if (k % 6 == 0) sound(SoundEvents.BEACON_AMBIENT, 2f, 0.5f); }
+        }).weight(3).noTurn());
         return l;
     }
 }

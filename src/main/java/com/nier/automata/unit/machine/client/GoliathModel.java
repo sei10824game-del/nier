@@ -106,6 +106,13 @@ public class GoliathModel extends NierModel<MachineUnit> {
             .bone("rightArm").rot(0, 0, 0, 0).rot(9, 0.8f, 0, 0.2f).rot(14, 0.2f, 0, 0.9f).rot(25, -0.6f, 0, 0.8f).rot(31, -0.6f, 0, 0.8f).rot(32, 0.2f, 0, 1.2f, IN).rot(60, 0, 0, 0)
             .bone("leftArm").rot(0, 0, 0, 0).rot(9, 0.8f, 0, -0.2f).rot(14, 0.2f, 0, -0.9f).rot(25, -0.6f, 0, -0.8f).rot(31, -0.6f, 0, -0.8f).rot(32, 0.2f, 0, -1.2f, IN).rot(60, 0, 0, 0)
             .bone("head").rot(0, 0, 0, 0).rot(9, 0.2f, 0, 0).rot(14, -0.4f, 0, 0).rot(25, 0.3f, 0, 0).rot(32, 0.45f, 0, 0, IN).rot(60, 0, 0, 0).done());
+
+        clip(31, MachineClips.volley(50, 10, 12, 36, 4, true, "rightArm", "leftArm", "body", "head", -1.4f));
+        // Pink Orb (32, len56): both arms raised and cupped 0-20, thrown forward at 20
+        clip(32, AnimClip.of(56).blend(3)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(18, -2.4f, 0, 0.4f).rot(20, -2.4f, 0, 0.4f).rot(22, -1.2f, 0, 0, OUT).rot(34, -1.2f, 0, 0).rot(56, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(18, -2.4f, 0, -0.4f).rot(20, -2.4f, 0, -0.4f).rot(22, -1.2f, 0, 0, OUT).rot(34, -1.2f, 0, 0).rot(56, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(18, -0.2f, 0, 0).rot(22, 0.15f, 0, 0, OUT).rot(56, 0, 0, 0).done());
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {

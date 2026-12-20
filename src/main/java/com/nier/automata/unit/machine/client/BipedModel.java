@@ -119,6 +119,18 @@ public class BipedModel extends NierModel<MachineUnit> {
         clip(20, MachineClips.volley(44, 12, 14, 26, 6, true, "rightArm", "leftArm", "body", "head", -1.55f));
         clip(21, MachineClips.volley(48, 12, 14, 30, 4, false, "rightArm", "leftArm", "body", "head", -1.55f));
         clip(22, MachineClips.rake(36, "rightArm", "leftArm", "body", 8, 12, 16, 20));
+
+        // Hansel/Gretel Energy Barrier (30, len80): arms crossed in front, held
+        clip(30, AnimClip.of(80).blend(4)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(8, -1.1f, 0.6f, 0).rot(72, -1.1f, 0.6f, 0).rot(80, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(8, -1.1f, -0.6f, 0).rot(72, -1.1f, -0.6f, 0).rot(80, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(8, 0.15f, 0, 0).rot(72, 0.15f, 0, 0).rot(80, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(8, 0.2f, 0, 0).rot(72, 0.2f, 0, 0).rot(80, 0, 0, 0).done());
+        // Gretel Spinning Strike (31, len44): arms out, two full turns 10-30
+        clip(31, AnimClip.of(44).blend(3)
+            .bone("body").rot(0, 0, 0, 0).rot(9, 0, 0, 0).rot(30, 0, 4 * Mth.PI, 0, LINEAR).rot(31, 0, 4 * Mth.PI, 0).rot(44, 0, 4 * Mth.PI, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(9, 0, 0, 1.5f).rot(30, 0, 0, 1.5f).rot(40, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(9, 0, 0, -1.5f).rot(30, 0, 0, -1.5f).rot(40, 0, 0, 0).done());
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {

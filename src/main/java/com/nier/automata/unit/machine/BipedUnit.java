@@ -115,6 +115,15 @@ public class BipedUnit extends MachineUnit {
                 if (k == 8 || k == 12 || k == 16 || k == 20) { swing(3.2 * s, 140, dmg(1.2), 0.5, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.2f); }
             }).weight(4).when(u -> getHealth() < getMaxHealth() * 0.25f));
         }
+        if (v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) {   // video: translucent energy bubble raised around themselves; wiki: Gretel spins
+            l.add(new Skill(30, "Energy Barrier", 80, 160, 0, 99, (u, t, k) -> {
+                if (k == 0) { barrierUntil = tickCount + 70; sound(SoundEvents.BEACON_ACTIVATE, 1f, 1.6f); }
+                if (k % 6 == 0) com.nier.automata.core.Fx.burst(level(), at(0, 1.5 * s, 0), 0x66ccff, 6);
+            }).weight(2).noTarget().when(u -> getHealth() < getMaxHealth() * 0.7f));
+            if (v.id().equals("machine_gretel")) l.add(new Skill(31, "Spinning Strike", 44, 60, 0, 3.4 * s, (u, t, k) -> {
+                if (k >= 10 && k <= 30) { if (k % 5 == 0) hit.clear(); swing(3.4 * s, 360, dmg(1.2), 1.0, true); if (k % 4 == 0) sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f); }
+            }).weight(3));
+        }
         return l;
     }
 }
