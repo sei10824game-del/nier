@@ -65,7 +65,7 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         if (c != null) c.apply(bones, rest, t);
         if (rig != null && legLen > 0) joints(e, c, t, limbSwing, limbSwingAmount, age);
         after(e, age);
-        hitFlash = Mth.clamp((e.hurtTime - (age - e.tickCount) - 6) / 4f, 0, 1) * 0.7f; dim = 1 - 0.6f * Mth.clamp((e.deathTime + age - e.tickCount) / 14f, 0, 1) * Math.min(1, e.deathTime);
+        hitFlash = Mth.clamp((e.hurtTime - (age - e.tickCount) - 6) / 4f, 0, 1) * 0.5f / Math.max(1, e.getBbHeight() * 0.4f); dim = 1 - 0.6f * Mth.clamp((e.deathTime + age - e.tickCount) / 14f, 0, 1) * Math.min(1, e.deathTime);
         if (rig != null) {
             float hurt = e.hurtTime > 0 ? Mth.sin((e.hurtTime - (age - e.tickCount)) / 10f * Mth.PI) : 0;
             ModelPart ch = bones.getOrDefault("chest", tor);

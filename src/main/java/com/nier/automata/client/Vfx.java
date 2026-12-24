@@ -163,6 +163,8 @@ public final class Vfx {
         void board(RenderType t, Vec3 p, float s, float roll, float al, boolean white) {
             var q = Minecraft.getInstance().gameRenderer.getMainCamera().rotation(); VertexConsumer vc = buf.getBuffer(t); int c = white ? 0xffffff : rgb; float cs = Mth.cos(roll) * s, sn = Mth.sin(roll) * s;
             float[][] k = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            Vec3 to = cam.subtract(p); double far = to.length(), pull = Math.min(s * 0.8, far * 0.5) / Math.max(far, 1e-3);      // nearer and smaller = same picture, but the ground no longer cuts it in half
+            p = p.add(to.scale(pull)); cs *= 1 - pull; sn *= 1 - pull;
             for (float[] e : k) { var o = q.transform(new org.joml.Vector3f(e[0] * cs - e[1] * sn, e[0] * sn + e[1] * cs, 0)); v(vc, p.add(o.x, o.y, o.z), e[0] * .5f + .5f, e[1] * .5f + .5f, c, al); }
         }
     }

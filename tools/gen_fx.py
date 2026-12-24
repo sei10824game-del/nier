@@ -29,4 +29,5 @@ for q in range(4):
     for _ in range(34): t, rr = rng.random() * 6.283, rng.random() ** .6 * .55; s = .16 + .2 * rng.random() * (1 - rr); g = np.clip(1 - ((x - rr * np.cos(t)) ** 2 + (y - rr * np.sin(t)) ** 2) / s ** 2, 0, 1); d += g ** 1.5 * .5; hgt += np.exp(g * 5) * (g > 0) * s
     hgt = np.log1p(hgt) / 5; d *= .55 + .9 * sm(128, 128, 3.2, 3.2); edge = np.clip((1 - np.hypot(x, y)) * 2.2, 0, 1) ** 1.3; gy, gx = np.gradient(hgt); s_ = np.s_[128 * (q // 2):128 * (q // 2) + 128, 128 * (q % 2):128 * (q % 2) + 128]
     sheet[s_] = np.clip(1 - np.exp(-d * 1.05), 0, 1) * edge; lum[s_] = np.clip(.74 + 5 * gy + 2 * gx + .16 * (sm(128, 128, 2, 2) - .5), .45, 1)
-save('textures/vfx/smoke.png', sheet, lum[..., None].repeat(3, 2))
+k = np.exp(-(np.hypot(np.fft.fftfreq(256)[:, None], np.fft.fftfreq(256)[None]) * 24) ** 2); blur = lambda z: np.real(np.fft.ifft2(np.fft.fft2(z) * k))
+save('textures/vfx/smoke.png', np.clip(blur(sheet), 0, 1) ** 1.25, blur(lum)[..., None].repeat(3, 2))
