@@ -38,7 +38,7 @@ public final class PreviewDriver {
         if (mc.player == null || mc.getSingleplayerServer() == null) return;
         if (mc.player.isDeadOrDying()) { mc.player.respawn(); return; }
         if (++start < 120) return;
-        mc.options.hideGui = true;
+        mc.options.hideGui = FIGHTS.isEmpty();
         if (!built) { built = true; build(mc); }
         if (pending) return;
         if (wait > 0) { wait--; return; }
@@ -54,6 +54,7 @@ public final class PreviewDriver {
         int maxSkills = Integer.getInteger("nier.preview.skills", 3);
         mc.options.fov().set(45); mc.options.bobView().set(false); mc.options.renderDistance().set(4); mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
         queue.add(new Step(5, () -> srv(mc, () -> { ServerLevel lv = mc.getSingleplayerServer().overworld(); lv.setDayTime(Integer.getInteger("nier.preview.time", 4000)); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, mc.getSingleplayerServer()); lv.setWeatherParameters(999999, 0, false, false); stage(lv); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, mc.getSingleplayerServer()); })));
+        if (!FIGHTS.isEmpty()) { int k = 0; for (String p : FIGHTS.split(",")) fight(mc, p, k++); return; }
         int n = 0;
         for (UnitModule<?> m : Modules.ALL) {
             if (!only.isEmpty() && !only.contains(m.id())) continue;
@@ -139,6 +140,34 @@ public final class PreviewDriver {
         });
     }
     private static final String[] VIEWS = System.getProperty("nier.preview.views", "35").split(",");
+
+    /** -Dnier.preview.fight=a:b,c:d : real AI duels with the HUD on, a picture every "every" ticks ("shots" of them), camera from the side. */
+    private static final String FIGHTS = System.getProperty("nier.preview.fight", "");
+    private static final NierUnit[] PAIR = new NierUnit[2];
+    private static void fight(Minecraft mc, String pair, int num) {
+        String[] id = pair.split(":");
+        queue.add(new Step(10, () -> srv(mc, () -> {
+            ServerLevel lv = mc.getSingleplayerServer().overworld(); var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            java.util.List<net.minecraft.world.entity.Entity> all = new java.util.ArrayList<>(); lv.getAllEntities().forEach(all::add);
+            for (var en : all) if (en != null && !(en instanceof net.minecraft.world.entity.player.Player)) en.discard();
+            for (int k = 0; k < 2; k++) for (UnitModule<?> m : Modules.ALL) if (m.id().equals(id[k])) {
+                @SuppressWarnings("unchecked") NierUnit u = ((EntityType<? extends NierUnit>) m.type.get()).create(lv);
+                u.setPersistenceRequired(); u.moveTo(k == 0 ? -4 : 5, STAGE + 1, 0.5, k == 0 ? -90 : 90, 0); lv.addFreshEntity(u); PAIR[k] = u;
+            }
+            PAIR[0].setTarget(PAIR[1]); PAIR[1].setTarget(PAIR[0]);
+        })));
+        int shots = Integer.getInteger("nier.preview.shots", 12), every = Integer.getInteger("nier.preview.every", 14);
+        for (int k = 0; k < shots; k++) {
+            final int kk = k;
+            queue.add(new Step(every, () -> srv(mc, () -> {
+                var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); var c = PAIR[0].position().add(PAIR[1].position()).scale(0.5);
+                double h = Math.max(PAIR[0].getBbHeight(), PAIR[1].getBbHeight()), d = (4 + PAIR[0].distanceTo(PAIR[1]) * 0.75 + h * 1.1) * Double.parseDouble(System.getProperty("nier.preview.dist", "1"));
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities(); p.setNoGravity(true); p.setInvulnerable(true); p.setDeltaMovement(0, 0, 0);
+                p.teleportTo(p.serverLevel(), c.x, STAGE + 1 + h * 0.75 + 0.6 - p.getEyeHeight() + 0.4, c.z + d, java.util.Set.of(), 180f, 12f);
+            })));
+            queue.add(new Step(1, () -> { cur = PAIR[0]; shot(mc, String.format("f%02d_%s_%02d", num, pair.replace(':', '_'), kk)); }));
+        }
+    }
 
     private static void shot(Minecraft mc, String name) {
         System.out.println("SHOT " + name + " cur=" + (cur == null ? null : cur.isRemoved() + " hp=" + cur.getHealth() + " pos=" + cur.position()) + " client=" + (cur == null ? null : mc.level.getEntity(cur.getId())) + " player=" + mc.player.position() + " yaw=" + mc.player.getYRot());

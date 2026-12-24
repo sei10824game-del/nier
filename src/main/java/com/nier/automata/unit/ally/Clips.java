@@ -95,14 +95,14 @@ public final class Clips {
     }
     public static Pose aim() {
         return P().r("torso", 0, 0.35f, 0).r("head", 0, -0.3f, 0).r("rightArm", -1.55f, 0.15f, 0).r("leftArm", -1.45f, 0.75f, 0)
-                .r("weapon", 1.3f, 0, 0).p("body", 0, 0.8f, 0).r("rightLeg", 0.3f, 0, 0.05f).r("leftLeg", -0.25f, 0, -0.05f);
+                .r("weapon", 1.3f, 0, 0).r("rightForearm", 0, 0, 0).r("leftForearm", -0.35f, 0, 0).p("body", 0, 0.8f, 0).r("rightLeg", 0.3f, 0, 0.05f).r("leftLeg", -0.25f, 0, -0.05f);
     }
     public static Pose recoil() {
         return aim().with(P().r("rightArm", -1.75f, 0.15f, 0).r("leftArm", -1.6f, 0.75f, 0).r("torso", -0.08f, 0.38f, 0).p("rightArm", 0, 0, 1).p("body", 0, 0.8f, 0.6f));
     }
-    /** Commanding gesture: pod pushed forward, right hand points. */
+    /** Commanding gesture: pod pushed forward, the free left hand points, blade held low. */
     public static Pose podAim() {
-        return P().r("rightArm", -1.5f, -0.25f, 0).r("leftArm", 0.2f, 0, -0.3f).r("torso", 0, -0.2f, 0).r("head", 0, 0.15f, 0)
+        return P().r("leftArm", -1.5f, 0.2f, 0).r("leftForearm", -0.08f, 0, 0).r("rightArm", 0.35f, 0, 0.35f).r("rightForearm", -0.3f, 0, 0).r("torso", 0, 0.25f, 0).r("head", 0, -0.2f, 0)
                 .p("pod", 2, 3, -6).r("pod", 0, 0, 0);
     }
     public static Pose podKick() { return podAim().with(P().p("pod", 2, 2.5f, -4.5f).r("pod", -0.25f, 0, 0)); }

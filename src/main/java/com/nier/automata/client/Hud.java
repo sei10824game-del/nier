@@ -35,7 +35,8 @@ public final class Hud {
     private static final WeakHashMap<NierUnit, Gauge> GAUGES = new WeakHashMap<>();
     private static final HashMap<UUID, Float> BOSS_LAG = new HashMap<>();
     private static final List<Pop> POPS = new ArrayList<>();
-    private static int clock;
+    private static int clock, titleAt = -999, titled = -1;
+    private static Component title = Component.empty();
 
     public static void onTick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getInstance();
@@ -59,6 +60,7 @@ public final class Hud {
             g.hp = hp; float f = hp / u.getMaxHealth(); g.lag = g.lag < f ? f : clock - g.hit > 8 ? Math.max(f, g.lag - 0.03f) : g.lag;
         }
         BossMusic.tick(boss);
+        if (boss != null && boss.getId() != titled) { titled = boss.getId(); titleAt = clock; title = boss.getType().getDescription(); }
     }
 
     // ---- in the world ----
@@ -93,6 +95,18 @@ public final class Hud {
         var m = ps.last().pose(); int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255, al = (int) (a * 255);
         vc.vertex(m, x0, y0, z).color(r, g, b, al).uv2(0xF000F0).endVertex(); vc.vertex(m, x1, y0, z).color(r, g, b, al).uv2(0xF000F0).endVertex();
         vc.vertex(m, x1, y1, z).color(r, g, b, al).uv2(0xF000F0).endVertex(); vc.vertex(m, x0, y1, z).color(r, g, b, al).uv2(0xF000F0).endVertex();
+    }
+
+    // ---- encounter title: ruled lines sweep open, the name fades through ----
+    public static void onOverlay(net.minecraftforge.client.event.RenderGuiEvent.Post e) {
+        float t = clock - titleAt + e.getPartialTick(); if (t > 90) return;
+        GuiGraphics g = e.getGuiGraphics(); Font font = Minecraft.getInstance().font; int W = e.getWindow().getGuiScaledWidth(), y = e.getWindow().getGuiScaledHeight() * 2 / 5;
+        float in = 1 - (float) Math.pow(1 - Mth.clamp(t / 14f, 0, 1), 3), a = Mth.clamp((90 - t) / 18f, 0, 1); int al = (int) (a * 255); if (al < 8) return;
+        float s = Math.min(3f, (W - 60f) / Math.max(1, font.width(title))); int half = Math.round((font.width(title) * s / 2 + 26) * in), h = Math.round(4.5f * s);
+        g.fillGradient(W / 2 - half, y - h - 10, W / 2 + half, y + h + 9, (int) (a * 150) << 24 | INK, (int) (a * 90) << 24 | INK);
+        for (int d : new int[]{-h - 10, h + 8}) { g.fill(W / 2 - half, y + d, W / 2 + half, y + d + 1, al << 24 | PAPER); g.fill(W / 2 - half - 3, y + d - 1, W / 2 - half, y + d + 2, al << 24 | PAPER); g.fill(W / 2 + half, y + d - 1, W / 2 + half + 3, y + d + 2, al << 24 | PAPER); }
+        int ta = (int) (a * 255 * Mth.clamp((t - 5) / 10f, 0, 1)); if (ta < 8) return;
+        g.pose().pushPose(); g.pose().translate(W / 2f, y, 0); g.pose().scale(s, s, 1); g.drawString(font, title, -font.width(title) / 2, -4, ta << 24 | PAPER, false); g.pose().popPose();
     }
 
     // ---- boss gauge ----

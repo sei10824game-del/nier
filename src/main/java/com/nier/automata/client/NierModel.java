@@ -36,11 +36,11 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
 
     protected final void clip(int skillId, AnimClip c) { clips.put(skillId, c); }
     /** Bone by name; bones a mesh does not have become empty dummies, so shared animation code can address every variant. */
-    public ModelPart bone(String n) { return bones.computeIfAbsent(n, k -> new ModelPart(List.of(), Map.of())); }
+    public ModelPart bone(String n) { return bones.computeIfAbsent(n, k -> { rest.put(n, new float[6]); return new ModelPart(List.of(), Map.of()); }); }
 
     /** Idle / walk / look animation. Bones are already reset to rest. */
     protected abstract void idle(T e, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch);
-    /** Last touch after idle + clip, before joints and physics. */
+    /** Last touch after idle, clip and joints, before physics. */
     protected void after(T e, float age) {}
     /** Colour multiplier (rgb) of the emissive layer. */
     public float[] glowTint(T e, float age) {
@@ -62,9 +62,9 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         AnimClip c = clips.get(e.getSkillId());
         float t = e.skillTime + (age - e.tickCount);
         if (c != null) c.apply(bones, rest, t);
+        if (rig != null && legLen > 0) joints(e, c, t, limbSwing, limbSwingAmount, age);
         after(e, age);
         if (rig != null) {
-            if (legLen > 0) joints(e, c, t, limbSwing, limbSwingAmount, age);
             float hurt = e.hurtTime > 0 ? Mth.sin((e.hurtTime - (age - e.tickCount)) / 10f * Mth.PI) : 0;
             ModelPart ch = bones.getOrDefault("chest", tor);
             if (hurt > 0 && ch != null) { ch.xRot -= hurt * 0.22f; ModelPart hd = bones.get("head"); if (hd != null) hd.xRot += hurt * 0.3f; }

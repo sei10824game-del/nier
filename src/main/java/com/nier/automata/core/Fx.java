@@ -43,6 +43,10 @@ public final class Fx {
         if (o == ParticleTypes.SMOKE) return smoke(0x3a3a40, 0.8f);
         if (o == ParticleTypes.LARGE_SMOKE || o == ParticleTypes.CAMPFIRE_COSY_SMOKE) return smoke(0x34343a, 1.9f);
         if (o == ParticleTypes.CLOUD || o == ParticleTypes.POOF) return smoke(0xa8a498, 1.2f);
+        if (o == ParticleTypes.HAPPY_VILLAGER || o == ParticleTypes.HEART) return fade(0xd8ffd0, 0x30c070, 1.0f);
+        if (o == ParticleTypes.ENCHANT || o == ParticleTypes.NOTE) return spark(0xf0e8c8, 0.55f);
+        if (o == ParticleTypes.SWEEP_ATTACK) return spark(0xfff4d8, 1.1f);
+        if (o == ParticleTypes.SQUID_INK) return smoke(0x0c0812, 1.5f);
         return o;
     }
     private static void smokeBall(ServerLevel l, Vec3 c, double r, int n) { l.sendParticles(smoke(0x44403c, (float) (1.6 + r)), c.x, c.y, c.z, n, r, r * 0.6, r, 0.03); }

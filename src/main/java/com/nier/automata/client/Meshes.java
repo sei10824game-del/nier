@@ -39,8 +39,14 @@ public final class Meshes {
     static TrailSink trails;
     interface TrailSink { void accept(String bone, float[] marker, Matrix4f pose); }
 
-    static Rig of(ModelPart root) { return RIGS.get(root); }
+    public static Rig of(ModelPart root) { return RIGS.get(root); }
 
+    /** Draws a loose mesh (companion, prop) with its texture and glow map; the pose stack is in model space. */
+    public static void draw(ModelPart root, ResourceLocation tex, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, int light) {
+        int no = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        root.render(ps, buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(tex)), light, no); glowPass = true;
+        try { root.render(ps, buf.getBuffer(net.minecraft.client.renderer.RenderType.eyes(new ResourceLocation(tex.getNamespace(), tex.getPath().replace(".png", "_glow.png")))), 0xF000F0, no); } finally { glowPass = false; }
+    }
     public static boolean exists(String id) { return Minecraft.getInstance().getResourceManager().getResource(file(id)).isPresent(); }
     private static ResourceLocation file(String id) { return new ResourceLocation(NierAutomata.MODID, "meshes/" + id + ".nmsh"); }
 

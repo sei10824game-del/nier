@@ -20,6 +20,9 @@ public class ReplicantUnit extends AllyUnit {
 
     public ReplicantUnit(EntityType<? extends ReplicantUnit> t, Level l, int kit) { super(t, l); this.kit = kit; }
     @Override protected int variants() { return 1; }
+    @Override protected void ambient() {      // the Shadowlords and Tyrann bleed black mist
+        if (kit >= 4 && !getType().getDescriptionId().contains("facade") && random.nextInt(2) == 0) mote(Fx.smoke(0x0a0612, 0.7f), 0.1, 1.0, 0.03);
+    }
     @Override public int getForm() { return kit; }
     @Override public double preferredRange() { return kit >= 3 ? 8 : 2.2; }
     @Override protected net.minecraft.network.chat.Component bossName() { return kit >= 4 ? net.minecraft.network.chat.Component.translatable(getType().getDescriptionId()) : null; }

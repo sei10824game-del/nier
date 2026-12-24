@@ -71,7 +71,9 @@ public final class Vfx {
         for (Iterator<Live> it = LIVE.iterator(); it.hasNext(); ) {
             Live l = it.next(); float k = (t - l.start) / l.life;
             if (k >= 1 || k < -0.5f) { it.remove(); continue; }
-            Draw d = new Draw(buf, m, cam, l.e.rgb()); k = Math.max(0, k); Vec3 at = new Vec3(l.e.x(), l.e.y(), l.e.z()); float[] f = l.e.f();
+            Vec3 at = new Vec3(l.e.x(), l.e.y(), l.e.z()); float[] f = l.e.f(); k = Math.max(0, k);
+            boolean flash = l.e.type() == Fx.V_BURST || l.e.type() == Fx.V_FLASH;                    // a blast on the viewer must not white out the screen
+            Draw d = new Draw(buf, m, cam, l.e.rgb(), flash ? Mth.clamp((float) at.distanceTo(cam) / 4f - 0.25f, 0.05f, 1) : 1);
             switch (l.e.type()) {
                 case Fx.V_SLASH -> slash(d, at, f, k, l.seed);
                 case Fx.V_BEAM -> beam(d, at, new Vec3(f[0], f[1], f[2]), f[3], k, t);
@@ -149,9 +151,10 @@ public final class Vfx {
     }
 
     /** Vertex helpers in camera-relative space. */
-    record Draw(MultiBufferSource buf, Matrix4f m, Vec3 cam, int rgb) {
+    record Draw(MultiBufferSource buf, Matrix4f m, Vec3 cam, int rgb, float fade) {
         void v(VertexConsumer vc, Vec3 p, float u, float v, int c, float a) {
-            vc.vertex(m, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z)).color((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, Mth.clamp(a, 0, 1)).uv(u, v).endVertex();
+            float near = Mth.clamp((float) p.distanceTo(cam) / 2.4f - 0.3f, 0.06f, 1) * fade;      // never white out the player's own view
+            vc.vertex(m, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z)).color((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, Mth.clamp(a, 0, 1) * near).uv(u, v).endVertex();
         }
         void strip(RenderType t, Vec3 a, Vec3 b, Vec3 w, float v0, float v1, int c, float al) {
             VertexConsumer vc = buf.getBuffer(t); v(vc, a.subtract(w), 0, v0, c, al); v(vc, a.add(w), 1, v0, c, al); v(vc, b.add(w), 1, v1, c, al); v(vc, b.subtract(w), 0, v1, c, al);

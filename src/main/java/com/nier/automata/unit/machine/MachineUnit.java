@@ -86,6 +86,18 @@ public abstract class MachineUnit extends NierUnit {
     public boolean replicant() {
         return switch (v.skin()) { case SHADE, ROC, HOOK, JACK, LOUISE, WENDY, STONE, WOLF, SCORPION, CUBE, SILVER, SILVERB, GEPPETTO, BEEPY -> true; default -> false; };
     }
+    @Override protected void ambient() {
+        super.ambient();
+        switch (v.skin()) {
+            case SHADE, ROC, JACK, LOUISE -> { for (int i = 0; i < 1 + getBbHeight() / 2; i++) if (random.nextInt(3) == 0) mote(Fx.smoke(0x0a0612, 0.45f + getBbWidth() * 0.35f), 0.1, 1.0, 0.03);
+                if (random.nextInt(12) == 0) mote(Fx.fade(0xffe9a0, 0x604010, 0.35f), 0.2, 1.0, 0.03); }
+            case KOSHI, ROSHI -> { if (random.nextInt(5) == 0) mote(Fx.spark(0x80e4ff, 0.8f), 0.2, 1.0, 0.1); }
+            case RAMPAGE -> { if (random.nextInt(10) == 0) mote(Fx.fade(0xff5030, 0x500808, 0.45f), 0.3, 1.0, 0.04); }
+            case HACKED -> { if (random.nextInt(9) == 0) mote(Fx.dust(0x60e8ff, 0.35f), 0.2, 1.0, 0.03); }
+            case GRAVE, DYING -> { if (random.nextInt(8) == 0) mote(Fx.smoke(0x6a7a5a, 0.6f), 0.3, 1.0, 0.02); }
+            default -> { if (getBbHeight() > 4 && random.nextInt(6) == 0) mote(Fx.smoke(0xa8a49c, 0.9f), 0.7, 1.0, 0.05); }
+        }
+    }
     @Override protected void onAlert() { if (!beast()) super.onAlert(); }
     private boolean beast() { return replicant() && switch (v.skin()) { case CUBE, SILVER, SILVERB, GEPPETTO, BEEPY -> false; default -> true; }; }
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource s) {

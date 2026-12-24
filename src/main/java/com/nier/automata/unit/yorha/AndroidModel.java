@@ -63,10 +63,11 @@ public abstract class AndroidModel<T extends AndroidUnit> extends NierModel<T> {
         AnimClip.Bone gun = c.bone("podGun").rot(0, 0, 0, 0).rot(5, 0.1f, 0, 0);
         for (int t = 6; t <= 34; t += 2) { gun.pos(t, 0, 0, 1.2f, AnimClip.Ease.SNAP).pos(t + 1, 0, 0, 0); gun.rot(t, 0.1f, 0, t * 0.6f); }
         gun.rot(40, 0, 0, 0);
-        return c.bone("rightArm").rot(0, 0, 0, 0).rot(5, -1.5f, 0.3f, 0).rot(35, -1.45f, 0.2f, 0).rot(40, 0, 0, 0)
-            .bone("torso").rot(0, 0, 0, 0).rot(5, 0, 0.35f, 0).rot(35, 0, 0.3f, 0).rot(40, 0, 0, 0)
-            .bone("head").rot(0, 0, 0, 0).rot(5, 0, -0.3f, 0).rot(40, 0, 0, 0)
-            .bone("leftArm").rot(0, 0, 0, 0).rot(5, 0.3f, 0, -0.3f).rot(40, 0, 0, 0)
+        return c.bone("leftArm").rot(0, 0, 0, 0).rot(5, -1.5f, -0.2f, 0).rot(35, -1.45f, -0.1f, 0).rot(40, 0, 0, 0)
+            .bone("leftForearm").rot(0, -0.1f, 0, 0).rot(39, -0.1f, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(5, 0, 0.3f, 0).rot(35, 0, 0.25f, 0).rot(40, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(5, 0, -0.25f, 0).rot(40, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(5, 0.35f, 0, 0.4f).rot(40, 0, 0, 0)
             .bone("rightLeg").rot(0, 0, 0, 0).rot(5, -0.25f, 0, 0).rot(40, 0, 0, 0)
             .bone("leftLeg").rot(0, 0, 0, 0).rot(5, 0.25f, 0, 0).rot(40, 0, 0, 0).done();
     }

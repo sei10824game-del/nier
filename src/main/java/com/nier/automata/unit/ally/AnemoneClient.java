@@ -20,7 +20,7 @@ public final class AnemoneClient {
     /** Aim mirrored to the left hand (carbine), sabre held low in the right. */
     static Pose aimL() {
         return Clips.P().r("torso", 0, -0.35f, 0).r("head", 0, 0.3f, 0).r("leftArm", -1.55f, -0.15f, 0).r("rightArm", -1.2f, -0.7f, 0)
-                .r("handGun", 0, 0, 0).p("body", 0, 0.8f, 0).r("rightLeg", -0.25f, 0, 0.05f).r("leftLeg", 0.3f, 0, -0.05f);
+                .r("handGun", 0, 0, 0).r("leftForearm", 0, 0, 0).p("body", 0, 0.8f, 0).r("rightLeg", -0.25f, 0, 0.05f).r("leftLeg", 0.3f, 0, -0.05f);
     }
     static Pose kickL(float yaw) { return aimL().with(Clips.P().r("leftArm", -1.75f, -0.15f + yaw, 0).r("torso", -0.08f, -0.35f + yaw, 0).p("leftArm", 0, 0, 1)); }
 

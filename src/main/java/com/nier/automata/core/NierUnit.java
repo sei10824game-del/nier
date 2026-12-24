@@ -95,7 +95,19 @@ public abstract class NierUnit extends PathfinderMob {
             if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 5 == 0 && !isCasting()) retarget();
             if (isAggressive() != (getTarget() != null)) { setAggressive(getTarget() != null); if (isAggressive() && faction() == Faction.MACHINE) onAlert(); }   // synced: machine eyes turn red
-        }
+        } else if (isAlive() && !isInvisible()) ambient();
+    }
+    /** Client-side life signs around the body; battered machines smoke and spark. */
+    protected void ambient() {
+        if (faction() != Faction.MACHINE || getHealth() > getMaxHealth() * 0.4f) return;
+        if (random.nextInt(3) == 0) mote(Fx.smoke(0x2a2826, 0.5f + getBbWidth() * 0.4f), 0.5, 1.0, 0.03);
+        if (random.nextInt(8) == 0) for (int i = 0; i < 4; i++) mote(Fx.spark(0xffb040, 0.6f), 0.6, 0.9, 0.12);
+    }
+    /** One client particle at a random spot of the body between the given height fractions. */
+    protected final void mote(net.minecraft.core.particles.ParticleOptions p, double lo, double hi, double speed) {
+        double w = getBbWidth() * 0.55;
+        level().addParticle(p, getX() + random.nextGaussian() * w * 0.6, getY() + getBbHeight() * (lo + random.nextDouble() * (hi - lo)), getZ() + random.nextGaussian() * w * 0.6,
+                random.nextGaussian() * speed * 0.5, Math.abs(random.nextGaussian()) * speed, random.nextGaussian() * speed * 0.5);
     }
 
     @Override protected void registerGoals() {

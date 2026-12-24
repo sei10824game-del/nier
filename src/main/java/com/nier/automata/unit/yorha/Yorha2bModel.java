@@ -108,8 +108,9 @@ public class Yorha2bModel extends AndroidModel<Yorha2bUnit> {
         AnimClip.Bone gun = c.bone("podGun").pos(0, 0, 0, 0).pos(19, 0, 0, 1.5f).pos(20, 0, 0, -1, Ease.SNAP);
         for (int t = 22; t <= 44; t += 2) gun.pos(t, 0, 0, (t % 4 == 0) ? 0.3f : -0.3f);
         gun.pos(48, 0, 0, 0);
-        return c.bone("rightArm").rot(0, 0, 0, 0).rot(6, -2.8f, 0, 0.3f).rot(18, -2.7f, 0, 0.35f).rot(21, -1.6f, 0.2f, 0, Ease.OUT).rot(44, -1.55f, 0.2f, 0).rot(56, 0, 0, 0)
-            .bone("leftArm").rot(0, 0, 0, 0).rot(6, 0.2f, 0, -0.5f).rot(44, 0.2f, 0, -0.5f).rot(56, 0, 0, 0)
+        return c.bone("leftArm").rot(0, 0, 0, 0).rot(6, -2.8f, 0, 0.2f).rot(18, -2.7f, 0, 0.25f).rot(21, -1.6f, -0.1f, 0, Ease.OUT).rot(44, -1.55f, -0.1f, 0).rot(56, 0, 0, 0)
+            .bone("leftForearm").rot(0, -0.1f, 0, 0).rot(55, -0.1f, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(6, 0.3f, 0, 0.5f).rot(44, 0.3f, 0, 0.5f).rot(56, 0, 0, 0)
             .bone("torso").rot(0, 0, 0, 0).rot(6, -0.15f, 0.2f, 0).rot(21, 0.1f, 0.35f, 0).rot(44, 0.1f, 0.35f, 0).rot(56, 0, 0, 0)
             .bone("head").rot(0, 0, 0, 0).rot(6, -0.3f, -0.2f, 0).rot(21, 0, -0.35f, 0).rot(56, 0, 0, 0)
             .bone("rightLeg").rot(0, 0, 0, 0).rot(21, -0.3f, 0, 0.1f).rot(44, -0.3f, 0, 0.1f).rot(56, 0, 0, 0)
