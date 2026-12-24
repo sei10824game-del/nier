@@ -1,12 +1,12 @@
 package com.nier.automata.unit.boss.grun;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.boss.BossFx;
 import com.nier.automata.unit.boss.BossOrb;
 import com.nier.automata.unit.boss.BossUnit;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -37,10 +37,10 @@ public class GrunUnit extends BossUnit {
         return List.of(
             new Skill(SMASH, "Arm Smash", 50, 70, 0, 12, (u, t, k) -> {
                 if (k == 16) BossFx.warn(u, BossFx.at(u, 7, 0), 4, RED);
-                if (k == 30) { BossFx.blast(u, BossFx.at(u, 7, 0), 4, 2.2f, 2.0, true); BossFx.puff(u, BossFx.at(u, 7, 0.5), ParticleTypes.SPLASH, 60, 2); BossFx.sound(u, SoundEvents.GENERIC_EXPLODE, 3, 0.4f); }
+                if (k == 30) { BossFx.blast(u, BossFx.at(u, 7, 0), 4, 2.2f, 2.0, true); BossFx.puff(u, BossFx.at(u, 7, 0.5), ParticleTypes.SPLASH, 60, 2); BossFx.sound(u, Snd.EXPLODE, 3, 0.4f); }
             }).weight(3).noTurn(),
             new Skill(SWEEP, "Arm Sweep", 50, 80, 0, 12, (u, t, k) -> {
-                if (k >= 26 && k <= 34 && k % 4 == 2) { BossFx.arc(u, 11, 120, 1.5f, 3.0); BossFx.sound(u, SoundEvents.PLAYER_ATTACK_SWEEP, 3, 0.3f); }
+                if (k >= 26 && k <= 34 && k % 4 == 2) { BossFx.arc(u, 11, 120, 1.5f, 3.0); BossFx.sound(u, Snd.SLASH, 3, 0.3f); }
             }).weight(3).noTurn(),
             new Skill(QUAD_LASER, "Quad Laser", 60, 100, 4, 30, (u, t, k) -> {
                 GrunUnit g = (GrunUnit) u;
@@ -53,34 +53,34 @@ public class GrunUnit extends BossUnit {
                         Vec3 d = aim.add(off).subtract(e);
                         BossFx.beam(u, e, d, d.length() + 2, 0.5, k % 2 == 0 ? 0.25f : 0f, BossFx.dust(CYAN, 1.8f));
                     }
-                    if (k % 8 == 0) BossFx.sound(u, SoundEvents.BEACON_AMBIENT, 3, 1.8f);
+                    if (k % 8 == 0) BossFx.sound(u, Snd.HUM, 3, 1.8f);
                 }
             }).forms(0, 0).weight(2),
             new Skill(EMP_SHOTS, "EMP Core Shots", 40, 60, 4, 30, (u, t, k) -> {
-                if (k == 10 || k == 18 || k == 26) { BossFx.orbFan(u, BossFx.at(u, 2.6, 4.2), t, 5, 50, 0.25, 0.7f, CYAN); BossFx.sound(u, SoundEvents.BEACON_DEACTIVATE, 2, 1.2f); }
+                if (k == 10 || k == 18 || k == 26) { BossFx.orbFan(u, BossFx.at(u, 2.6, 4.2), t, 5, 50, 0.25, 0.7f, CYAN); BossFx.sound(u, Snd.SHOT, 2, 1.2f); }
             }).weight(2),
             phase(0.66f, 1, new Skill(BREACH, "Core Breach", 50, 0, 0, 99, (u, t, k) -> {
                 GrunUnit g = (GrunUnit) u;
-                if (k == 10 || k == 16 || k == 22 || k == 28) { Vec3 e = g.emitter((k - 10) / 6); BossFx.puff(u, e, ParticleTypes.EXPLOSION, 3, 0.4); BossFx.sound(u, SoundEvents.GENERIC_EXPLODE, 2, 0.8f); }
+                if (k == 10 || k == 16 || k == 22 || k == 28) { Vec3 e = g.emitter((k - 10) / 6); BossFx.puff(u, e, ParticleTypes.EXPLOSION, 3, 0.4); BossFx.sound(u, Snd.EXPLODE, 2, 0.8f); }
                 if (k == 34) { u.setForm(1); BossFx.puff(u, BossFx.at(u, 2.6, 4.2), ParticleTypes.FLASH, 1, 0); BossFx.blast(u, BossFx.at(u, 3, 0), 7, 1.0f, 3.0, false); }
             })),
             new Skill(CORE_SPHERES, "Core Spheres", 40, 90, 3, 30, (u, t, k) -> {
                 if (k >= 14 && k <= 26 && k % 4 == 2) {
                     Vec3 from = BossFx.at(u, 2.6, 4.2);
                     BossFx.orb(u, from, BossFx.fwd(u).yRot((k - 20) * 0.12f).scale(0.35).add(0, 0.15, 0), 1.0f, LIME, 0.7f, BossOrb.HOMING, 140);
-                    BossFx.sound(u, SoundEvents.SHULKER_SHOOT, 2, 0.6f);
+                    BossFx.sound(u, Snd.SHOT, 2, 0.6f);
                 }
             }).forms(1, 2).weight(3),
             phase(0.33f, 2, new Skill(MAW_OPEN, "Maw Opening", 60, 0, 0, 99, (u, t, k) -> {
                 if (k % 3 == 0) BossFx.puff(u, BossFx.at(u, 2.8, 2), ParticleTypes.LARGE_SMOKE, 6, 0.8);
-                if (k == 20) BossFx.sound(u, SoundEvents.ELDER_GUARDIAN_CURSE, 3, 0.5f);
-                if (k == 40) { u.setForm(2); BossFx.blast(u, u.position(), 8, 1.0f, 3.5, true); BossFx.sound(u, SoundEvents.ENDER_DRAGON_GROWL, 3, 0.6f); }
+                if (k == 20) BossFx.sound(u, Snd.SPELL, 3, 0.5f);
+                if (k == 40) { u.setForm(2); BossFx.blast(u, u.position(), 8, 1.0f, 3.5, true); BossFx.sound(u, Snd.ROAR, 3, 0.6f); }
             })),
             new Skill(MISSILES, "Missile Storm", 60, 120, 0, 32, (u, t, k) -> {
                 if (k >= 10 && k <= 40 && k % 3 == 1) {
                     Vec3 from = BossFx.at(u, -1.5, 6.5).add(BossFx.fwd(u).yRot(1.57f).scale((k % 2 == 0 ? 1 : -1) * 1.8));
                     BossFx.orb(u, from, new Vec3(u.getRandom().nextGaussian() * 0.1, 0.55, u.getRandom().nextGaussian() * 0.1), 0.8f, ORANGE, 0.45f, BossOrb.HOMING, 160);
-                    BossFx.sound(u, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2, 0.7f);
+                    BossFx.sound(u, Snd.MISSILE, 2, 0.7f);
                 }
             }).forms(2, 2).weight(3),
             new Skill(MAW_CANNON, "Maw Cannon", 60, 140, 4, 30, (u, t, k) -> {
@@ -89,7 +89,7 @@ public class GrunUnit extends BossUnit {
                 if (k >= 24 && k <= 50) {
                     Vec3 d = t == null ? BossFx.fwd(u) : t.position().add(0, 0.8, 0).subtract(mouth);
                     BossFx.beam(u, mouth, d, 28, 1.2, k % 2 == 0 ? 0.45f : 0f, BossFx.dust(RED, 2.5f));
-                    if (k % 6 == 0) BossFx.sound(u, SoundEvents.BEACON_POWER_SELECT, 3, 0.5f);
+                    if (k % 6 == 0) BossFx.sound(u, Snd.CHIME, 3, 0.5f);
                 }
             }).forms(2, 2).weight(2)
         );

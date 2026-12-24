@@ -23,6 +23,7 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
     private final Map<Integer, AnimClip> clips = new HashMap<>();
     private final Meshes.Rig rig;
     private final Physics physics;
+    private Map<String, Map<String, float[]>> stance;
     private final float legLen;
 
     protected NierModel(ModelPart root) {
@@ -56,6 +57,8 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         ModelPart tor = bones.get("torso");
         if (tor != null) { tor.xRot += Math.sin(age * 0.09f) * 0.025f * still; tor.zRot += Math.sin(age * 0.045f) * 0.012f * still; }
         for (String a : new String[]{"rightArm", "leftArm"}) { ModelPart ar = bones.get(a); if (ar != null && e.getSkillId() == 0) ar.zRot += (a.equals("rightArm") ? 1 : -1) * (0.035f + Math.sin(age * 0.09f) * 0.02f) * still; }
+        if (stance == null) stance = Stances.of(e);      // one model instance serves one entity type
+        if (!stance.isEmpty()) Stances.apply(e, stance, bones, limbSwingAmount, age);
         AnimClip c = clips.get(e.getSkillId());
         float t = e.skillTime + (age - e.tickCount);
         if (c != null) c.apply(bones, rest, t);

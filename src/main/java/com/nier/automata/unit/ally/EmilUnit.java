@@ -1,5 +1,6 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.List;
@@ -36,11 +37,11 @@ public class EmilUnit extends AllyUnit {
         return List.of(
             new Skill(FIRE, "Indiscriminate Fire", 40, 70, 0, 16, (u, t, i) -> {
                 if (i >= 10 && i <= 34 && i % 2 == 0) { for (int k = 0; k < 3; k++) head(headPos(), yaw(new Vec3(0, 0.05, 1), i * 0.45 + k * Mth.TWO_PI / 3), 0.7, 4);
-                    sound(SoundEvents.SHULKER_SHOOT, 0.6f, 1.5f); }
+                    sound(Snd.SHOT, 0.6f, 1.5f); }
             }).forms(0, 0).weight(3),
             new Skill(LASER, "Laser", 60, 90, 3, 22, (u, t, i) -> {
                 if (i < 20 && i % 2 == 0) fx(RED, headPos().add(fwd().scale(0.8)), 6, 0.3 - i * 0.01, 0);
-                if (i == 20) sound(SoundEvents.BEACON_ACTIVATE, 1.2f, 1.8f);
+                if (i == 20) sound(Snd.CHARGE, 1.2f, 1.8f);
                 if (i >= 22 && i <= 52 && i % 2 == 0) beam(headPos().add(fwd().scale(0.6)), fwd().add(0, aimAt(t, headPos()).y, 0), 22, 3, RED);
             }).forms(0, 0).weight(2),
             new Skill(LASER720, "720 Laser", 70, 200, 0, 14, (u, t, i) -> {
@@ -54,24 +55,24 @@ public class EmilUnit extends AllyUnit {
             }).forms(0, 0),
             new Skill(STOPPIE, "Stoppie Spin", 40, 80, 0, 6, (u, t, i) -> {
                 if (i <= 32) spin(i, 8, 30f);
-                if (i >= 8 && i <= 32) { if (i % 4 == 0) { arc(2.8, 180, 5, 0.9, 0.2); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.7f); }
+                if (i >= 8 && i <= 32) { if (i % 4 == 0) { arc(2.8, 180, 5, 0.9, 0.2); sound(Snd.SLASH, 0.8f, 0.7f); }
                     if (i % 8 == 0) lungeTo(t, 0.5, 0); }
             }).forms(0, 0),
             new Skill(JUDGEMENT, "Judgement Day", 100, 900, 0, 20, (u, t, i) -> {
                 if (i < 85 && i % 3 == 0) { double r = 10 - i / 10.0; for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4 + i * 0.1;
                     fx(RED, position().add(Math.cos(a) * r, 0.3, Math.sin(a) * r), 2, 0.1, 0); } fx(ParticleTypes.END_ROD, headPos(), 4, 0.5, 0.05); }
-                if (i == 30 || i == 60) sound(SoundEvents.WARDEN_SONIC_CHARGE, 2, 0.6f);
+                if (i == 30 || i == 60) sound(Snd.CHARGE, 2, 0.6f);
                 if (i == 85) { burst(position().add(0, 1, 0), 10, 40, 2.5, 0.8); fx(ParticleTypes.EXPLOSION_EMITTER, position(), 3, 2, 0);
-                    sound(SoundEvents.WARDEN_SONIC_BOOM, 3, 0.7f); }
+                    sound(Snd.BEAM, 3, 0.7f); }
             }).forms(0, 0).noTurn().when(u -> u.getHealth() < u.getMaxHealth() * 0.3f),
             new Skill(CARPET, "Carpet Bombing", 60, 100, 0, 22, (u, t, i) -> {
                 if (i >= 20 && i <= 50 && i % 2 == 0 && t != null) { Vec3 sky = t.position().add(random.nextGaussian() * 3, 12, random.nextGaussian() * 3);
                     shoot(sky, new Vec3(0, -1, 0), 0.8).gravity(0.03).boom(1.8).dmg(5).size(0.45).trail(ParticleTypes.END_ROD).life(40); }
-                if (i == 20) sound(SoundEvents.ELYTRA_FLYING, 1, 1.5f);
+                if (i == 20) sound(Snd.MISSILE, 1, 1.5f);
             }).forms(1, 1).weight(2),
             new Skill(SPREAD, "Spread Fire", 30, 50, 2, 18, (u, t, i) -> {
                 if (i == 12 || i == 20) { Vec3 d = aimAt(t, headPos()); for (int k = -3; k <= 3; k++) head(headPos(), yaw(d, k * 0.15), 0.9, 4);
-                    sound(SoundEvents.SHULKER_SHOOT, 1, 1.1f); }
+                    sound(Snd.SHOT, 1, 1.1f); }
             }).forms(1, 1).weight(2),
             new Skill(EYES, "Eye Lasers", 56, 90, 3, 20, (u, t, i) -> {
                 if (i < 20 && i % 2 == 0) { fx(RED, at(0.6, getBbHeight() * 0.85, 0.25), 3, 0.05, 0); fx(RED, at(0.6, getBbHeight() * 0.85, -0.25), 3, 0.05, 0); }
@@ -79,7 +80,7 @@ public class EmilUnit extends AllyUnit {
             }).forms(1, 1),
             new Skill(RISE, "Formation", 40, 0, 0, 99, (u, t, i) -> {
                 if (i % 4 == 0) fx(ParticleTypes.END_ROD, position().add(0, 1.5, 0), 12, 1.2, 0.05);
-                if (i == 30) { setForm(1); sound(SoundEvents.BEACON_POWER_SELECT, 2, 0.6f); burst(position().add(0, 1, 0), 4, 4, 1.5, 0.4); }
+                if (i == 30) { setForm(1); sound(Snd.CHIME, 2, 0.6f); burst(position().add(0, 1, 0), 4, 4, 1.5, 0.4); }
             }).noTarget().noTurn()
         );
     }

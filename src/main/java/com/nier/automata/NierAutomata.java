@@ -31,7 +31,9 @@ public class NierAutomata {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         for (UnitModule m : Modules.ALL) {
             m.type = ENTITIES.register(m.id(), () -> m.builder().build(MODID + ":" + m.id()));
-            ITEMS.register(m.id() + "_spawn_egg", () -> new net.minecraftforge.common.ForgeSpawnEggItem(() -> (EntityType) m.type.get(), m.eggPrimary(), m.eggSecondary(), new Item.Properties()));
+            ITEMS.register(m.id() + "_spawn_egg", () -> new net.minecraftforge.common.ForgeSpawnEggItem(() -> (EntityType) m.type.get(), m.eggPrimary(), m.eggSecondary(), new Item.Properties()) {
+                @Override public int getColor(int layer) { return 0xFFFFFF; }   // the icon is a portrait, not a tinted egg
+            });
             m.registerExtra(ENTITIES);
         }
         java.util.Set<String> bosses = java.util.Set.of("boss_eve","boss_engels","boss_marx","boss_hegel","boss_grun","boss_red_girls","boss_simone","boss_adam","machine_goose","machine_jack","machine_louise","machine_wendy","machine_mourning_mother","machine_geppetto","machine_shahriyar","machine_hook","machine_roc","machine_hansel","machine_gretel","machine_kalil","machine_beepy","machine_gold_tank","machine_large_goliath","machine_ko_shi","machine_ro_shi","machine_masamune","machine_shade_giant","ally_shadowlord_brother","ally_shadowlord_father","ally_king_of_facade");
@@ -42,7 +44,7 @@ public class NierAutomata {
                 .icon(() -> ItemStack.EMPTY.isEmpty() && !Modules.ALL.isEmpty()
                         ? new ItemStack(ITEMS.getEntries().iterator().next().get()) : new ItemStack(net.minecraft.world.item.Items.IRON_SWORD))
                 .displayItems((p, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get()))).build());
-        com.nier.automata.core.Glow.TYPES.register(bus); com.nier.automata.core.Net.init();
+        com.nier.automata.core.Glow.TYPES.register(bus); com.nier.automata.core.Net.init(); bus.addListener(com.nier.automata.core.Snd::register);
         ENTITIES.register(bus); ITEMS.register(bus); TABS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             for (UnitModule m : Modules.ALL) e.put((EntityType) m.type.get(), m.attributes().build());

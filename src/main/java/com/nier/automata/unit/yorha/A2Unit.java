@@ -1,5 +1,6 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
@@ -7,7 +8,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -49,7 +49,7 @@ public class A2Unit extends AndroidUnit {
             new Skill(FISTS, "fist_combo", 26, 40, 0, 2.8, (u, t, k) -> {
                 if (k == 4 || k == 8 || k == 12) arc(2.5, 50, 3.5, 0.1);
                 if (k == 19) { if (arc(2.8, 50, 7, 0) > 0 && t != null) t.setDeltaMovement(t.getDeltaMovement().add(0, 0.8, 0));
-                    sound(SoundEvents.IRON_GOLEM_ATTACK, 1, 1.2f); }
+                    sound(Snd.HIT, 1, 1.2f); }
             }).weight(3),
             new Skill(DASH, "dash_strike", 16, 50, 4, 10, (u, t, k) -> {
                 if (k == 3) { lunge(1.7, 0.05); iframes = 4; }
@@ -62,7 +62,7 @@ public class A2Unit extends AndroidUnit {
                 iframes = 2; setDeltaMovement(0, getDeltaMovement().y, 0);
                 if (k < 14) Fx.send(sl(), RED, getX(), getY() + 1, getZ(), 4, 0.4, 0.7, 0.4, 0);
                 if (k == 14) { setForm(1); berserkTicks = 400; getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.4);
-                    sound(SoundEvents.RAVAGER_ROAR, 1, 1.3f); ring(position(), 2, ParticleTypes.LAVA); ring(position(), 3, RED); }
+                    sound(Snd.ROAR, 1, 1.3f); ring(position(), 2, ParticleTypes.LAVA); ring(position(), 3, RED); }
             }).noTarget().noTurn()
         );
     }

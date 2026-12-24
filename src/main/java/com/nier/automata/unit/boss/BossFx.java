@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Glow;
 import com.nier.automata.core.NierUnit;
@@ -7,7 +8,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -151,7 +151,7 @@ public final class BossFx {
         u.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, t.getEyePosition());
         u.setYBodyRot(u.getYRot()); u.setYHeadRot(u.getYRot());
         puff(u, u.position().add(0, 1, 0), dust(rgb, 1.5f), 30, 0.5);
-        sound(u, SoundEvents.ENDERMAN_TELEPORT, 1f, 1.4f);
+        sound(u, Snd.EVADE, 1f, 1.4f);
     }
     public static void face(NierUnit u, LivingEntity t) {
         if (t == null) return;

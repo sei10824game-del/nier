@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/template_spawn_egg"}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "nierautomata:item/machine_small_stubby_shield_spawn_egg"}}

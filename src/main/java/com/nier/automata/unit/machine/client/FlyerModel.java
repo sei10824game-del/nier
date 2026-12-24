@@ -80,7 +80,7 @@ public class FlyerModel extends MachineModel {
         body.y += Mth.sin(age * 0.15f) * 1.0f;
         body.xRot = la * 0.5f + headPitch * Mth.DEG_TO_RAD * 0.5f;
         body.yRot = headYaw * Mth.DEG_TO_RAD * 0.6f;
-        body.zRot = Mth.sin(age * 0.07f) * 0.06f;
+        body.zRot = Mth.sin(age * 0.07f) * 0.06f + Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 0.05f, -0.6f, 0.6f);   // banks into turns
         bone("rightArm").xRot = Mth.sin(age * 0.11f) * 0.15f; bone("leftArm").xRot = Mth.sin(age * 0.11f + 1) * 0.15f;
     }
 }

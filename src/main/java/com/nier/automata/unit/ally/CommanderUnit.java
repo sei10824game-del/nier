@@ -1,9 +1,9 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -22,8 +22,8 @@ public class CommanderUnit extends AllyUnit {
     @Override protected List<Skill> createSkills() {
         return List.of(
             new Skill(COMBO, "Sabre Combo", 26, 25, 0, 3, (u, t, i) -> {
-                if (i == 6 || i == 12) { arc(3, 65, 5, 0.3, 0.05); lunge(0.3, 0); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.6f); }
-                if (i == 19) { arc(3.2, 30, 8, 0.8, 0.1); sound(SoundEvents.PLAYER_ATTACK_STRONG, 1, 1.3f); }
+                if (i == 6 || i == 12) { arc(3, 65, 5, 0.3, 0.05); lunge(0.3, 0); sound(Snd.SLASH, 0.8f, 1.6f); }
+                if (i == 19) { arc(3.2, 30, 8, 0.8, 0.1); sound(Snd.SLASH_HEAVY, 1, 1.3f); }
             }).weight(3),
             new Skill(LUNGE, "Lunging Thrust", 20, 50, 3, 9, (u, t, i) -> {
                 if (i == 10) lungeTo(t, 1.5, 0.05);
@@ -41,7 +41,7 @@ public class CommanderUnit extends AllyUnit {
                         fx(ParticleTypes.END_ROD, a.position().add(0, 2, 0), 8, 0.3, 0.02);
                     }
                     addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 0));
-                    sound(SoundEvents.RAID_HORN.value(), 1.5f, 1.4f);
+                    sound(Snd.ROAR, 1.5f, 1.4f);
                 }
             }).noTurn()
         );

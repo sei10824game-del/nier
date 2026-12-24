@@ -135,14 +135,14 @@ public class BipedModel extends MachineModel {
         Weapon w = e.v.weapon();
         bone("hat").visible = bone("gun").visible = w == Weapon.GUN;
         bone("club").visible = w == Weapon.CLUB || w == Weapon.SHIELD; bone("shield").visible = w == Weapon.SHIELD;
-        float c = Mth.cos(ls * 0.6662f) * 1.2f * la;
+        boolean girder = e.v.electric();                 // Ko-Shi / Ro-Shi stand on six rigid girder legs
+        float c = Mth.cos(ls * 0.6662f) * (girder ? 0.35f : 1.2f) * la;
         bone("rightLeg").xRot = c; bone("leftLeg").xRot = -c;
         bone("rightArm").xRot = -c * 0.7f - (bone("club").visible ? 0.3f : 0); bone("leftArm").xRot = c * 0.7f;
         bone("rightArm").zRot = 0.08f + Mth.cos(age * 0.07f) * 0.04f; bone("leftArm").zRot = -0.08f - Mth.cos(age * 0.07f) * 0.04f;
         ModelPart body = bone("body");
-        body.xRot = 0.08f + la * 0.15f;  // slight hunch, more when walking
+        body.xRot = girder ? 0 : 0.08f + la * 0.15f; body.zRot = Mth.cos(ls * 0.6662f) * 0.05f * la;  // slight hunch, more when walking
         body.y += -Mth.abs(Mth.cos(ls * 0.6662f)) * 0.8f * la + Mth.sin(age * 0.08f) * 0.25f;
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD; bone("head").xRot = headPitch * Mth.DEG_TO_RAD - body.xRot;
     }
-    @Override protected void after(MachineUnit e, float age) { levelShield(); }
 }

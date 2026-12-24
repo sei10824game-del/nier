@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
@@ -7,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
@@ -23,7 +23,7 @@ public class ExploderUnit extends MachineUnit {
         final float s = v.scale();
         List<Skill> l = new ArrayList<>();
         l.add(detonate = new Skill(DETONATE, "Detonate", 44, 0, 0, 5 * s, (u, t, k) -> {
-            if (k == 0) { setForm(1); sound(SoundEvents.CREEPER_PRIMED, 1f, 0.8f); }
+            if (k == 0) { setForm(1); sound(Snd.PRIME, 1f, 0.8f); }
             if (k < 24 && t != null) getNavigation().moveTo(t, 1.8);
             if (k >= 24) { getNavigation().stop(); }
             if (k % 3 == 0) Fx.burst(level(), at(0, 1.2 * s, 0), Fx.MACHINE, 2);

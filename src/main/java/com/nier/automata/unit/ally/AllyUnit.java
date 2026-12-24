@@ -1,5 +1,6 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
@@ -11,7 +12,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
@@ -165,7 +165,7 @@ public abstract class AllyUnit extends NierUnit {
             s.pos = next;
             if (hit || --s.life <= 0) {
                 if (s.boom > 0) { burst(s.pos, s.boom, s.dmg, 0.6, 0.3); fx(ParticleTypes.EXPLOSION, s.pos, 1, 0, 0);
-                    level().playSound(null, s.pos.x, s.pos.y, s.pos.z, SoundEvents.GENERIC_EXPLODE, getSoundSource(), 0.7f, 1.3f); }
+                    level().playSound(null, s.pos.x, s.pos.y, s.pos.z, Snd.EXPLODE, getSoundSource(), 0.7f, 1.3f); }
                 it.remove();
             }
         }

@@ -78,7 +78,8 @@ public class MultiLegModel extends MachineModel {
             for (String sd : new String[]{"R", "L"}) {
                 float p = c + ph + (sd.equals("L") ? PI : 0);
                 bone("leg" + sd + i).yRot = Mth.cos(p) * 0.4f * la * 3;
-                bone("leg" + sd + i).xRot = Mth.sin(p) * 0.25f * la * 3;
+                float lift = Math.max(0, Mth.sin(p)) * Math.min(1, la * 3);
+                bone("leg" + sd + i).xRot = Mth.sin(p) * 0.25f * la * 3; bone("leg" + sd + i).zRot += (sd.equals("R") ? 1 : -1) * lift * 0.28f; bone("low" + sd + i).zRot -= (sd.equals("R") ? 1 : -1) * lift * 0.35f;
             }
         }
         bone("handR").visible = bone("handL").visible = e.v.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.LOUISE;

@@ -1,12 +1,12 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -35,7 +35,7 @@ public class Yorha9sUnit extends AndroidUnit {
         for (int i = 0; i < 4; i++) { double ang = a + i * Math.PI / 2;
             for (int y = -1; y <= 1; y += 2)
                 Fx.send(sl(), ParticleTypes.ELECTRIC_SPARK, c.x + Math.cos(ang) * r, c.y + y * r, c.z + Math.sin(ang) * r, 1, 0, 0, 0, 0); }
-        if (k % 5 == 0) sound(SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f, 1.2f + (k % 20) / 20f);
+        if (k % 5 == 0) sound(Snd.GLITCH, 0.6f, 1.2f + (k % 20) / 20f);
     }
 
     @Override protected List<Skill> createSkills() {
@@ -48,7 +48,7 @@ public class Yorha9sUnit extends AndroidUnit {
             // sword + greatsword: rising cut, then double spin
             new Skill(DUAL, "dual_combo", 34, 70, 0, 4, (u, t, k) -> {
                 if (k == 7) { arc(3.5, 70, 6, 0); if (t != null && distanceTo(t) < 4) t.setDeltaMovement(t.getDeltaMovement().add(0, 0.5, 0)); }
-                if (k == 17 || k == 24) { aoe(position(), 3.8, 6, 0.1); ring(position(), 2.5, ParticleTypes.SWEEP_ATTACK); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.8f); }
+                if (k == 17 || k == 24) { aoe(position(), 3.8, 6, 0.1); ring(position(), 2.5, ParticleTypes.SWEEP_ATTACK); sound(Snd.SLASH, 1, 0.8f); }
             }).weight(3),
             // spear: dash, flurry of 3 jabs, piercing thrust
             new Skill(SPEAR, "spear_lunge", 28, 70, 2, 7, (u, t, k) -> {
@@ -66,7 +66,7 @@ public class Yorha9sUnit extends AndroidUnit {
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, m ? 80 : 40, m ? 6 : 3));
                     t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, m ? 80 : 40, 1));
                     Fx.send(sl(), ParticleTypes.FLASH, t.getX(), t.getY() + 1, t.getZ(), 1, 0, 0, 0, 0);
-                    sound(SoundEvents.ZOMBIE_VILLAGER_CURE, 0.5f, 2f);
+                    sound(Snd.CHIME, 0.5f, 2f);
                 }
             }).weight(2),
             // hack-and-destroy: long remote hack ending in a core detonation (35% max HP vs machines)
@@ -77,7 +77,7 @@ public class Yorha9sUnit extends AndroidUnit {
                     t.invulnerableTime = 0;
                     t.hurt(damageSources().indirectMagic(this, this), (machine(t) ? Math.max(12, t.getMaxHealth() * 0.35f) : 10) * damageMult());
                     Fx.send(sl(), ParticleTypes.EXPLOSION_EMITTER, t.getX(), t.getY() + 1, t.getZ(), 1, 0, 0, 0, 0);
-                    sound(SoundEvents.GENERIC_EXPLODE, 1.2f, 1.1f);
+                    sound(Snd.EXPLODE, 1.2f, 1.1f);
                 }
             }),
             AndroidUnit.podGun(POD_GUN, 1.2f),
@@ -89,7 +89,7 @@ public class Yorha9sUnit extends AndroidUnit {
                     Vec3 q = a.lerp(mid, s).lerp(mid.lerp(b, s), s);
                     Fx.send(sl(), ParticleTypes.FIREWORK, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
                 Fx.send(sl(), ParticleTypes.EXPLOSION, b.x, b.y, b.z, 1, 0, 0, 0, 0);
-                aoe(b, 1.8, 3.5, 0.2); sound(SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1);
+                aoe(b, 1.8, 3.5, 0.2); sound(Snd.EXPLODE, 1, 1);
             }).weight(2),
             AndroidUnit.evade(EVADE)
         );

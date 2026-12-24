@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Glow;
 import com.nier.automata.core.Faction;
@@ -79,13 +80,19 @@ public abstract class MachineUnit extends NierUnit {
         return null;
     }
     @Override protected net.minecraft.sounds.SoundEvent getAmbientSound() {
-        return switch (v.skin()) { case SHADE -> net.minecraft.sounds.SoundEvents.PHANTOM_AMBIENT; case WOLF, ROC -> net.minecraft.sounds.SoundEvents.WOLF_GROWL; case SCORPION -> net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT; default -> null; };
+        return switch (v.skin()) { case SHADE, HOOK, JACK, LOUISE, WENDY, STONE -> Snd.SHADE_IDLE; case WOLF, ROC -> net.minecraft.sounds.SoundEvents.WOLF_GROWL; case SCORPION -> net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT; default -> replicant() ? null : Snd.MACHINE_IDLE; };
     }
+    /** Creatures of the Replicant world: they roar instead of beeping and get its music. */
+    public boolean replicant() {
+        return switch (v.skin()) { case SHADE, ROC, HOOK, JACK, LOUISE, WENDY, STONE, WOLF, SCORPION, CUBE, SILVER, SILVERB, GEPPETTO, BEEPY -> true; default -> false; };
+    }
+    @Override protected void onAlert() { if (!beast()) super.onAlert(); }
+    private boolean beast() { return replicant() && switch (v.skin()) { case CUBE, SILVER, SILVERB, GEPPETTO, BEEPY -> false; default -> true; }; }
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource s) {
-        return v.skin() == MachineVariant.Skin.SHADE ? net.minecraft.sounds.SoundEvents.PHANTOM_HURT : v.skin() == MachineVariant.Skin.WOLF ? net.minecraft.sounds.SoundEvents.WOLF_HURT : super.getHurtSound(s);
+        return v.skin() == MachineVariant.Skin.WOLF ? net.minecraft.sounds.SoundEvents.WOLF_HURT : beast() ? Snd.SHADE_HURT : super.getHurtSound(s);
     }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() {
-        return v.skin() == MachineVariant.Skin.SHADE ? net.minecraft.sounds.SoundEvents.PHANTOM_DEATH : v.skin() == MachineVariant.Skin.WOLF ? net.minecraft.sounds.SoundEvents.WOLF_DEATH : super.getDeathSound();
+        return v.skin() == MachineVariant.Skin.WOLF ? net.minecraft.sounds.SoundEvents.WOLF_DEATH : beast() ? Snd.SHADE_DEATH : super.getDeathSound();
     }
     protected float yawTo(Vec3 p) { return (float) (Mth.atan2(p.z - getZ(), p.x - getX()) * Mth.RAD_TO_DEG) - 90f; }
     protected void face(float yaw) { setYRot(yaw); yBodyRot = yaw; yHeadRot = yaw; }
@@ -184,24 +191,24 @@ public abstract class MachineUnit extends NierUnit {
         fx(new BlockParticleOption(ParticleTypes.BLOCK, level().getBlockState(net.minecraft.core.BlockPos.containing(c.x, c.y - 0.5, c.z))), c, n, spread, 0.15);
         fx(ParticleTypes.POOF, c, n / 3, spread, 0.05);
     }
-    protected void sound(net.minecraft.sounds.SoundEvent s, float vol, float pitch) { playSound(s, vol, pitch); }
+    protected void sound(net.minecraft.sounds.SoundEvent s, float vol, float pitch) { playSound(s == Snd.ROAR && beast() ? Snd.SHADE_ROAR : s, vol, pitch); }
 
     /** Shield carriers block frontal hits (80% reduction). Machines never take fall damage. */
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource src, float amt) {
         if (v.weapon() == MachineVariant.Weapon.SHIELD && src.getSourcePosition() != null
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) > 0.4) {
-            playSound(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, 1f, 1f); amt *= 0.2f;
+            playSound(Snd.GUARD, 1f, 1f); amt *= 0.2f;
         }
         else if ((v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) && src.getSourcePosition() != null
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3) amt *= 1.5f; // blind spot at the back
-        if (v.id().equals("machine_wendy") && tickCount % 200 < 140 && tickCount > eyeOpenUntil) { playSound(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, 1f, 0.6f); amt *= 0.2f; } // wiki: eye only vulnerable when unshielded
-        if (tickCount < barrierUntil) { playSound(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, 1f, 1.4f); amt *= 0.15f; } // energy bubble
+        if (v.id().equals("machine_wendy") && tickCount % 200 < 140 && tickCount > eyeOpenUntil) { playSound(Snd.GUARD, 1f, 0.6f); amt *= 0.2f; } // wiki: eye only vulnerable when unshielded
+        if (tickCount < barrierUntil) { playSound(Snd.GUARD, 1f, 1.4f); amt *= 0.15f; } // energy bubble
         boolean r = super.hurt(src, amt);
         if (r && !splitDone && v.id().equals("machine_shahriyar") && !level().isClientSide && getHealth() < getMaxHealth() * 0.5f) {
             splitDone = true; // split into two small cubes at half HP
             for (int i = 0; i < 2; i++) { var e = MachineModules.SMALL_STUBBY.type.get().create(level());
                 if (e != null) { e.moveTo(getX() + (i * 2 - 1) * 2.5, getY(), getZ(), 0, 0); level().addFreshEntity(e); } }
-            playSound(net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 1f, 0.7f);
+            playSound(Snd.EXPLODE, 1f, 0.7f);
         }
         return r;
     }

@@ -49,9 +49,12 @@ final class Trails {
             ArrayDeque<Sample> d = it.next();
             while (!d.isEmpty() && (now - d.peekFirst().time > LIFE || now < d.peekFirst().time)) d.pollFirst();
             if (d.isEmpty()) { it.remove(); continue; }
-            Sample p = null;
-            for (Sample s : d) {
-                if (p != null) {
+            Sample[] q = d.toArray(new Sample[0]); Sample p = q[0];
+            for (int i = 1; i < q.length; i++) {
+                Sample s1 = q[i - 1], s2 = q[i], s0 = q[Math.max(0, i - 2)], s3 = q[Math.min(q.length - 1, i + 1)];
+                int n = Math.max(1, Math.min(10, (int) Math.ceil(s1.b.distanceTo(s2.b) / 0.18)));         // round arcs even at low frame rates
+                for (int k = 1; k <= n; k++) {
+                    float t = k / (float) n; Sample s = k == n ? s2 : new Sample(s1.time + (s2.time - s1.time) * t, spline(s0.a, s1.a, s2.a, s3.a, t), spline(s0.b, s1.b, s2.b, s3.b, t), s1.v + (s2.v - s1.v) * t);
                     float ka = alpha(p, now), kb = alpha(s, now);
                     if (ka + kb > 0.02f) {
                         if (vc == null) vc = buf.getBuffer(RenderType.lightning());
@@ -59,10 +62,14 @@ final class Trails {
                         quad(vc, id, cam, pm, p.b, s.b, sm, r, g, bl, 0, ka, kb, 0);                 // coloured body, bright at the tip
                         quad(vc, id, cam, p.a.lerp(p.b, 0.86), p.b, s.b, s.a.lerp(s.b, 0.86), 1, 1, 1, 0, ka * 0.9f, kb * 0.9f, 0);
                     }
+                    p = s;
                 }
-                p = s;
             }
         }
+    }
+    /** Catmull-Rom between p1 and p2. */
+    private static Vec3 spline(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double t) {
+        double a = t * t, b = a * t; return p0.scale(-0.5 * b + a - 0.5 * t).add(p1.scale(1.5 * b - 2.5 * a + 1)).add(p2.scale(-1.5 * b + 2 * a + 0.5 * t)).add(p3.scale(0.5 * b - 0.5 * a));
     }
     private static float alpha(Sample s, float now) {
         float a = 1 - (now - s.time) / LIFE; return a * a * Math.min(1f, Math.max(0f, (s.v - 0.12f) * 2.2f)) * 0.8f;

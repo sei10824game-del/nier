@@ -195,9 +195,11 @@ public class StubbyModel extends MachineModel {
         bone("rightArm").zRot = 0.1f + Mth.cos(age * 0.09f) * 0.05f; bone("leftArm").zRot = -0.1f - Mth.cos(age * 0.09f) * 0.05f;
         ModelPart body = bone("body");
         body.y += -Mth.abs(Mth.sin(ls * 0.9f)) * 1.2f * la + Mth.sin(age * 0.1f) * 0.3f;
-        body.zRot = Mth.sin(ls * 0.45f) * 0.1f * la;
+        body.zRot = Mth.sin(ls * 0.9f) * 0.17f * la; body.yRot = Mth.cos(ls * 0.9f) * 0.12f * la;      // toy-soldier waddle
+        bone("head").zRot = -body.zRot * 0.6f;
+        if (!armed && w != Weapon.SHIELD) for (String s : new String[]{"rightArm", "leftArm"})                            // charges with flailing arms
+            bone(s).xRot = Mth.lerp(e.guard * Math.min(1, la * 2), bone(s).xRot, -1.9f + Mth.sin(age * 0.9f + (s.equals("leftArm") ? 2 : 0)) * 0.45f);
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD; bone("head").xRot = headPitch * Mth.DEG_TO_RAD;
         if (e.getForm() == 1) { body.zRot += Mth.sin(age * 2.5f) * 0.05f; }
     }
-    @Override protected void after(MachineUnit e, float age) { levelShield(); }
 }

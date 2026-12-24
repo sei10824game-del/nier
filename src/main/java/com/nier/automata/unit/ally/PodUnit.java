@@ -1,11 +1,11 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -45,28 +45,28 @@ public class PodUnit extends AllyUnit {
         return List.of(
             new Skill(GUN, "Machine Gun", 30, 30, 0, 22, (u, t, i) -> {
                 if (i >= 4 && i <= 26 && i % 2 == 0) { Vec3 p = podPos(); shoot(p, aimAt(t, p).add(random.nextGaussian() * 0.03, 0, random.nextGaussian() * 0.03), 2.6)
-                    .dmg(1.6f).trail(ParticleTypes.ELECTRIC_SPARK).life(15); if (i % 4 == 0) sound(SoundEvents.DISPENSER_LAUNCH, 0.4f, 2f); }
+                    .dmg(1.6f).trail(ParticleTypes.ELECTRIC_SPARK).life(15); if (i % 4 == 0) sound(Snd.GUN, 0.4f, 2f); }
             }).weight(4),
             new Skill(LASER, "Pod Program: Laser", 50, 140, 3, 24, (u, t, i) -> {
                 if (i < 20 && i % 2 == 0) fx(RED, podPos(), 4, 0.25, 0);
-                if (i == 20) sound(SoundEvents.BEACON_ACTIVATE, 1, 1.6f);
+                if (i == 20) sound(Snd.CHARGE, 1, 1.6f);
                 if (i >= 20 && i <= 44 && i % 2 == 0) beam(podPos(), aimAt(t, podPos()), 24, 2.5f, RED);
             }),
             new Skill(MISSILE, "Pod Program: Missile", 34, 120, 4, 24, (u, t, i) -> {
                 if (i >= 10 && i <= 25 && i % 3 == 1) { Vec3 p = podPos().add(0, 0.3, 0);
                     shoot(p, new Vec3(random.nextGaussian() * 0.4, 1, random.nextGaussian() * 0.4), 0.7).homing(0.15, t).boom(1.8).dmg(5).trail(ParticleTypes.FLAME).life(60).size(0.25);
-                    sound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.7f, 1.3f); }
+                    sound(Snd.MISSILE, 0.7f, 1.3f); }
             }),
             new Skill(HAMMER, "Pod Program: Hammer", 36, 160, 0, 6, (u, t, i) -> {
                 if (i == 0) slammed = false;
                 if (i == 8) setDeltaMovement(0, 0.45, 0);
                 if (i == 16 && t != null) { Vec3 d = t.position().subtract(position()); setDeltaMovement(d.x * 0.3, -1.4, d.z * 0.3); }
                 if (!slammed && i >= 16 && i <= 22 && (onGround() || i == 22)) { slammed = true; burst(position(), 3.2, 11, 1.2, 0.6); fx(ParticleTypes.EXPLOSION, position(), 2, 0.5, 0);
-                    sound(SoundEvents.ANVIL_LAND, 1, 0.6f); }
+                    sound(Snd.QUAKE, 1, 0.6f); }
             }).noTurn(),
             new Skill(REPAIR, "Pod Program: Repair", 30, 240, 0, 40, (u, t, i) -> {
                 if (i % 4 == 0) fx(ParticleTypes.HAPPY_VILLAGER, podPos(), 3, 0.3, 0);
-                if (i == 18) { healAllies(10, 8); sound(SoundEvents.BEACON_POWER_SELECT, 1, 1.6f); }
+                if (i == 18) { healAllies(10, 8); sound(Snd.CHIME, 1, 1.6f); }
             }).noTurn()
         );
     }

@@ -1,0 +1,269 @@
+{
+ "slash": {
+  "subtitle": "subtitles.nierautomata.slash",
+  "sounds": [
+   "nierautomata:slash0",
+   "nierautomata:slash1",
+   "nierautomata:slash2"
+  ]
+ },
+ "slash_heavy": {
+  "subtitle": "subtitles.nierautomata.slash_heavy",
+  "sounds": [
+   "nierautomata:slash_heavy0",
+   "nierautomata:slash_heavy1"
+  ]
+ },
+ "thrust": {
+  "subtitle": "subtitles.nierautomata.thrust",
+  "sounds": [
+   "nierautomata:thrust"
+  ]
+ },
+ "hit": {
+  "subtitle": "subtitles.nierautomata.hit",
+  "sounds": [
+   "nierautomata:hit0",
+   "nierautomata:hit1"
+  ]
+ },
+ "explode": {
+  "subtitle": "subtitles.nierautomata.explode",
+  "sounds": [
+   "nierautomata:explode0",
+   "nierautomata:explode1",
+   "nierautomata:explode2"
+  ]
+ },
+ "explode_big": {
+  "subtitle": "subtitles.nierautomata.explode_big",
+  "sounds": [
+   "nierautomata:explode_big"
+  ]
+ },
+ "shot": {
+  "subtitle": "subtitles.nierautomata.shot",
+  "sounds": [
+   "nierautomata:shot0",
+   "nierautomata:shot1",
+   "nierautomata:shot2"
+  ]
+ },
+ "gun": {
+  "subtitle": "subtitles.nierautomata.gun",
+  "sounds": [
+   "nierautomata:gun0",
+   "nierautomata:gun1",
+   "nierautomata:gun2"
+  ]
+ },
+ "cannon": {
+  "subtitle": "subtitles.nierautomata.cannon",
+  "sounds": [
+   "nierautomata:cannon"
+  ]
+ },
+ "missile": {
+  "subtitle": "subtitles.nierautomata.missile",
+  "sounds": [
+   "nierautomata:missile"
+  ]
+ },
+ "charge": {
+  "subtitle": "subtitles.nierautomata.charge",
+  "sounds": [
+   "nierautomata:charge"
+  ]
+ },
+ "beam": {
+  "subtitle": "subtitles.nierautomata.beam",
+  "sounds": [
+   "nierautomata:beam"
+  ]
+ },
+ "hum": {
+  "subtitle": "subtitles.nierautomata.hum",
+  "sounds": [
+   "nierautomata:hum"
+  ]
+ },
+ "spell": {
+  "subtitle": "subtitles.nierautomata.spell",
+  "sounds": [
+   "nierautomata:spell0",
+   "nierautomata:spell1"
+  ]
+ },
+ "chime": {
+  "subtitle": "subtitles.nierautomata.chime",
+  "sounds": [
+   "nierautomata:chime"
+  ]
+ },
+ "quake": {
+  "subtitle": "subtitles.nierautomata.quake",
+  "sounds": [
+   "nierautomata:quake0",
+   "nierautomata:quake1"
+  ]
+ },
+ "clang": {
+  "subtitle": "subtitles.nierautomata.clang",
+  "sounds": [
+   "nierautomata:clang0",
+   "nierautomata:clang1",
+   "nierautomata:clang2"
+  ]
+ },
+ "machine_step": {
+  "subtitle": "subtitles.nierautomata.machine_step",
+  "sounds": [
+   "nierautomata:machine_step0",
+   "nierautomata:machine_step1",
+   "nierautomata:machine_step2"
+  ]
+ },
+ "giant_step": {
+  "subtitle": "subtitles.nierautomata.giant_step",
+  "sounds": [
+   "nierautomata:giant_step0",
+   "nierautomata:giant_step1"
+  ]
+ },
+ "machine_idle": {
+  "subtitle": "subtitles.nierautomata.machine_idle",
+  "sounds": [
+   "nierautomata:machine_idle0",
+   "nierautomata:machine_idle1",
+   "nierautomata:machine_idle2",
+   "nierautomata:machine_idle3"
+  ]
+ },
+ "machine_hurt": {
+  "subtitle": "subtitles.nierautomata.machine_hurt",
+  "sounds": [
+   "nierautomata:machine_hurt0",
+   "nierautomata:machine_hurt1"
+  ]
+ },
+ "machine_death": {
+  "subtitle": "subtitles.nierautomata.machine_death",
+  "sounds": [
+   "nierautomata:machine_death"
+  ]
+ },
+ "machine_roar": {
+  "subtitle": "subtitles.nierautomata.machine_roar",
+  "sounds": [
+   "nierautomata:machine_roar"
+  ]
+ },
+ "machine_alert": {
+  "subtitle": "subtitles.nierautomata.machine_alert",
+  "sounds": [
+   "nierautomata:machine_alert"
+  ]
+ },
+ "shade_idle": {
+  "subtitle": "subtitles.nierautomata.shade_idle",
+  "sounds": [
+   "nierautomata:shade_idle0",
+   "nierautomata:shade_idle1"
+  ]
+ },
+ "shade_roar": {
+  "subtitle": "subtitles.nierautomata.shade_roar",
+  "sounds": [
+   "nierautomata:shade_roar"
+  ]
+ },
+ "shade_hurt": {
+  "subtitle": "subtitles.nierautomata.shade_hurt",
+  "sounds": [
+   "nierautomata:shade_hurt0",
+   "nierautomata:shade_hurt1"
+  ]
+ },
+ "shade_death": {
+  "subtitle": "subtitles.nierautomata.shade_death",
+  "sounds": [
+   "nierautomata:shade_death"
+  ]
+ },
+ "evade": {
+  "subtitle": "subtitles.nierautomata.evade",
+  "sounds": [
+   "nierautomata:evade"
+  ]
+ },
+ "guard": {
+  "subtitle": "subtitles.nierautomata.guard",
+  "sounds": [
+   "nierautomata:guard"
+  ]
+ },
+ "drill": {
+  "subtitle": "subtitles.nierautomata.drill",
+  "sounds": [
+   "nierautomata:drill"
+  ]
+ },
+ "prime": {
+  "subtitle": "subtitles.nierautomata.prime",
+  "sounds": [
+   "nierautomata:prime"
+  ]
+ },
+ "glitch": {
+  "subtitle": "subtitles.nierautomata.glitch",
+  "sounds": [
+   "nierautomata:glitch0",
+   "nierautomata:glitch1"
+  ]
+ },
+ "servo": {
+  "subtitle": "subtitles.nierautomata.servo",
+  "sounds": [
+   "nierautomata:servo0",
+   "nierautomata:servo1"
+  ]
+ },
+ "revive": {
+  "subtitle": "subtitles.nierautomata.revive",
+  "sounds": [
+   "nierautomata:revive"
+  ]
+ },
+ "boss_machine": {
+  "sounds": [
+   {
+    "name": "nierautomata:music/boss_machine",
+    "stream": true
+   }
+  ]
+ },
+ "boss_replicant": {
+  "sounds": [
+   {
+    "name": "nierautomata:music/boss_replicant",
+    "stream": true
+   }
+  ]
+ },
+ "boss_android": {
+  "sounds": [
+   {
+    "name": "nierautomata:music/boss_android",
+    "stream": true
+   }
+  ]
+ },
+ "boss_colossus": {
+  "sounds": [
+   {
+    "name": "nierautomata:music/boss_colossus",
+    "stream": true
+   }
+  ]
+ }
+}

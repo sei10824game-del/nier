@@ -1,11 +1,11 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,23 +37,23 @@ public class TwinUnit extends AllyUnit {
                 if (i == 14) { Vec3 h = at(0.8, 1.5, 0); Vec3 d = aimAt(t, h);
                     for (int k = -2; k <= 2; k++) { float a = k * 0.18f; shoot(h, new Vec3(d.x * Mth.cos(a) - d.z * Mth.sin(a), d.y, d.x * Mth.sin(a) + d.z * Mth.cos(a)), 1.1)
                         .dmg(3).trail(dust()).life(30); }
-                    sound(SoundEvents.EVOKER_CAST_SPELL, 1, 1.4f); }
+                    sound(Snd.SPELL, 1, 1.4f); }
             }).weight(3),
             new Skill(MALEDICT, "Maledict", 44, 90, 3, 20, (u, t, i) -> {
                 // 8 arrows conjured in a halo (t 6..20), then loosed one by one at the target (t 22..36)
                 if (i >= 6 && i <= 20 && i % 2 == 0) fx(ParticleTypes.ENCHANT, halo(i / 2), 6, 0.1, 0.2);
                 if (i >= 22 && i <= 36 && i % 2 == 0) { Vec3 p = halo((i - 22) / 2);
                     shoot(p, aimAt(t, p), 1.6).dmg(4).trail(ParticleTypes.END_ROD).homing(0.08, t).life(30).size(0.25);
-                    sound(SoundEvents.ARROW_SHOOT, 0.7f, 1.6f); }
+                    sound(Snd.SHOT, 0.7f, 1.6f); }
             }).weight(2),
             new Skill(ORBS, "Homing Orbs", 30, 80, 3, 20, (u, t, i) -> {
                 if (i == 12 || i == 16 || i == 20) { Vec3 h = at(0.5, 2.2, (i - 16) / 4.0);
                     shoot(h, aimAt(t, h).add(0, 0.4, 0), 0.5).homing(0.12, t).dmg(5).trail(dust()).life(70).size(0.4).boom(1.2);
-                    sound(SoundEvents.ILLUSIONER_CAST_SPELL, 0.8f, 1.2f); }
+                    sound(Snd.SPELL, 0.8f, 1.2f); }
             }),
             new Skill(BLINK, "Blink", 12, 60, 0, 3, (u, t, i) -> {
                 if (i == 4) { fx(ParticleTypes.PORTAL, position().add(0, 1, 0), 30, 0.4, 0.4); Vec3 b = at(-5, 0, random.nextBoolean() ? 3 : -3);
-                    randomTeleport(b.x, b.y, b.z, true); fx(ParticleTypes.PORTAL, position().add(0, 1, 0), 30, 0.4, 0.4); sound(SoundEvents.ENDERMAN_TELEPORT, 0.7f, 1.4f); }
+                    randomTeleport(b.x, b.y, b.z, true); fx(ParticleTypes.PORTAL, position().add(0, 1, 0), 30, 0.4, 0.4); sound(Snd.EVADE, 0.7f, 1.4f); }
             }).noTurn()));
         if (elder) l.add(new Skill(SONG, "Song", 50, 260, 0, 40, (u, t, i) -> {
             if (i % 6 == 0) fx(ParticleTypes.NOTE, position().add(0, 2.2, 0), 2, 0.5, 1);
@@ -63,7 +63,7 @@ public class TwinUnit extends AllyUnit {
         else {
             l.add(new Skill(LANCE, "Dark Lance", 30, 70, 3, 22, (u, t, i) -> {
                 if (i < 16 && i % 2 == 0) fx(ParticleTypes.SQUID_INK, at(0.8, 1.6, 0), 3, 0.15, 0.01);
-                if (i == 18) { Vec3 h = at(0.8, 1.5, 0); beam(h, aimAt(t, h), 22, 9, ParticleTypes.SQUID_INK); sound(SoundEvents.WITHER_SHOOT, 0.8f, 1.5f); }
+                if (i == 18) { Vec3 h = at(0.8, 1.5, 0); beam(h, aimAt(t, h), 22, 9, ParticleTypes.SQUID_INK); sound(Snd.SHOT, 0.8f, 1.5f); }
             }).weight(2));
             l.add(new Skill(BARRIER, "Barrier", 30, 300, 0, 40, (u, t, i) -> {
                 if (i == 16) for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10), e -> e == this || isAlliedTo(e))) {

@@ -1,9 +1,9 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -22,18 +22,18 @@ public class OperatorUnit extends AllyUnit {
         return List.of(
             new Skill(POD_GUN, "Pod Machine Gun", 30, 40, 0, 18, (u, t, i) -> {
                 if (i >= 8 && i <= 26 && i % 3 == 0) { Vec3 p = podPos(); shoot(p, aimAt(t, p), 2.4).dmg(1.2f).trail(ParticleTypes.ELECTRIC_SPARK).life(14);
-                    sound(SoundEvents.DISPENSER_LAUNCH, 0.35f, 2f); }
+                    sound(Snd.GUN, 0.35f, 2f); }
             }).weight(3),
             new Skill(REPAIR, "Pod Program: Repair", 36, 200, 0, 40, (u, t, i) -> {
                 if (i % 4 == 0) fx(ParticleTypes.HAPPY_VILLAGER, podPos(), 3, 0.3, 0);
-                if (i == 20) { healAllies(10, 8); sound(SoundEvents.BEACON_POWER_SELECT, 1, 1.5f); }
+                if (i == 20) { healAllies(10, 8); sound(Snd.CHIME, 1, 1.5f); }
             }).when(u -> u.getHealth() < u.getMaxHealth() * 0.7f || u.getTarget() != null).noTurn(),
             new Skill(SHIELD, "Pod Program: Shield", 30, 300, 0, 40, (u, t, i) -> {
                 if (i == 16) {
                     for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8), e -> e == this || isAlliedTo(e))) {
                         a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1)); fx(ParticleTypes.ENCHANT, a.position().add(0, 1, 0), 20, 0.5, 0.3);
                     }
-                    sound(SoundEvents.ARMOR_EQUIP_DIAMOND, 1, 1.3f);
+                    sound(Snd.GUARD, 1, 1.3f);
                 }
             }).noTurn(),
             new Skill(EVADE, "Evade", 10, 40, 0, 3, (u, t, i) -> { if (i == 1) evade(1.0); }).noTurn().weight(2)

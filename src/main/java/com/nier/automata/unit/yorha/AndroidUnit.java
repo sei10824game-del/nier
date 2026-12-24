@@ -1,5 +1,6 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
@@ -9,7 +10,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -53,7 +53,7 @@ public abstract class AndroidUnit extends NierUnit {
         }
         Fx.slash(level(), position().add(f.scale(0.3)).add(0, 1.25, 0), getYRot(), (random.nextInt(4) - 1) * 35.0, 150, Math.min(range, 3.2) + 0.5,
                 this instanceof A2Unit ? 0xff5040 : Fx.YORHA, random.nextBoolean() ? 1 : -1);
-        sound(n > 0 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.9f + random.nextFloat() * 0.3f);
+        sound(n > 0 ? Snd.SLASH_HEAVY : Snd.SLASH, 1f, 0.9f + random.nextFloat() * 0.3f);
         return n;
     }
 
@@ -87,7 +87,7 @@ public abstract class AndroidUnit extends NierUnit {
         Vec3 from = podPos(), to = t.getEyePosition().add(random.nextGaussian() * 0.15, random.nextGaussian() * 0.15, random.nextGaussian() * 0.15);
         tracer(from, to, ParticleTypes.ELECTRIC_SPARK, 6);
         if (hasLineOfSight(t)) { strike(t, dmg); t.invulnerableTime = 0; }
-        sound(SoundEvents.CROSSBOW_SHOOT, 0.5f, 1.8f);
+        sound(Snd.GUN, 0.5f, 1.8f);
     }
 
     /** Beam from 'from' along 'dir' hitting every foe the ray crosses. */
@@ -114,7 +114,7 @@ public abstract class AndroidUnit extends NierUnit {
     public static Skill evade(int id) {
         return new Skill(id, "evade_counter", 22, 60, 0, 5, (u, t, k) -> {
             AndroidUnit a = (AndroidUnit) u;
-            if (k == 0) { a.iframes = 10; a.lunge(-0.9, 0.3); a.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.5f, 1.8f);
+            if (k == 0) { a.iframes = 10; a.lunge(-0.9, 0.3); a.sound(Snd.EVADE, 0.5f, 1.8f);
                 Fx.send(a.sl(), ParticleTypes.CLOUD, a.getX(), a.getY() + 1, a.getZ(), 8, 0.3, 0.5, 0.3, 0.02); }
             if (k == 11) a.lunge(1.4, 0.1);
             if (k == 14) a.arc(3.5, 70, 9, 0.8);

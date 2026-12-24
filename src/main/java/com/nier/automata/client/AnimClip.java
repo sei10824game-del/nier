@@ -62,6 +62,7 @@ public final class AnimClip {
         return l.get(l.size() - 1).v;
     }
 
+    java.util.Set<String> names() { return touched.keySet(); }
     boolean touches(String bone) { return touched.containsKey(bone); }
     /** Blend weight of the clip at time t (0..1). */
     float weight(float t) {
@@ -81,7 +82,7 @@ public final class AnimClip {
         float w = weight(t);
         for (String name : touched.keySet()) {
             ModelPart p = bones.get(name); float[] r = rest.get(name);
-            if (p == null) continue;
+            if (p == null || r == null) continue;
             List<Key> rt = tracks.get(name + ":r");
             if (rt != null) { float[] v = sample(rt, t);
                 p.xRot += (r[3] + v[0] - p.xRot) * w; p.yRot += (r[4] + v[1] - p.yRot) * w; p.zRot += (r[5] + v[2] - p.zRot) * w; }

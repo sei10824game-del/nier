@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.hegel;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.boss.BossFx;
 import com.nier.automata.unit.boss.BossOrb;
@@ -7,7 +8,6 @@ import com.nier.automata.unit.boss.BossUnit;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.nbt.CompoundTag;
@@ -71,7 +71,7 @@ public class HegelUnit extends BossUnit {
                 sphereHp[idx] = 0; entityData.set(MASK, mask() | (1 << idx));
                 Vec3 p = spherePos(idx);
                 BossFx.puff(this, p, ParticleTypes.EXPLOSION, 2, 0.3); BossFx.puff(this, p, ParticleTypes.LARGE_SMOKE, 20, 0.6);
-                BossFx.sound(this, SoundEvents.GENERIC_EXPLODE, 2f, 0.8f);
+                BossFx.sound(this, Snd.EXPLODE, 2f, 0.8f);
                 if (aliveCount() == 0) setHealth(0f);
             }
         }
@@ -99,7 +99,7 @@ public class HegelUnit extends BossUnit {
                 if (k >= 14 && k <= 40) {
                     double a = Math.toRadians(-50 + (k - 14) * 100.0 / 26);
                     BossFx.beam(u, eye, BossFx.fwd(u).yRot((float) a).add(0, -0.12, 0), 20, 0.6, k % 2 == 0 ? 0.35f : 0f, BossFx.dust(RED, 2f));
-                    if (k % 6 == 0) BossFx.sound(u, SoundEvents.BEACON_AMBIENT, 2, 1.6f);
+                    if (k % 6 == 0) BossFx.sound(u, Snd.HUM, 2, 1.6f);
                 }
             }).weight(3).noTurn(),
             new Skill(LATTICE, "Laser Lattice", 44, 110, 0, 20, (u, t, k) -> {
@@ -109,7 +109,7 @@ public class HegelUnit extends BossUnit {
                     for (Vec3 m : marks) BossFx.warn(u, m, 1.3, RED);
                 }
                 if (k > 10 && k < 24 && k % 4 == 0) for (Vec3 m : marks) BossFx.warn(u, m, 1.3, RED);
-                if (k == 24) { for (Vec3 m : marks) BossFx.pillar(u, m, 1.3, 1.3f, ParticleTypes.END_ROD); BossFx.sound(u, SoundEvents.BEACON_DEACTIVATE, 2, 1.8f); }
+                if (k == 24) { for (Vec3 m : marks) BossFx.pillar(u, m, 1.3, 1.3f, ParticleTypes.END_ROD); BossFx.sound(u, Snd.SHOT, 2, 1.8f); }
             }).weight(2),
             new Skill(RING_LASERS, "Ring Lasers", 40, 90, 0, 14, (u, t, k) -> {
                 if (k >= 18 && k <= 32) {
@@ -120,18 +120,18 @@ public class HegelUnit extends BossUnit {
                         BossFx.beam(u, ((HegelUnit) u).spherePos(i), dir.add(0, -0.08, 0), 12, 0.45, k % 2 == 0 ? 0.3f : 0f, BossFx.dust(RED, 1.6f));
                     }
                 }
-                if (k == 18) BossFx.sound(u, SoundEvents.BEACON_POWER_SELECT, 2, 1.5f);
+                if (k == 18) BossFx.sound(u, Snd.CHIME, 2, 1.5f);
             }).forms(0, 0).weight(2).noTurn(),
             phase(0.5f, 1, new Skill(SEPARATE, "Separation", 50, 0, 0, 99, (u, t, k) -> {
                 if (k % 4 == 0) BossFx.ring(u, u.position().add(0, 1.6, 0), 2 + k * 0.06, BossFx.dust(WHITE, 1.5f), 16);
-                if (k == 30) { u.setForm(1); BossFx.blast(u, u.position().add(0, 1, 0), 6, 1.0f, 2.5, false); BossFx.sound(u, SoundEvents.IRON_GOLEM_DAMAGE, 3, 0.5f); }
+                if (k == 30) { u.setForm(1); BossFx.blast(u, u.position().add(0, 1, 0), 6, 1.0f, 2.5, false); BossFx.sound(u, Snd.MACHINE_HURT, 3, 0.5f); }
             })),
             new Skill(FOCUS, "Sphere Focus Fire", 44, 90, 3, 22, (u, t, k) -> {
                 HegelUnit h = (HegelUnit) u;
                 for (int i = 0; i < 9; i++) if (h.sphereAlive(i) && k == 10 + i * 3 && t != null) {
                     Vec3 p = h.spherePos(i);
                     BossFx.orb(u, p, t.position().add(0, 1, 0).subtract(p).normalize().scale(0.9), 1.0f, RED, 0.7f, BossOrb.STRAIGHT, 40);
-                    BossFx.sound(u, SoundEvents.BLAZE_SHOOT, 1.5f, 0.6f);
+                    BossFx.sound(u, Snd.SHOT, 1.5f, 0.6f);
                 }
             }).weight(3).noTurn(),
             new Skill(SPHERE_SLAM, "Sphere Slam", 44, 60, 0, 20, (u, t, k) -> {
@@ -139,18 +139,18 @@ public class HegelUnit extends BossUnit {
                 if (k == 8) marks.clear();
                 if ((k == 20 || k == 26 || k == 32) && !marks.isEmpty()) {
                     Vec3 m = marks.remove(marks.size() - 1);
-                    BossFx.blast(u, m, 2.5, 1.3f, 1.2, true); BossFx.sound(u, SoundEvents.ANVIL_LAND, 1.5f, 0.5f);
+                    BossFx.blast(u, m, 2.5, 1.3f, 1.2, true); BossFx.sound(u, Snd.QUAKE, 1.5f, 0.5f);
                 }
             }).forms(1, 1).weight(3),
             new Skill(SPHERE_BURST, "Sphere Burst", 50, 100, 0, 24, (u, t, k) -> {
                 if (k == 16) {
                     for (int i = 0; i < 8; i++) if (((HegelUnit) u).sphereAlive(i))
                         BossFx.orb(u, ((HegelUnit) u).spherePos(i), new Vec3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4)).scale(0.5), 1.1f, RED, 0.8f, BossOrb.STRAIGHT, 40);
-                    BossFx.sound(u, SoundEvents.FIREWORK_ROCKET_BLAST, 2, 0.6f);
+                    BossFx.sound(u, Snd.EXPLODE, 2, 0.6f);
                 }
                 if (k == 30 || k == 34 || k == 38) {
                     BossFx.orb(u, u.position().add(0, 2.6, 0), new Vec3(0, 0.5, 0).add(BossFx.fwd(u).yRot(k * 0.7f).scale(0.3)), 1.0f, WHITE, 0.7f, BossOrb.HOMING, 120);
-                    BossFx.sound(u, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2, 0.6f);
+                    BossFx.sound(u, Snd.MISSILE, 2, 0.6f);
                 }
             }).forms(1, 1).weight(2)
         );

@@ -121,6 +121,7 @@ public class GoliathModel extends MachineModel {
         bone("rightArm").zRot = 0.12f; bone("leftArm").zRot = -0.12f;
         ModelPart body = bone("body");
         body.y += -Mth.abs(Mth.cos(ls * 0.6662f)) * 1.0f * la + Mth.sin(age * 0.05f) * 0.4f;
+        body.xRot = 0.05f + la * 0.14f; bone("rightArm").zRot += Mth.sin(age * 0.05f) * 0.03f; bone("leftArm").zRot -= Mth.sin(age * 0.05f) * 0.03f;
         body.zRot = Mth.cos(ls * 0.6662f) * 0.05f * la;
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD; bone("head").xRot = headPitch * Mth.DEG_TO_RAD;
     }

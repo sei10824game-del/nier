@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.redgirls;
 
+import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.boss.BossFx;
 import com.nier.automata.unit.boss.BossOrb;
@@ -7,7 +8,6 @@ import com.nier.automata.unit.boss.BossUnit;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -43,7 +43,7 @@ public class RedGirlsUnit extends BossUnit {
                 RedGirlsUnit r = (RedGirlsUnit) u;
                 if (k == 10) BossFx.orbFan(u, r.twin(true), t, 5, 40, 0.5, 0.5f, CRIMSON);
                 if (k == 18) BossFx.orbFan(u, r.twin(false), t, 6, 60, 0.45, 0.5f, CRIMSON);
-                if (k == 10 || k == 18) BossFx.sound(u, SoundEvents.AMETHYST_BLOCK_CHIME, 2, 0.5f);
+                if (k == 10 || k == 18) BossFx.sound(u, Snd.CHIME, 2, 0.5f);
             }).weight(4),
             new Skill(LATTICE, "Glyph Lattice", 60, 120, 0, 20, (u, t, k) -> {
                 if (k == 8 && t != null) center = t.position();
@@ -61,7 +61,7 @@ public class RedGirlsUnit extends BossUnit {
                         if (xs) BossFx.beam(u, center.add(i * 3, 0.8, -7), new Vec3(0, 0, 1), 14, 0.5, m, BossFx.dust(CRIMSON, 1.6f));
                         else BossFx.beam(u, center.add(-7, 0.8, i * 3), new Vec3(1, 0, 0), 14, 0.5, m, BossFx.dust(CRIMSON, 1.6f));
                     }
-                    if (k % 8 == 4) BossFx.sound(u, SoundEvents.BEACON_POWER_SELECT, 2, 1.8f);
+                    if (k % 8 == 4) BossFx.sound(u, Snd.CHIME, 2, 1.8f);
                 }
             }).weight(2),
             new Skill(HANDS, "Grasping Hands", 40, 90, 0, 18, (u, t, k) -> {
@@ -71,17 +71,17 @@ public class RedGirlsUnit extends BossUnit {
                     marks.add(t.position().add(new Vec3(2.5, 0, 0).yRot(u.getRandom().nextFloat() * 6.28f)));
                 }
                 if (k >= 8 && k < 20 && k % 3 == 2) for (Vec3 m : marks) BossFx.warn(u, m, 1.4, CRIMSON);
-                if (k == 20) { for (Vec3 m : marks) BossFx.pillar(u, m, 1.4, 1.4f, BossFx.dust(BLACK, 2.5f)); BossFx.sound(u, SoundEvents.EVOKER_FANGS_ATTACK, 2, 0.5f); }
+                if (k == 20) { for (Vec3 m : marks) BossFx.pillar(u, m, 1.4, 1.4f, BossFx.dust(BLACK, 2.5f)); BossFx.sound(u, Snd.SPELL, 2, 0.5f); }
             }).weight(3),
             new Skill(BLINK, "Twin Blink", 30, 70, 0, 16, (u, t, k) -> {
                 if (k == 6) BossFx.blink(u, t, 1.8, 90, CRIMSON);
-                if (k == 12 || k == 22) { BossFx.arc(u, 2.8, 80, 1.2f, 1.0); BossFx.sound(u, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.5f); }
+                if (k == 12 || k == 22) { BossFx.arc(u, 2.8, 80, 1.2f, 1.0); BossFx.sound(u, Snd.SLASH, 1, 1.5f); }
                 if (k == 18) BossFx.blink(u, t, 1.8, -90, CRIMSON);
             }).weight(3),
             phase(0.5f, 1, new Skill(MANIFEST, "Network Manifest", 60, 0, 0, 99, (u, t, k) -> {
                 if (k % 3 == 0) BossFx.ring(u, u.position().add(0, 0.2, 0), 1 + k * 0.1, BossFx.dust(CRIMSON, 1.5f), 18);
                 if (k % 5 == 0) BossFx.puff(u, u.position().add(0, 1.5, 0), ParticleTypes.REVERSE_PORTAL, 20, 1);
-                if (k == 40) { u.setForm(1); BossFx.blast(u, u.position(), 7, 1.2f, 3.0, false); BossFx.sound(u, SoundEvents.WITHER_SPAWN, 1, 1.8f); }
+                if (k == 40) { u.setForm(1); BossFx.blast(u, u.position(), 7, 1.2f, 3.0, false); BossFx.sound(u, Snd.EXPLODE_BIG, 1, 1.8f); }
             })),
             new Skill(TENDRILS, "Network Tendrils", 50, 100, 0, 14, (u, t, k) -> {
                 RedGirlsUnit r = (RedGirlsUnit) u;
@@ -90,7 +90,7 @@ public class RedGirlsUnit extends BossUnit {
                     float m = k % 2 == 0 ? 0.3f : 0f;
                     BossFx.beam(u, r.twin(true), BossFx.fwd(u).yRot((float) a), 13, 0.6, m, BossFx.dust(CRIMSON, 2f));
                     BossFx.beam(u, r.twin(false), BossFx.fwd(u).yRot((float) -a), 13, 0.6, m, BossFx.dust(BLACK, 2f));
-                    if (k % 6 == 0) BossFx.sound(u, SoundEvents.BEACON_AMBIENT, 2, 2f);
+                    if (k % 6 == 0) BossFx.sound(u, Snd.HUM, 2, 2f);
                 }
             }).forms(1, 1).weight(3).noTurn(),
             new Skill(CONVERGE, "Convergence", 50, 110, 0, 24, (u, t, k) -> {
@@ -99,7 +99,7 @@ public class RedGirlsUnit extends BossUnit {
                         Vec3 dir = new Vec3(Math.cos(i * Math.PI / 6), 0, Math.sin(i * Math.PI / 6));
                         BossFx.orb(u, t.position().add(0, 1, 0).add(dir.scale(7)), dir.scale(0.22), 0.6f, i % 2 == 0 ? CRIMSON : 0xffffff, 0.4f, BossOrb.HOMING, 120);
                     }
-                    BossFx.sound(u, SoundEvents.ILLUSIONER_CAST_SPELL, 2, 0.6f);
+                    BossFx.sound(u, Snd.SPELL, 2, 0.6f);
                 }
             }).forms(1, 1).weight(2)
         );

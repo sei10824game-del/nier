@@ -38,6 +38,8 @@ public abstract class NierUnit extends PathfinderMob {
     private List<Skill> skills;
     private final java.util.Map<Integer, Integer> cooldowns = new java.util.HashMap<>();
     private ServerBossEvent bossBar;
+    /** Client render state of the body language: combat guard 0..1 and the time it was last advanced. */
+    public float guard, poseAge;
 
     protected NierUnit(EntityType<? extends NierUnit> type, Level level) { super(type, level); }
 
@@ -92,8 +94,7 @@ public abstract class NierUnit extends PathfinderMob {
             cooldowns.replaceAll((k, v) -> Math.max(0, v - 1));
             if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 5 == 0 && !isCasting()) retarget();
-            if (isAggressive() != (getTarget() != null)) setAggressive(getTarget() != null);   // synced: machine eyes turn red
-            if (tickCount % 20 == 0) { bossMusic(); if (getTarget() == null && musicOn && tickCount % 200 == 0) stopMusic(); }
+            if (isAggressive() != (getTarget() != null)) { setAggressive(getTarget() != null); if (isAggressive() && faction() == Faction.MACHINE) onAlert(); }   // synced: machine eyes turn red
         }
     }
 
@@ -109,33 +110,19 @@ public abstract class NierUnit extends PathfinderMob {
 
     // ---- audio / death feedback (machines clang, androids use the player voice) ----
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource s) {
-        return faction() == Faction.MACHINE ? net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE : net.minecraft.sounds.SoundEvents.PLAYER_HURT;
+        return faction() == Faction.MACHINE ? Snd.MACHINE_HURT : net.minecraft.sounds.SoundEvents.PLAYER_HURT;
     }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() {
-        return faction() == Faction.MACHINE ? net.minecraft.sounds.SoundEvents.IRON_GOLEM_DEATH : net.minecraft.sounds.SoundEvents.PLAYER_DEATH;
+        return faction() == Faction.MACHINE ? Snd.MACHINE_DEATH : net.minecraft.sounds.SoundEvents.PLAYER_DEATH;
     }
     @Override protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState st) {
-        if (faction() == Faction.MACHINE && getBbHeight() > 1.0f) playSound(net.minecraft.sounds.SoundEvents.IRON_GOLEM_STEP, 0.4f, 1.3f);
+        if (faction() == Faction.MACHINE) playSound(getBbHeight() > 4 ? Snd.GIANT_STEP : Snd.MACHINE_STEP, Math.min(1f, 0.15f + getBbHeight() * 0.12f), 1.35f - Math.min(0.6f, getBbHeight() * 0.08f));
         else super.playStepSound(pos, st);
     }
     @Override public float getVoicePitch() { return faction() == Faction.MACHINE ? 1.5f - Math.min(0.7f, getBbHeight() * 0.12f) : super.getVoicePitch(); }
-    // ---- boss music: a vanilla music disc starts when the fight does and is cut when the boss dies ----
-    private boolean musicOn;
-    private net.minecraft.sounds.SoundEvent bossTrack() {
-        var t = new net.minecraft.sounds.SoundEvent[]{net.minecraft.sounds.SoundEvents.MUSIC_DISC_PIGSTEP, net.minecraft.sounds.SoundEvents.MUSIC_DISC_OTHERSIDE,
-                net.minecraft.sounds.SoundEvents.MUSIC_DISC_RELIC, net.minecraft.sounds.SoundEvents.MUSIC_DISC_5};
-        return t[Math.abs(getType().getDescriptionId().hashCode()) % t.length];
-    }
-    private void bossMusic() {
-        if (musicOn || getTarget() == null || bossName() == null) return;
-        musicOn = true; level().playSound(null, getX(), getY(), getZ(), bossTrack(), net.minecraft.sounds.SoundSource.RECORDS, 5f, 1f);
-    }
-    private void stopMusic() {
-        if (!musicOn || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
-        musicOn = false;
-        var pk = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(net.minecraftforge.registries.ForgeRegistries.SOUND_EVENTS.getKey(bossTrack()), net.minecraft.sounds.SoundSource.RECORDS);
-        for (var p : sl.players()) if (p.distanceToSqr(this) < 128 * 128) p.connection.send(pk);
-    }
+    /** A machine just picked a fight. */
+    protected void onAlert() { playSound(Snd.MACHINE_ALERT, 0.7f, getVoicePitch()); }
+    public final boolean isBoss() { return bossName() != null; }
 
     /** Extra lives (Goose, Jack...): on lethal damage the unit stands back up at half health. */
     protected int revives() { return 0; }
@@ -145,11 +132,10 @@ public abstract class NierUnit extends PathfinderMob {
             revivesUsed++; setHealth(getMaxHealth() * 0.5f); setForm(getForm());
             net.minecraft.world.phys.Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
             Fx.burst(level(), c, 0xffd040, 30); Fx.pillar(level(), position(), getBbHeight() + 2, getBbWidth() * 0.4, 0xffd040);
-            playSound(net.minecraft.sounds.SoundEvents.TOTEM_USE, 1.5f, 0.7f);
+            playSound(Snd.REVIVE, 1.5f, 0.7f);
             return;
         }
         if (!level().isClientSide) {
-            stopMusic();
             net.minecraft.world.phys.Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
             int rgb = faction() == Faction.MACHINE ? Fx.MACHINE_HOT : Fx.YORHA;
             Fx.burst(level(), c, rgb, 18 + (int) (getBbHeight() * 6));
