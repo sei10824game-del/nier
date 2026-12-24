@@ -1,9 +1,10 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Fx;
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
@@ -18,7 +19,7 @@ import org.joml.Vector3f;
  */
 public class A2Unit extends AndroidUnit {
     public static final int BLADE = 1, GREAT = 2, SPEAR = 3, FISTS = 4, DASH = 5, POD_GUN = 6, EVADE = 7, BERSERK = 8;
-    private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.05f, 0.05f), 1.2f);
+    private static final Glow RED = new Glow(new Vector3f(1f, 0.05f, 0.05f), 1.2f);
     private int berserkTicks, berserkCd;
 
     public A2Unit(EntityType<? extends A2Unit> type, Level level) { super(type, level); }
@@ -36,7 +37,7 @@ public class A2Unit extends AndroidUnit {
             new Skill(GREAT, "greatsword_combo", 36, 70, 0, 4, (u, t, k) -> {
                 if (k == 12) { aoe(position(), 3.8, 8, 0.2); ring(position(), 2.5, ParticleTypes.SWEEP_ATTACK); }
                 if (k == 22) lunge(0.6, 0);
-                if (k == 25) { arc(4.2, 40, 11, 0.8); sl().sendParticles(ParticleTypes.CRIT, getX() + fwd().x * 2, getY() + 0.1, getZ() + fwd().z * 2, 15, 0.4, 0.1, 0.4, 0.2); }
+                if (k == 25) { arc(4.2, 40, 11, 0.8); Fx.send(sl(), ParticleTypes.CRIT, getX() + fwd().x * 2, getY() + 0.1, getZ() + fwd().z * 2, 15, 0.4, 0.1, 0.4, 0.2); }
             }).weight(3),
             // combat spear: whirl (4 hits) then thrust
             new Skill(SPEAR, "spear_whirl", 30, 70, 0, 5, (u, t, k) -> {
@@ -53,13 +54,13 @@ public class A2Unit extends AndroidUnit {
             new Skill(DASH, "dash_strike", 16, 50, 4, 10, (u, t, k) -> {
                 if (k == 3) { lunge(1.7, 0.05); iframes = 4; }
                 if (k >= 6 && k <= 8) arc(2.5, 80, 3.5, 0.3);
-                if (k == 4) sl().sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.2, 0.2, 0.01);
+                if (k == 4) Fx.send(sl(), ParticleTypes.CLOUD, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.2, 0.2, 0.01);
             }).weight(2),
             AndroidUnit.podGun(POD_GUN, 1.5f),
             AndroidUnit.evade(EVADE),
             new Skill(BERSERK, "berserk", 30, 0, 0, 99, (u, t, k) -> {
                 iframes = 2; setDeltaMovement(0, getDeltaMovement().y, 0);
-                if (k < 14) sl().sendParticles(RED, getX(), getY() + 1, getZ(), 4, 0.4, 0.7, 0.4, 0);
+                if (k < 14) Fx.send(sl(), RED, getX(), getY() + 1, getZ(), 4, 0.4, 0.7, 0.4, 0);
                 if (k == 14) { setForm(1); berserkTicks = 400; getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.4);
                     sound(SoundEvents.RAVAGER_ROAR, 1, 1.3f); ring(position(), 2, ParticleTypes.LAVA); ring(position(), 3, RED); }
             }).noTarget().noTurn()

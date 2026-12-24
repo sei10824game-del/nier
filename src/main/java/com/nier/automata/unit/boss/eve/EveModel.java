@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.eve;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.eve.EveUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -21,7 +22,7 @@ public class EveModel extends NierModel<EveUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, EveModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EveModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.1f, (EveUnit u) -> u.getForm() == 1 ? TEX_RAGE : TEX, new EveModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.1f, (EveUnit u) -> u.getForm() == 1 ? TEX_RAGE : TEX, new EveModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

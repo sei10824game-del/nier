@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.machine.MachineShot.Kind;
@@ -55,7 +56,7 @@ public class SphereUnit extends MachineUnit {
         }).weight(4).when(u -> v.weapon() == MachineVariant.Weapon.SAW));
         l.add(new Skill(WHIP, "Chain Whip", 44, 70, 0, 6.5 * s, (u, t, k) -> {
             if (k < 12 && k % 3 == 0) fx(CHARGE_FX, at(-1.5 * s, 0.6 * s, 0), 3, 0.3, 0);
-            if (k == 14 || k == 24) { swing(6.0 * s, 330, dmg(1.6), 0.9, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f); com.nier.automata.core.Fx.shock(level(), position(), 5.0 * s, com.nier.automata.core.Fx.MACHINE_HOT); }
+            if (k == 14 || k == 24) { swing(6.0 * s, 330, dmg(1.6), 0.9, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f); Fx.shock(level(), position(), 5.0 * s, Fx.MACHINE_HOT); }
         }).weight(4).when(u -> v.weapon() == MachineVariant.Weapon.LINK));
         if (v.id().equals("machine_wendy")) l.add(new Skill(EYE_BEAM, "Eye Beam", 70, 160, 4, 30, (u, t, k) -> {   // wiki: fires a beam once HP is low; eye exposed meanwhile
             if (k == 0) { eyeOpenUntil = tickCount + 90; if (t != null) lockYaw = yawTo(t.position()); }

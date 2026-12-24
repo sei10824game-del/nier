@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
 
 /**
@@ -38,7 +37,7 @@ public final class PreviewDriver {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.getSingleplayerServer() == null) return;
         if (mc.player.isDeadOrDying()) { mc.player.respawn(); return; }
-        if (++start < 400) return;
+        if (++start < 120) return;
         mc.options.hideGui = true;
         if (!built) { built = true; build(mc); }
         if (pending) return;
@@ -53,13 +52,19 @@ public final class PreviewDriver {
         String ids = System.getProperty("nier.preview.ids", "");
         if (!ids.isEmpty()) only.addAll(Arrays.asList(ids.split(",")));
         int maxSkills = Integer.getInteger("nier.preview.skills", 3);
-        queue.add(new Step(5, () -> srv(mc, () -> { ServerLevel lv = mc.getSingleplayerServer().overworld(); lv.setDayTime(6000); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, mc.getSingleplayerServer()); })));
+        mc.options.fov().set(45); mc.options.bobView().set(false); mc.options.renderDistance().set(4); mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        queue.add(new Step(5, () -> srv(mc, () -> { ServerLevel lv = mc.getSingleplayerServer().overworld(); lv.setDayTime(Integer.getInteger("nier.preview.time", 4000)); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, mc.getSingleplayerServer()); lv.setWeatherParameters(999999, 0, false, false); stage(lv); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, mc.getSingleplayerServer()); })));
         int n = 0;
         for (UnitModule<?> m : Modules.ALL) {
             if (!only.isEmpty() && !only.contains(m.id())) continue;
             final int num = n++;
             queue.add(new Step(25, () -> spawn(mc, m, num)));
-            queue.add(new Step(4, () -> shot(mc, String.format("%02d_%s_idle", num, m.id()))));
+            queue.add(new Step(3, () -> shot(mc, String.format("%03d_%s_idle", num, m.id()))));
+            for (int v = 1; v < VIEWS.length; v++) {
+                final int vv = v;
+                queue.add(new Step(6, () -> srv(mc, () -> camera(mc.getSingleplayerServer().getPlayerList().getPlayers().get(0), cur, Float.parseFloat(VIEWS[vv])))));
+                queue.add(new Step(3, () -> shot(mc, String.format("%03d_%s_idle_v%d", num, m.id(), vv))));
+            }
             if (maxSkills > 0) queue.add(new Step(0, () -> planSkills(mc, m, num, maxSkills)));
         }
     }
@@ -71,20 +76,50 @@ public final class PreviewDriver {
         int j = 0;
         for (Skill sk : cur.skills()) {
             if (j++ >= max) break;
-            final int jj = j, d = sk.duration;
+            if (!ONLY_SKILLS.isEmpty() && !ONLY_SKILLS.contains(String.valueOf(sk.id))) continue;
+            final int jj = sk.id, d = sk.duration;
             add.add(new Step(1, () -> srv(mc, () -> { if (cur != null) { var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); cur.setTarget(p); cur.startSkill(sk); } })));
-            int sa = (int) (d * 0.3), sb = (int) (d * 0.55);
             for (int t = 0; t < d; t++) {
                 final int tt = t;
-                add.add(new Step(1, () -> srv(mc, () -> { if (cur != null) { cur.skillTime = tt; try { sk.tick.run(cur, cur.getTarget(), tt); } catch (Throwable ex) { System.out.println("SKILL ERR " + sk.name + " " + ex); } } })));
-                if (t == sa) add.add(new Step(1, () -> shot(mc, String.format("%02d_%s_s%d_a", num, m.id(), jj))));
-                if (t == sb) add.add(new Step(1, () -> shot(mc, String.format("%02d_%s_s%d_b", num, m.id(), jj))));
+                add.add(new Step(0, () -> { if (cur != null && mc.level.getEntity(cur.getId()) instanceof NierUnit cu) cu.skillTime = tt; }));
+                add.add(new Step(0, () -> srv(mc, () -> { if (cur != null) { cur.skillTime = tt; try { sk.tick.run(cur, cur.getTarget(), tt); } catch (Throwable ex) { System.out.println("SKILL ERR " + sk.name + " " + ex); } } })));
+                for (int f = 0; f < FRAMES.length; f++) if (t == (int) (d * Float.parseFloat(FRAMES[f]))) { final int ff = f;
+                    add.add(new Step(0, () -> shot(mc, String.format("%03d_%s_s%02d_%d", num, m.id(), jj, ff)))); }
             }
             add.add(new Step(3, () -> srv(mc, () -> { if (cur != null) cur.endSkill(); })));
         }
         // push in front, preserving order
         Step[] arr = add.toArray(new Step[0]);
         for (int i = arr.length - 1; i >= 0; i--) queue.addFirst(arr[i]);
+    }
+
+    private static final String[] FRAMES = System.getProperty("nier.preview.frames", "0.3,0.55").split(",");
+    private static final Set<String> ONLY_SKILLS = new HashSet<>(Arrays.asList(System.getProperty("nier.preview.skill", "").isEmpty() ? new String[0] : System.getProperty("nier.preview.skill", "").split(",")));
+    private static final int STAGE = 180;
+    private static net.minecraft.world.phys.Vec3 upos = new net.minecraft.world.phys.Vec3(0.5, STAGE + 1, 0.5);
+
+    /** Neutral photo studio: a pale floating floor high above the world. */
+    private static void stage(ServerLevel lv) {
+        var floor = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
+        var alt = net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState();
+        for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++)
+            lv.setBlock(new net.minecraft.core.BlockPos(x, STAGE, z), (Math.floorDiv(x, 4) + Math.floorDiv(z, 4)) % 2 == 0 ? floor : alt, 2);
+    }
+
+    /** Orbit the camera (= the player) around the unit: yaw 0 = straight in front of it. */
+    private static void camera(net.minecraft.server.level.ServerPlayer p, NierUnit u, float orbit) {
+        ServerLevel lv = p.serverLevel();
+        double size = Math.max(u.getBbHeight() * 1.15, u.getBbWidth() * 1.5) + 0.35;
+        double d = Math.max(1.8, size * 1.45 * Double.parseDouble(System.getProperty("nier.preview.dist", "1")));
+        double a = Math.toRadians(orbit), el = Math.toRadians(Double.parseDouble(System.getProperty("nier.preview.pitch", "12")));
+        double mid = u.getBbHeight() * 0.5;
+        net.minecraft.world.phys.Vec3 c = upos.add(0, mid, 0);
+        net.minecraft.world.phys.Vec3 eye = c.add(Math.sin(a) * Math.cos(el) * d, Math.sin(el) * d, -Math.cos(a) * Math.cos(el) * d);
+        double dx = c.x - eye.x, dy = c.y - eye.y, dz = c.z - eye.z;
+        float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90f, pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+        p.setNoGravity(true); p.setInvulnerable(true); p.setDeltaMovement(0, 0, 0);
+        p.teleportTo(lv, eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch);
     }
 
     private static void spawn(Minecraft mc, UnitModule<?> m, int num) {
@@ -94,21 +129,16 @@ public final class PreviewDriver {
             java.util.List<net.minecraft.world.entity.Entity> all = new java.util.ArrayList<>(); lv.getAllEntities().forEach(all::add);
             for (var en : all) if (en != null && !(en instanceof net.minecraft.world.entity.player.Player)) en.discard();
             var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
-            double gy = lv.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, p.blockPosition()).getY();
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             @SuppressWarnings("unchecked") EntityType<? extends NierUnit> t = (EntityType<? extends NierUnit>) m.type.get();
             NierUnit u = t.create(lv);
-            float h = u.getBbHeight() * (float) u.getScale();
-            double d = Math.max(2.0, (u.getBbHeight() * 1.9 + 1.4) * Double.parseDouble(System.getProperty("nier.preview.dist", "1")));
             u.setNoAi(true); u.setInvulnerable(true); u.setPersistenceRequired();
-            u.moveTo(0.5, gy, 0.5 + d, 180f, 0f); u.setYHeadRot(180f); u.setYBodyRot(180f);
+            u.moveTo(upos.x, upos.y, upos.z, 180f, 0f); u.setYHeadRot(180f); u.setYBodyRot(180f);
             lv.addFreshEntity(u); cur = u;
-            p.setNoGravity(true); p.setInvulnerable(true);
-            p.teleportTo(lv, 0.5, gy, 0.5, java.util.Set.of(), 0f, 0f);
-            double eye = 1.62, mid = Math.min(u.getBbHeight(), 12) * 0.5 + (u.getBbHeight() > 3 ? 0.5 : 0);
-            float pitch = (float) Math.toDegrees(Math.atan2(eye - mid, d));
-            p.setXRot(Math.max(-30, Math.min(30, pitch))); p.setYRot(0f);
+            camera(p, u, Float.parseFloat(VIEWS[0]));
         });
     }
+    private static final String[] VIEWS = System.getProperty("nier.preview.views", "35").split(",");
 
     private static void shot(Minecraft mc, String name) {
         System.out.println("SHOT " + name + " cur=" + (cur == null ? null : cur.isRemoved() + " hp=" + cur.getHealth() + " pos=" + cur.position()) + " client=" + (cur == null ? null : mc.level.getEntity(cur.getId())) + " player=" + mc.player.position() + " yaw=" + mc.player.getYRot());

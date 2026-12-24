@@ -1,9 +1,9 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -28,7 +28,7 @@ public class TwinUnit extends AllyUnit {
     public static TwinUnit popola(EntityType<? extends TwinUnit> t, Level l) { return new TwinUnit(t, l, false); }
 
     @Override public double preferredRange() { return 9; }
-    DustParticleOptions dust() { return new DustParticleOptions(elder ? new Vector3f(0.95f, 0.2f, 0.25f) : new Vector3f(0.45f, 0.3f, 1f), 1.2f); }
+    Glow dust() { return new Glow(elder ? new Vector3f(0.95f, 0.2f, 0.25f) : new Vector3f(0.45f, 0.3f, 1f), 1.2f); }
 
     @Override protected List<Skill> createSkills() {
         List<Skill> l = new ArrayList<>(List.of(

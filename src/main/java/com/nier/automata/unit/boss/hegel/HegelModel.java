@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.hegel;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.hegel.HegelUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -20,7 +21,7 @@ public class HegelModel extends NierModel<HegelUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, HegelModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, HegelModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.2f, BossClient.tex("boss_hegel"), new HegelModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.2f, BossClient.tex("boss_hegel"), new HegelModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

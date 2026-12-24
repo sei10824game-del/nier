@@ -1,9 +1,9 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 public class PodUnit extends AllyUnit {
     public static final int GUN = 1, LASER = 2, MISSILE = 3, HAMMER = 4, REPAIR = 5;
     private boolean slammed;
-    private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.25f, 0.2f), 1.4f);
+    private static final Glow RED = new Glow(new Vector3f(1f, 0.25f, 0.2f), 1.4f);
 
     public PodUnit(EntityType<? extends PodUnit> t, Level l) { super(t, l); moveControl = new FlyingMoveControl(this, 20, true); setNoGravity(true); }
     @Override protected int variants() { return 2; }

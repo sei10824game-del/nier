@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine.client;
 
+import com.nier.automata.client.Meshes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nier.automata.NierAutomata;
 import com.nier.automata.client.NierModel;
@@ -13,7 +14,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
@@ -44,11 +44,11 @@ public final class MachineClient {
 
     public static void renderers(MachineModule m, EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(m.type.get(), ctx -> new Renderer(ctx, m.v));
-        if (!shotDone) { shotDone = true; e.registerEntityRenderer(MachineShot.TYPE.get(), NoopRenderer::new); }
+        if (!shotDone) { shotDone = true; e.registerEntityRenderer(MachineShot.TYPE.get(), com.nier.automata.client.ShotRenderer::new); }
     }
 
     private static NierModel<MachineUnit> model(MachineVariant v, EntityRendererProvider.Context ctx) {
-        var root = ctx.bakeLayer(layer(v.arch()));
+        var root = Meshes.bake(ctx, layer(v.arch()));
         return switch (v.arch()) {
             case STUBBY -> new StubbyModel(root);
             case BIPED -> new BipedModel(root);

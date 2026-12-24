@@ -1,5 +1,6 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
@@ -33,7 +34,7 @@ public class Yorha9sUnit extends AndroidUnit {
         double r = t.getBbWidth() + 0.4, a = k * 0.25;
         for (int i = 0; i < 4; i++) { double ang = a + i * Math.PI / 2;
             for (int y = -1; y <= 1; y += 2)
-                sl().sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x + Math.cos(ang) * r, c.y + y * r, c.z + Math.sin(ang) * r, 1, 0, 0, 0, 0); }
+                Fx.send(sl(), ParticleTypes.ELECTRIC_SPARK, c.x + Math.cos(ang) * r, c.y + y * r, c.z + Math.sin(ang) * r, 1, 0, 0, 0, 0); }
         if (k % 5 == 0) sound(SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f, 1.2f + (k % 20) / 20f);
     }
 
@@ -53,7 +54,7 @@ public class Yorha9sUnit extends AndroidUnit {
             new Skill(SPEAR, "spear_lunge", 28, 70, 2, 7, (u, t, k) -> {
                 if (k == 8) lunge(1.4, 0.05);
                 if (k == 10 || k == 12 || k == 14) arc(3.2, 35, 3.5, 0.1);
-                if (k == 19) { lunge(0.5, 0); arc(4, 30, 7, 1.2); sl().sendParticles(ParticleTypes.CRIT, getX() + fwd().x * 3, getY() + 1.2, getZ() + fwd().z * 3, 12, 0.2, 0.2, 0.2, 0.3); }
+                if (k == 19) { lunge(0.5, 0); arc(4, 30, 7, 1.2); Fx.send(sl(), ParticleTypes.CRIT, getX() + fwd().x * 3, getY() + 1.2, getZ() + fwd().z * 3, 12, 0.2, 0.2, 0.2, 0.3); }
             }).weight(2),
             // hack: 30-tick hack, then stun (and real damage to machines)
             new Skill(HACK_STUN, "hack", 40, 160, 2, 14, (u, t, k) -> {
@@ -64,18 +65,18 @@ public class Yorha9sUnit extends AndroidUnit {
                     t.hurt(damageSources().indirectMagic(this, this), (m ? 8 : 3) * damageMult());
                     t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, m ? 80 : 40, m ? 6 : 3));
                     t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, m ? 80 : 40, 1));
-                    sl().sendParticles(ParticleTypes.FLASH, t.getX(), t.getY() + 1, t.getZ(), 1, 0, 0, 0, 0);
+                    Fx.send(sl(), ParticleTypes.FLASH, t.getX(), t.getY() + 1, t.getZ(), 1, 0, 0, 0, 0);
                     sound(SoundEvents.ZOMBIE_VILLAGER_CURE, 0.5f, 2f);
                 }
             }).weight(2),
             // hack-and-destroy: long remote hack ending in a core detonation (35% max HP vs machines)
             new Skill(HACK_DESTROY, "hack_destroy", 60, 400, 2, 14, (u, t, k) -> {
                 if (t == null) return;
-                if (k < 50) { hackFx(t, k); if (k > 30) sl().sendParticles(ParticleTypes.SMOKE, t.getX(), t.getY() + 1, t.getZ(), 3, 0.3, 0.4, 0.3, 0.02); }
+                if (k < 50) { hackFx(t, k); if (k > 30) Fx.send(sl(), ParticleTypes.SMOKE, t.getX(), t.getY() + 1, t.getZ(), 3, 0.3, 0.4, 0.3, 0.02); }
                 if (k == 50) {
                     t.invulnerableTime = 0;
                     t.hurt(damageSources().indirectMagic(this, this), (machine(t) ? Math.max(12, t.getMaxHealth() * 0.35f) : 10) * damageMult());
-                    sl().sendParticles(ParticleTypes.EXPLOSION_EMITTER, t.getX(), t.getY() + 1, t.getZ(), 1, 0, 0, 0, 0);
+                    Fx.send(sl(), ParticleTypes.EXPLOSION_EMITTER, t.getX(), t.getY() + 1, t.getZ(), 1, 0, 0, 0, 0);
                     sound(SoundEvents.GENERIC_EXPLODE, 1.2f, 1.1f);
                 }
             }),
@@ -86,8 +87,8 @@ public class Yorha9sUnit extends AndroidUnit {
                 Vec3 a = podPos(), b = t.position().add(0, 0.5, 0), mid = a.lerp(b, 0.5).add(0, 2.5, 0);
                 for (int i = 0; i <= 20; i++) { double s = i / 20.0;
                     Vec3 q = a.lerp(mid, s).lerp(mid.lerp(b, s), s);
-                    sl().sendParticles(ParticleTypes.FIREWORK, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
-                sl().sendParticles(ParticleTypes.EXPLOSION, b.x, b.y, b.z, 1, 0, 0, 0, 0);
+                    Fx.send(sl(), ParticleTypes.FIREWORK, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
+                Fx.send(sl(), ParticleTypes.EXPLOSION, b.x, b.y, b.z, 1, 0, 0, 0, 0);
                 aoe(b, 1.8, 3.5, 0.2); sound(SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1);
             }).weight(2),
             AndroidUnit.evade(EVADE)

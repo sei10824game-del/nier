@@ -1,5 +1,7 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
@@ -7,7 +9,6 @@ import java.util.HashSet;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -23,8 +24,8 @@ import org.joml.Vector3f;
 
 /** Shared base + combat helpers for all ordinary machine lifeforms. Distances are in blocks and pre-scaled by the caller. */
 public abstract class MachineUnit extends NierUnit {
-    public static final DustParticleOptions LASER_FX = new DustParticleOptions(new Vector3f(1f, 0.2f, 0.15f), 1.4f);
-    public static final DustParticleOptions CHARGE_FX = new DustParticleOptions(new Vector3f(1f, 0.6f, 0.2f), 1.0f);
+    public static final Glow LASER_FX = new Glow(new Vector3f(1f, 0.2f, 0.15f), 1.4f);
+    public static final Glow CHARGE_FX = new Glow(new Vector3f(1f, 0.6f, 0.2f), 1.0f);
     public final MachineVariant v;
     /** Per-cast state, reset when a skill starts. */
     protected final Set<Integer> hit = new HashSet<>();
@@ -45,7 +46,7 @@ public abstract class MachineUnit extends NierUnit {
         if (!level().isClientSide && v.id().equals("machine_jack") && tickCount % 20 == 0 && getHealth() < getMaxHealth()) heal(getMaxHealth() * 0.01f);   // Jack regrows lost body
         if (!level().isClientSide && v.electric() && tickCount % 8 == 0) {
             double r = 2.2 * v.scale() * 0.8;
-            com.nier.automata.core.Fx.burst(level(), position().add(0, getBbHeight() * 0.5, 0), v.skin() == MachineVariant.Skin.KOSHI ? com.nier.automata.core.Fx.HACK : 0xb060ff, 3);
+            Fx.burst(level(), position().add(0, getBbHeight() * 0.5, 0), v.skin() == MachineVariant.Skin.KOSHI ? Fx.HACK : 0xb060ff, 3);
             for (var e : level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, getBoundingBox().inflate(r, 1, r), this::foe)) strike(e, dmg(0.35f), 0.15);
         }
     }
@@ -117,7 +118,7 @@ public abstract class MachineUnit extends NierUnit {
             if (once && !hit.add(e.getId())) continue;
             strike(e, amount, knock); n++;
         }
-        com.nier.automata.core.Fx.slash(level(), position().add(fw.scale(0.3)).add(0, getBbHeight() * 0.6, 0), getYRot(), (random.nextInt(3) - 1) * 40.0, Math.min(arcDeg, 160), Math.min(reach, 4) + 0.3, com.nier.automata.core.Fx.MACHINE_HOT, random.nextBoolean() ? 1 : -1);
+        Fx.slash(level(), position().add(fw.scale(0.3)).add(0, getBbHeight() * 0.6, 0), getYRot(), (random.nextInt(3) - 1) * 40.0, Math.min(arcDeg, 160), Math.min(reach, 4) + 0.3, Fx.MACHINE_HOT, random.nextBoolean() ? 1 : -1);
         return n;
     }
     /** Radial blast. */
@@ -130,7 +131,7 @@ public abstract class MachineUnit extends NierUnit {
     }
     /** Expanding ground shockwave: call every tick with the current radius; hits grounded victims inside the band once. */
     protected void ring(Vec3 c, double radius, float amount) {
-        com.nier.automata.core.Fx.shock(level(), c, radius, com.nier.automata.core.Fx.MACHINE_HOT);
+        Fx.shock(level(), c, radius, Fx.MACHINE_HOT);
         for (LivingEntity e : near(c, radius + 1)) {
             double d = e.position().multiply(1, 0, 1).distanceTo(c.multiply(1, 0, 1));
             if (Math.abs(d - radius) > 1.0 || Math.abs(e.getY() - c.y) > 1.2 || !hit.add(e.getId())) continue;
@@ -138,7 +139,7 @@ public abstract class MachineUnit extends NierUnit {
         }
         if (level() instanceof ServerLevel sl) for (int i = 0; i < 20; i++) {
             double a = i * Math.PI / 10;
-            sl.sendParticles(ParticleTypes.CLOUD, c.x + Math.cos(a) * radius, c.y + 0.1, c.z + Math.sin(a) * radius, 1, 0, 0.05, 0, 0.01);
+            Fx.send(sl, ParticleTypes.CLOUD, c.x + Math.cos(a) * radius, c.y + 0.1, c.z + Math.sin(a) * radius, 1, 0, 0.05, 0, 0.01);
         }
     }
     /** Continuous beam (damage every 4 ticks of t). Returns end point. */
@@ -150,7 +151,7 @@ public abstract class MachineUnit extends NierUnit {
         if (t % 4 == 0) for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1), this::foe))
             if (e.getBoundingBox().inflate(0.4).clip(from, to).isPresent()) strike(e, amount, 0.1);
         if (level() instanceof ServerLevel sl) {
-            com.nier.automata.core.Fx.beam(level(), from, to, com.nier.automata.core.Fx.MACHINE, 0.18);
+            Fx.beam(level(), from, to, Fx.MACHINE, 0.18);
         }
         return to;
     }
@@ -177,7 +178,7 @@ public abstract class MachineUnit extends NierUnit {
 
     // ---------- fx ----------
     protected void fx(ParticleOptions p, Vec3 c, int n, double spread, double speed) {
-        if (level() instanceof ServerLevel sl) sl.sendParticles(p, c.x, c.y, c.z, n, spread, spread, spread, speed);
+        if (level() instanceof ServerLevel sl) Fx.send(sl, p, c.x, c.y, c.z, n, spread, spread, spread, speed);
     }
     protected void dust(Vec3 c, int n, double spread) {
         fx(new BlockParticleOption(ParticleTypes.BLOCK, level().getBlockState(net.minecraft.core.BlockPos.containing(c.x, c.y - 0.5, c.z))), c, n, spread, 0.15);

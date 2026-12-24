@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.engels;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.engels.EngelsUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -21,7 +22,7 @@ public class EngelsModel extends NierModel<EngelsUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, EngelsModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EngelsModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, (EngelsUnit u) -> u.getForm() == 1 ? TEX_HOT : TEX, new EngelsModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, (EngelsUnit u) -> u.getForm() == 1 ? TEX_HOT : TEX, new EngelsModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

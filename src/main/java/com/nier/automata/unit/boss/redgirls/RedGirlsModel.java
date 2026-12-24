@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.redgirls;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.redgirls.RedGirlsUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -21,7 +22,7 @@ public class RedGirlsModel extends NierModel<RedGirlsUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, RedGirlsModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, RedGirlsModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.3f, (RedGirlsUnit u) -> u.getForm() == 1 ? TEX_NET : TEX, new RedGirlsModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.3f, (RedGirlsUnit u) -> u.getForm() == 1 ? TEX_NET : TEX, new RedGirlsModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

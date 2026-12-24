@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 
 /**
  * Keyframed pose clip. Values are ABSOLUTE offsets from the bone's rest pose (rotation in radians,
@@ -61,11 +62,23 @@ public final class AnimClip {
         return l.get(l.size() - 1).v;
     }
 
+    boolean touches(String bone) { return touched.containsKey(bone); }
+    /** Blend weight of the clip at time t (0..1). */
+    float weight(float t) {
+        if (t < 0 || t > length) return 0;
+        float w = Mth.clamp(Math.min(t / blend, (length - t) / blend), 0f, 1f); return w * w * (3 - 2 * w);
+    }
+    /** Angular travel (radians) of a bone over the window t-span/2 .. t+span/2. */
+    float speed(String bone, Map<String, float[]> rest, float t, float span) {
+        List<Key> l = tracks.get(bone + ":r"); if (l == null) return 0;
+        float[] a = sample(l, Mth.clamp(t - span / 2, 0, length)), b = sample(l, Mth.clamp(t + span / 2, 0, length));
+        float x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]; return Mth.sqrt(x * x + y * y + z * z);
+    }
+
     /** t = ticks since skill start (with partial tick). */
     public void apply(Map<String, ModelPart> bones, Map<String, float[]> rest, float t) {
         if (t < 0 || t > length) return;
-        float w = Math.min(1f, Math.min(t / blend, (length - t) / blend));
-        w = Math.max(0f, w); w = w * w * (3 - 2 * w);
+        float w = weight(t);
         for (String name : touched.keySet()) {
             ModelPart p = bones.get(name); float[] r = rest.get(name);
             if (p == null) continue;

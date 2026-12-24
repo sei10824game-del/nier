@@ -33,6 +33,8 @@ public abstract class NierUnit extends PathfinderMob {
 
     /** Ticks since the current skill started (kept in sync client+server). */
     public int skillTime;
+    /** Client-side animation memory (hair/cloth springs, weapon trails); never touched by the server. */
+    public Object clientAnim, clientTrail;
     private List<Skill> skills;
     private final java.util.Map<Integer, Integer> cooldowns = new java.util.HashMap<>();
     private ServerBossEvent bossBar;
@@ -46,6 +48,8 @@ public abstract class NierUnit extends PathfinderMob {
     public double preferredRange() { return 2.0; }
     /** Return a skill to force-start now (e.g. phase transition). Checked every tick, ignores cooldown/range. */
     @Nullable protected Skill forcedSkill() { return null; }
+    /** Colour of the light ribbon behind swung weapons. */
+    public int trailColor() { return faction() == Faction.MACHINE ? 0xff5a30 : 0xffe6b0; }
     /** Display name used for boss bar; null = no boss bar. */
     @Nullable protected Component bossName() { return null; }
 
@@ -150,8 +154,8 @@ public abstract class NierUnit extends PathfinderMob {
             Fx.burst(level(), c, rgb, 18 + (int) (getBbHeight() * 6));
             Fx.shock(level(), position(), 1.2 + getBbWidth(), rgb);
             if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
-                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 12, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.03);
-                if (getBbHeight() > 3) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+                Fx.send(sl, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 12, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.03);
+                if (getBbHeight() > 3) Fx.send(sl, net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
             }
         }
         super.die(src);

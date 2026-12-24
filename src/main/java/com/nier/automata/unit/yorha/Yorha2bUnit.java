@@ -1,5 +1,6 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -33,7 +34,7 @@ public class Yorha2bUnit extends AndroidUnit {
             // greatsword: overhead cleave then full spin
             new Skill(HEAVY, "heavy_combo", 36, 70, 0, 4, (u, t, k) -> {
                 if (k == 4) lunge(0.3, 0);
-                if (k == 14) { arc(4, 45, 10, 0.4); sl().sendParticles(ParticleTypes.CRIT, getX() + fwd().x * 2, getY() + 0.1, getZ() + fwd().z * 2, 15, 0.4, 0.1, 0.4, 0.2); }
+                if (k == 14) { arc(4, 45, 10, 0.4); Fx.send(sl(), ParticleTypes.CRIT, getX() + fwd().x * 2, getY() + 0.1, getZ() + fwd().z * 2, 15, 0.4, 0.1, 0.4, 0.2); }
                 if (k == 26) { aoe(position(), 4, 9, 0.3); ring(position(), 3, ParticleTypes.SWEEP_ATTACK); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.6f); }
             }).weight(3),
             // aerial: jump-launcher, two air cuts, plunge
@@ -55,7 +56,7 @@ public class Yorha2bUnit extends AndroidUnit {
             // pod laser: charge 20 ticks, then sweeping beam
             new Skill(POD_LASER, "pod_laser", 56, 200, 4, 24, (u, t, k) -> {
                 Vec3 p = podPos();
-                if (k < 20) { sl().sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.3, 0.3, 0.3, 0.05); if (k == 0) sound(SoundEvents.BEACON_ACTIVATE, 1, 1.6f); }
+                if (k < 20) { Fx.send(sl(), ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.3, 0.3, 0.3, 0.05); if (k == 0) sound(SoundEvents.BEACON_ACTIVATE, 1, 1.6f); }
                 if (k == 18 && t != null) laserDir = t.getEyePosition().subtract(p).normalize();
                 if (k >= 20 && k <= 44 && k % 2 == 0) {
                     if (t != null) laserDir = laserDir.lerp(t.getEyePosition().subtract(p).normalize(), 0.25).normalize();
@@ -64,7 +65,7 @@ public class Yorha2bUnit extends AndroidUnit {
             }),
             // pod hammer: pod rises and slams a shockwave ring in front
             new Skill(POD_HAMMER, "pod_hammer", 30, 140, 0, 6, (u, t, k) -> {
-                if (k < 14) { Vec3 p = podPos(); sl().sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y + k * 0.05, p.z, 1, 0.1, 0.1, 0.1, 0); }
+                if (k < 14) { Vec3 p = podPos(); Fx.send(sl(), ParticleTypes.ELECTRIC_SPARK, p.x, p.y + k * 0.05, p.z, 1, 0.1, 0.1, 0.1, 0); }
                 if (k == 16) { Vec3 c = position().add(fwd().scale(1.8));
                     aoe(c, 5, 8, 0.9); ring(c, 2, ParticleTypes.EXPLOSION); ring(c, 4, ParticleTypes.CLOUD);
                     sound(SoundEvents.ANVIL_LAND, 1, 0.5f); sound(SoundEvents.GENERIC_EXPLODE, 0.7f, 1.2f); }
@@ -73,11 +74,11 @@ public class Yorha2bUnit extends AndroidUnit {
             // self-destruct: invulnerable build-up, blast, survive in the overload form
             new Skill(SELF_DESTRUCT, "self_destruct", 60, 0, 0, 99, (u, t, k) -> {
                 iframes = 3; setDeltaMovement(0, getDeltaMovement().y, 0);
-                if (k < 44) { sl().sendParticles(k > 30 ? ParticleTypes.FLAME : ParticleTypes.SMOKE, getX(), getY() + 1, getZ(), 3 + k / 8, 0.3, 0.6, 0.3, 0.02);
+                if (k < 44) { Fx.send(sl(), k > 30 ? ParticleTypes.FLAME : ParticleTypes.SMOKE, getX(), getY() + 1, getZ(), 3 + k / 8, 0.3, 0.6, 0.3, 0.02);
                     if (k % 10 == 0) sound(SoundEvents.NOTE_BLOCK_PLING.value(), 1, 0.5f + k / 40f); }
                 if (k == 45) { aoe(position(), 6, 20, 0.9);
-                    sl().sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + 1, getZ(), 1, 0, 0, 0, 0);
-                    sl().sendParticles(ParticleTypes.LAVA, getX(), getY() + 1, getZ(), 30, 1, 1, 1, 0.2);
+                    Fx.send(sl(), ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + 1, getZ(), 1, 0, 0, 0, 0);
+                    Fx.send(sl(), ParticleTypes.LAVA, getX(), getY() + 1, getZ(), 30, 1, 1, 1, 0.2);
                     sound(SoundEvents.GENERIC_EXPLODE, 2, 0.7f);
                     setHealth(getMaxHealth() * 0.35f); setForm(1);
                     getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.38); }
@@ -92,6 +93,6 @@ public class Yorha2bUnit extends AndroidUnit {
     @Override public void aiStep() {
         super.aiStep();
         if (level().isClientSide && getForm() == 1 && random.nextInt(4) == 0)
-            level().addParticle(ParticleTypes.SMALL_FLAME, getRandomX(0.5), getY() + random.nextDouble() * 1.8, getRandomZ(0.5), 0, 0.02, 0);
+            level().addParticle(Fx.fade(0xffd880, 0xff3008, 0.8f), getRandomX(0.5), getY() + random.nextDouble() * 1.8, getRandomZ(0.5), 0, 0.02, 0);
     }
 }

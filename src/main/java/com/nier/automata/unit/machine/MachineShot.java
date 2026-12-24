@@ -1,8 +1,9 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.NierUnit;
 import javax.annotation.Nullable;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,14 +26,14 @@ import org.joml.Vector3f;
 
 /**
  * Every machine projectile: purple energy orbs (can be shot/slashed down), orange orbs (indestructible),
- * homing missiles, ballistic shells/bombs and proximity mines. Rendered purely with particles.
+ * homing missiles, ballistic shells/bombs and proximity mines. Drawn by client/ShotRenderer.
  */
-public class MachineShot extends Projectile {
+public class MachineShot extends Projectile implements com.nier.automata.core.Shot {
     public enum Kind { ORB, HARD_ORB, MISSILE, SHELL, MINE }
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(MachineShot.class, EntityDataSerializers.INT);
-    private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(0.75f, 0.25f, 1f), 1.6f);
-    private static final DustParticleOptions ORANGE = new DustParticleOptions(new Vector3f(1f, 0.55f, 0.1f), 1.6f);
-    private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.15f, 0.1f), 1.0f);
+    private static final Glow PURPLE = new Glow(new Vector3f(0.75f, 0.25f, 1f), 1.6f);
+    private static final Glow ORANGE = new Glow(new Vector3f(1f, 0.55f, 0.1f), 1.6f);
+    private static final Glow RED = new Glow(new Vector3f(1f, 0.15f, 0.1f), 1.0f);
     public static RegistryObject<EntityType<MachineShot>> TYPE;
 
     private float damage = 4f;
@@ -55,6 +56,9 @@ public class MachineShot extends Projectile {
         return s;
     }
 
+    @Override public int look() { return switch (kind()) { case MISSILE -> MISSILE; case SHELL -> SHELL; case MINE -> MINE; default -> ORB; }; }
+    @Override public int color() { return switch (kind()) { case ORB -> 0xb438ff; case MINE -> 0xff2818; default -> 0xff7a18; }; }
+    @Override public float radius() { return 0.26f; }
     public Kind kind() { return Kind.values()[entityData.get(KIND)]; }
     @Override protected void defineSynchedData() { entityData.define(KIND, 0); }
     @Override public boolean isNoGravity() { return true; }
@@ -94,13 +98,8 @@ public class MachineShot extends Projectile {
     }
 
     private void trail(Kind k) {
-        switch (k) {
-            case ORB -> level().addParticle(PURPLE, getX(), getY(), getZ(), 0, 0, 0);
-            case HARD_ORB -> level().addParticle(ORANGE, getX(), getY(), getZ(), 0, 0, 0);
-            case MISSILE -> { level().addParticle(ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, 0, 0); level().addParticle(ParticleTypes.FLAME, getX(), getY(), getZ(), 0, 0, 0); }
-            case SHELL -> level().addParticle(ORANGE, getX(), getY(), getZ(), 0, 0, 0);
-            case MINE -> { if (life % 10 < 5) level().addParticle(RED, getX(), getY() + 0.3, getZ(), 0, 0, 0); }
-        }
+        if (k == Kind.MISSILE || k == Kind.SHELL) level().addParticle(Fx.smoke(0x6a665e, 0.7f), getX(), getY() + 0.2, getZ(), 0, 0, 0);
+        else if (k != Kind.MINE && life % 3 == 0) level().addParticle(k == Kind.ORB ? PURPLE : ORANGE, getX(), getY() + 0.2, getZ(), 0, 0, 0);
     }
 
     @Override protected void onHitEntity(EntityHitResult r) {
@@ -120,6 +119,7 @@ public class MachineShot extends Projectile {
     private void blast(float radius) {
         Entity owner = getOwner();
         level().explode(this, getX(), getY(), getZ(), radius * 0.6f, Level.ExplosionInteraction.NONE);
+        Fx.burst(level(), position(), Fx.MACHINE_HOT, (int) (10 * radius));
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), this::canHitEntity)) {
             e.invulnerableTime = 0;
             e.hurt(damageSources().explosion(this, owner), damage);
@@ -128,6 +128,6 @@ public class MachineShot extends Projectile {
     }
     private void poof() {
         if (level() instanceof net.minecraft.server.level.ServerLevel sl)
-            sl.sendParticles(kind() == Kind.ORB ? PURPLE : ORANGE, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.05);
+            Fx.send(sl, kind() == Kind.ORB ? PURPLE : ORANGE, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.05);
     }
 }

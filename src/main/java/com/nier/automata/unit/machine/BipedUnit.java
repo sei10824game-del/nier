@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.machine.MachineShot.Kind;
@@ -70,10 +71,10 @@ public class BipedUnit extends MachineUnit {
                 sound(SoundEvents.GENERIC_EXPLODE, 0.5f, 1.3f); }
         }));
         if (v.electric()) l.add(new Skill(LIGHTNING, "Thunderfall", 46, 100, 0, 22, (u, t, k) -> {
-            int rgb = v.skin() == MachineVariant.Skin.KOSHI ? com.nier.automata.core.Fx.HACK : 0xb060ff;
+            int rgb = v.skin() == MachineVariant.Skin.KOSHI ? Fx.HACK : 0xb060ff;
             if (k == 8 && t != null) { marks.clear(); for (int i = 0; i < 5; i++) marks.add(t.position().add(new Vec3(i == 0 ? 0 : 3.2, 0, 0).yRot(i * 1.2566f))); }
-            if (k >= 8 && k < 26 && k % 3 == 0) for (Vec3 m : marks) com.nier.automata.core.Fx.shock(level(), m, 1.6, rgb);
-            if (k == 26) for (Vec3 m : marks) { com.nier.automata.core.Fx.pillar(level(), m, 9, 0.6, rgb); area(m, 1.8, dmg(2.0), 1.0, true); sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.4f); }
+            if (k >= 8 && k < 26 && k % 3 == 0) for (Vec3 m : marks) Fx.shock(level(), m, 1.6, rgb);
+            if (k == 26) for (Vec3 m : marks) { Fx.pillar(level(), m, 9, 0.6, rgb); area(m, 1.8, dmg(2.0), 1.0, true); sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.4f); }
         }).weight(3));
         if (v.size() == Size.LARGE) {
             l.add(new Skill(STOMP, "Stomp", 30, 60, 0, 4 * s, (u, t, k) -> {
@@ -118,7 +119,7 @@ public class BipedUnit extends MachineUnit {
         if (v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) {   // video: translucent energy bubble raised around themselves; wiki: Gretel spins
             l.add(new Skill(30, "Energy Barrier", 80, 160, 0, 99, (u, t, k) -> {
                 if (k == 0) { barrierUntil = tickCount + 70; sound(SoundEvents.BEACON_ACTIVATE, 1f, 1.6f); }
-                if (k % 6 == 0) com.nier.automata.core.Fx.burst(level(), at(0, 1.5 * s, 0), 0x66ccff, 6);
+                if (k % 6 == 0) Fx.burst(level(), at(0, 1.5 * s, 0), 0x66ccff, 6);
             }).weight(2).noTarget().when(u -> getHealth() < getMaxHealth() * 0.7f));
             if (v.id().equals("machine_gretel")) l.add(new Skill(31, "Spinning Strike", 44, 60, 0, 3.4 * s, (u, t, k) -> {
                 if (k >= 10 && k <= 30) { if (k % 5 == 0) hit.clear(); swing(3.4 * s, 360, dmg(1.2), 1.0, true); if (k % 4 == 0) sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f); }

@@ -42,6 +42,7 @@ public class NierAutomata {
                 .icon(() -> ItemStack.EMPTY.isEmpty() && !Modules.ALL.isEmpty()
                         ? new ItemStack(ITEMS.getEntries().iterator().next().get()) : new ItemStack(net.minecraft.world.item.Items.IRON_SWORD))
                 .displayItems((p, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get()))).build());
+        com.nier.automata.core.Glow.TYPES.register(bus); com.nier.automata.core.Net.init();
         ENTITIES.register(bus); ITEMS.register(bus); TABS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             for (UnitModule m : Modules.ALL) e.put((EntityType) m.type.get(), m.attributes().build());

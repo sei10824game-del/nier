@@ -1,5 +1,6 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.client.Meshes;
 import com.nier.automata.NierAutomata;
 import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.NierModel;
@@ -26,7 +27,7 @@ public final class AllyClient {
     /** Registers a NierRenderer using one model built by factory (root part -> model). */
     public static <T extends AllyUnit> void renderer(EntityRenderersEvent.RegisterRenderers e, EntityType<T> type, String id, float shadow,
                                                      Function<T, ResourceLocation> tex, Function<ModelPart, NierModel<T>> model) {
-        e.registerEntityRenderer(type, ctx -> new NierRenderer<>(ctx, shadow, tex, model.apply(ctx.bakeLayer(layer(id)))));
+        e.registerEntityRenderer(type, ctx -> new NierRenderer<>(ctx, shadow, tex, model.apply(Meshes.bake(ctx, layer(id)))));
     }
 
     /** Plain humanoid model with a skill-id -> clip table and optional extra bone paths. */

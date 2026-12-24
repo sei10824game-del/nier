@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.grun;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.grun.GrunUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -22,7 +23,7 @@ public class GrunModel extends NierModel<GrunUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, GrunModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, GrunModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 4.0f, (GrunUnit u) -> u.getForm() == 0 ? TEX : TEX_CORE, new GrunModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 4.0f, (GrunUnit u) -> u.getForm() == 0 ? TEX : TEX_CORE, new GrunModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

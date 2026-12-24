@@ -1,11 +1,12 @@
-import glob,sys
-from PIL import Image,ImageDraw
-pat=sys.argv[1]; out=sys.argv[2]
-fs=sorted(glob.glob('/home/user/nier/run/preview/'+pat))
-W,H=330,290
-for k in range(0,len(fs),12):
-    ch=fs[k:k+12];S=Image.new('RGB',(W*4,H*3),(30,30,30));d=ImageDraw.Draw(S)
-    for i,f in enumerate(ch):
-        im=Image.open(f).convert('RGB').crop((200,110,760,530)).resize((W-4,int((W-4)*420/560)))
-        S.paste(im,((i%4)*W+2,(i//4)*H+2));d.text(((i%4)*W+6,(i//4)*H+H-16),f.split('/')[-1][:-4],fill=(255,255,0))
-    S.save(f'{out}{k//12}.png')
+"""Contact sheet: sheet.py '<glob in run/preview>' <outPrefix> [cols=4] [rows=3] [tile=360]"""
+import glob, os, sys
+from PIL import Image, ImageDraw
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'run', 'preview')
+pat, out = sys.argv[1], sys.argv[2]; C, R, W = [int(sys.argv[i]) if len(sys.argv) > i else v for i, v in ((3, 4), (4, 3), (5, 360))]
+fs = sorted(f for p in pat.split('|') for f in glob.glob(os.path.join(D, p)))
+for k in range(0, len(fs), C * R):
+    ch = fs[k:k + C * R]; S = Image.new('RGB', (W * C, W * ((len(ch) + C - 1) // C)), (30, 30, 30)); d = ImageDraw.Draw(S)
+    for i, f in enumerate(ch):
+        im = Image.open(f).convert('RGB').resize((W - 2, W - 2), Image.LANCZOS)
+        x, y = (i % C) * W, (i // C) * W; S.paste(im, (x + 1, y + 1)); d.text((x + 5, y + 4), os.path.basename(f)[:-4], fill=(255, 255, 0))
+    S.save(f'{out}{k // (C * R)}.png'); print(f'{out}{k // (C * R)}.png', len(ch))

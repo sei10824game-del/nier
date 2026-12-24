@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ public class MultiLegUnit extends MachineUnit {
             if (k % 4 == 0 && k >= 10 && k < 42) fx(ParticleTypes.CRIT, at(0, 0.9 * s, 0), 4, 1.5 * s, 0.1);
         }).weight(2));
         if (v.skin() == MachineVariant.Skin.LOUISE) l.add(new Skill(10, "Tentacle Lash", 36, 50, 0, 7 * s, (u, t, k) -> {
-            if (k == 12 || k == 18 || k == 24) { swing(6.5 * s, 200, dmg(1.4), 0.9, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f); com.nier.automata.core.Fx.shock(level(), position(), 5.0 * s, 0x2a1a30); }
+            if (k == 12 || k == 18 || k == 24) { swing(6.5 * s, 200, dmg(1.4), 0.9, false); hit.clear(); sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f); Fx.shock(level(), position(), 5.0 * s, 0x2a1a30); }
         }).weight(3));
         if (v.skin() == MachineVariant.Skin.LOUISE) {   // wiki: shoots magic orbs, scream deals physical damage
             l.add(new Skill(11, "Magic Orbs", 40, 80, 4, 20, (u, t, k) -> {

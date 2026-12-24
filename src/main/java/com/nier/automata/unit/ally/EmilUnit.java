@@ -1,9 +1,9 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -21,7 +21,7 @@ import org.joml.Vector3f;
  */
 public class EmilUnit extends AllyUnit {
     public static final int FIRE = 1, LASER = 2, LASER720 = 3, WHEELIE = 4, STOPPIE = 5, JUDGEMENT = 6, CARPET = 7, SPREAD = 8, EYES = 9, RISE = 10;
-    static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.15f, 0.15f), 2f);
+    static final Glow RED = new Glow(new Vector3f(1f, 0.15f, 0.15f), 2f);
 
     public EmilUnit(EntityType<? extends EmilUnit> t, Level l) { super(t, l); }
     @Override public double preferredRange() { return 6; }

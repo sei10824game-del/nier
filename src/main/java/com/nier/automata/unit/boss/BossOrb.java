@@ -1,8 +1,9 @@
 package com.nier.automata.unit.boss;
 
+import com.nier.automata.core.Glow;
 import com.nier.automata.NierAutomata;
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -19,11 +20,11 @@ import net.minecraftforge.registries.RegistryObject;
 import org.joml.Vector3f;
 
 /**
- * Shared energy projectile of the machine bosses (NieR "bullet hell" orbs). Rendered purely as coloured
- * particles. Kinds: STRAIGHT, HOMING (missiles / core spheres), WELL (slow black-hole sphere that pulls), FALL (gravity).
+ * Shared energy projectile of the machine bosses (NieR "bullet hell" orbs). Drawn by client/ShotRenderer.
+ * Kinds: STRAIGHT, HOMING (missiles / core spheres), WELL (slow black-hole sphere that pulls), FALL (gravity).
  */
-public class BossOrb extends Projectile {
-    public static final int STRAIGHT = 0, HOMING = 1, WELL = 2, FALL = 3;
+public class BossOrb extends Projectile implements com.nier.automata.core.Shot {
+    public static final int STRAIGHT = 0, HOMING = 1, PULL = 2, FALL = 3;
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(BossOrb.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(BossOrb.class, EntityDataSerializers.FLOAT);
     public static RegistryObject<EntityType<BossOrb>> TYPE;
@@ -35,6 +36,7 @@ public class BossOrb extends Projectile {
                 .build(NierAutomata.MODID + ":boss_orb"));
     }
 
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(BossOrb.class, EntityDataSerializers.INT);
     private int kind, life = 100;
     private float damage;
     private LivingEntity target;
@@ -45,23 +47,21 @@ public class BossOrb extends Projectile {
         BossOrb o = new BossOrb(TYPE.get(), owner.level());
         o.setOwner(owner); o.setPos(from); o.setDeltaMovement(vel);
         o.damage = damage; o.kind = kind; o.life = life; o.target = owner.getTarget();
-        o.entityData.set(COLOR, color); o.entityData.set(SIZE, size);
+        o.entityData.set(COLOR, color); o.entityData.set(SIZE, size); o.entityData.set(LOOK, kind == PULL ? com.nier.automata.core.Shot.WELL : ORB);
         owner.level().addFreshEntity(o);
         return o;
     }
 
-    @Override protected void defineSynchedData() { entityData.define(COLOR, 0xff3060); entityData.define(SIZE, 0.4f); }
+    @Override protected void defineSynchedData() { entityData.define(COLOR, 0xff3060); entityData.define(SIZE, 0.4f); entityData.define(LOOK, 0); }
+    @Override public int look() { return entityData.get(LOOK); }
+    @Override public int color() { return entityData.get(COLOR); }
+    @Override public float radius() { return entityData.get(SIZE) * 0.62f; }
 
     @Override public void tick() {
         super.tick();
         Vec3 v = getDeltaMovement();
         if (level().isClientSide) {
-            int c = entityData.get(COLOR); float s = entityData.get(SIZE);
-            DustParticleOptions d = new DustParticleOptions(new Vector3f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f), 1.5f + s * 2);
-            int n = 2 + (int) (s * 6);
-            for (int i = 0; i < n; i++)
-                level().addParticle(d, getX() + (random.nextDouble() - .5) * s, getY() + (random.nextDouble() - .5) * s, getZ() + (random.nextDouble() - .5) * s, 0, 0, 0);
-            if (kind == WELL || random.nextInt(4) == 0) level().addParticle(kind == WELL ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.END_ROD, getX(), getY(), getZ(), 0, 0, 0);
+            if (tickCount % 2 == 0) level().addParticle(Fx.dust(color(), 0.8f + radius()), getX(), getY() + 0.25, getZ(), 0, 0, 0);
             setPos(getX() + v.x, getY() + v.y, getZ() + v.z);
             return;
         }
@@ -73,7 +73,7 @@ public class BossOrb extends Projectile {
         setDeltaMovement(v);
         Vec3 next = position().add(v);
         double r = entityData.get(SIZE) + 0.3;
-        if (kind == WELL) {
+        if (kind == PULL) {
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7), e -> BossFx.foe(owner, e))) {
                 Vec3 pull = position().subtract(e.position()).normalize().scale(0.09);
                 e.setDeltaMovement(e.getDeltaMovement().add(pull)); e.hurtMarked = true;

@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
 import java.util.ArrayList;
@@ -25,11 +26,11 @@ public class ExploderUnit extends MachineUnit {
             if (k == 0) { setForm(1); sound(SoundEvents.CREEPER_PRIMED, 1f, 0.8f); }
             if (k < 24 && t != null) getNavigation().moveTo(t, 1.8);
             if (k >= 24) { getNavigation().stop(); }
-            if (k % 3 == 0) com.nier.automata.core.Fx.burst(level(), at(0, 1.2 * s, 0), com.nier.automata.core.Fx.MACHINE, 2);
+            if (k % 3 == 0) Fx.burst(level(), at(0, 1.2 * s, 0), Fx.MACHINE, 2);
             if (k == 36) {
                 area(position(), 4.0 * s, dmg(4.0), 1.6, true);
-                com.nier.automata.core.Fx.shock(level(), position(), 3.5 * s, com.nier.automata.core.Fx.MACHINE_HOT);
-                com.nier.automata.core.Fx.burst(level(), at(0, 1.0 * s, 0), com.nier.automata.core.Fx.MACHINE_HOT, 24);
+                Fx.shock(level(), position(), 3.5 * s, Fx.MACHINE_HOT);
+                Fx.burst(level(), at(0, 1.0 * s, 0), Fx.MACHINE_HOT, 24);
                 level().explode(this, getX(), getY() + 0.5, getZ(), 1.6f, Level.ExplosionInteraction.NONE);
                 fx(ParticleTypes.EXPLOSION, at(0, 1.0 * s, 0), 3, 0.5 * s, 0); kill();
             }

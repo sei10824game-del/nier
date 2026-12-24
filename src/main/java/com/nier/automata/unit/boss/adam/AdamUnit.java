@@ -50,7 +50,7 @@ public class AdamUnit extends BossUnit {
                 if (k < 20 && k % 2 == 0) BossFx.puff(u, BossFx.at(u, 0.8, 2.6), ParticleTypes.REVERSE_PORTAL, 6, 0.4);
                 if (k == 20 && t != null) {
                     Vec3 from = BossFx.at(u, 0.8, 2.4);
-                    BossFx.orb(u, from, t.position().add(0, 1, 0).subtract(from).normalize().scale(0.12), 1.2f, DARK, 1.0f, BossOrb.WELL, 90);
+                    BossFx.orb(u, from, t.position().add(0, 1, 0).subtract(from).normalize().scale(0.12), 1.2f, DARK, 1.0f, BossOrb.PULL, 90);
                     BossFx.sound(u, SoundEvents.BEACON_ACTIVATE, 1, 0.5f);
                 }
             }),

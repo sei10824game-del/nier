@@ -1,9 +1,9 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Skill;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
@@ -19,7 +19,7 @@ import org.joml.Vector3f;
 public class Yorha2EUnit extends AllyUnit {
     public static final int LIGHT = 1, HEAVY = 2, LAUNCH = 3, SPIN = 4, POD_GUN = 5, LASER = 6, COUNTER = 7, SELF_DESTRUCT = 8;
     private boolean destructed;
-    private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.25f, 0.2f), 1.6f);
+    private static final Glow RED = new Glow(new Vector3f(1f, 0.25f, 0.2f), 1.6f);
 
     public Yorha2EUnit(EntityType<? extends Yorha2EUnit> t, Level l) { super(t, l); }
 

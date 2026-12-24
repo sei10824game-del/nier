@@ -1,5 +1,6 @@
 package com.nier.automata.unit.yorha;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
@@ -50,8 +51,8 @@ public abstract class AndroidUnit extends NierUnit {
             if (h.lengthSqr() > 0.25 && h.normalize().dot(f) < cos) continue;
             strike(e, dmg); if (knock > 0) e.knockback(knock, -f.x, -f.z); n++;
         }
-        com.nier.automata.core.Fx.slash(level(), position().add(f.scale(0.3)).add(0, 1.25, 0), getYRot(), (random.nextInt(4) - 1) * 35.0, 150, Math.min(range, 3.2) + 0.5,
-                this instanceof A2Unit ? 0xff5040 : com.nier.automata.core.Fx.YORHA, random.nextBoolean() ? 1 : -1);
+        Fx.slash(level(), position().add(f.scale(0.3)).add(0, 1.25, 0), getYRot(), (random.nextInt(4) - 1) * 35.0, 150, Math.min(range, 3.2) + 0.5,
+                this instanceof A2Unit ? 0xff5040 : Fx.YORHA, random.nextBoolean() ? 1 : -1);
         sound(n > 0 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.9f + random.nextFloat() * 0.3f);
         return n;
     }
@@ -94,18 +95,18 @@ public abstract class AndroidUnit extends NierUnit {
         Vec3 to = from.add(dir.normalize().scale(len));
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1), this::foe))
             if (e.getBoundingBox().inflate(0.4).clip(from, to).isPresent()) { strike(e, dmg); e.invulnerableTime = 0; }
-        com.nier.automata.core.Fx.beam(level(), from, to, com.nier.automata.core.Fx.YORHA_DEEP, 0.12);
+        Fx.beam(level(), from, to, Fx.YORHA_DEEP, 0.12);
     }
 
     public void tracer(Vec3 a, Vec3 b, ParticleOptions p, int perBlock) {
         int n = (int) Math.max(2, a.distanceTo(b) * perBlock);
-        for (int i = 0; i <= n; i++) { Vec3 q = a.lerp(b, i / (double) n); sl().sendParticles(p, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
+        for (int i = 0; i <= n; i++) { Vec3 q = a.lerp(b, i / (double) n); Fx.send(sl(), p, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
     }
     public void ring(Vec3 c, double r, ParticleOptions p) {
-        com.nier.automata.core.Fx.shock(level(), c, r, com.nier.automata.core.Fx.YORHA);
+        Fx.shock(level(), c, r, Fx.YORHA);
         if (r > 0) return;
         for (int i = 0; i < 24; i++) { double a = i * Math.PI / 12;
-            sl().sendParticles(p, c.x + Math.cos(a) * r, c.y + 0.1, c.z + Math.sin(a) * r, 1, 0, 0.05, 0, 0.02); }
+            Fx.send(sl(), p, c.x + Math.cos(a) * r, c.y + 0.1, c.z + Math.sin(a) * r, 1, 0, 0.05, 0, 0.02); }
     }
     public void sound(SoundEvent s, float vol, float pitch) { level().playSound(null, getX(), getY(), getZ(), s, getSoundSource(), vol, pitch); }
 
@@ -114,7 +115,7 @@ public abstract class AndroidUnit extends NierUnit {
         return new Skill(id, "evade_counter", 22, 60, 0, 5, (u, t, k) -> {
             AndroidUnit a = (AndroidUnit) u;
             if (k == 0) { a.iframes = 10; a.lunge(-0.9, 0.3); a.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.5f, 1.8f);
-                a.sl().sendParticles(ParticleTypes.CLOUD, a.getX(), a.getY() + 1, a.getZ(), 8, 0.3, 0.5, 0.3, 0.02); }
+                Fx.send(a.sl(), ParticleTypes.CLOUD, a.getX(), a.getY() + 1, a.getZ(), 8, 0.3, 0.5, 0.3, 0.02); }
             if (k == 11) a.lunge(1.4, 0.1);
             if (k == 14) a.arc(3.5, 70, 9, 0.8);
         }).weight(4).when(u -> u.hurtTime > 0);

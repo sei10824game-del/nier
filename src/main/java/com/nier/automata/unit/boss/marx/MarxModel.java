@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.marx;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.marx.MarxUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -20,7 +21,7 @@ public class MarxModel extends NierModel<MarxUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, MarxModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, MarxModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, BossClient.tex("boss_marx"), new MarxModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, BossClient.tex("boss_marx"), new MarxModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

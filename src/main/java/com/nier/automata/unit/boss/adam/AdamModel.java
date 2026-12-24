@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.adam;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.adam.AdamUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -20,7 +21,7 @@ public class AdamModel extends NierModel<AdamUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, AdamModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, AdamModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.05f, BossClient.tex("boss_adam"), new AdamModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.05f, BossClient.tex("boss_adam"), new AdamModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {

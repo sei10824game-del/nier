@@ -1,5 +1,6 @@
 package com.nier.automata.unit.ally;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.Faction;
 import com.nier.automata.core.NierUnit;
 import java.util.ArrayList;
@@ -67,7 +68,7 @@ public abstract class AllyUnit extends NierUnit {
             if (len > 0.6 && (d.x * f.x + d.z * f.z) / len < cos) continue;
             if (e.hurt(damageSources().mobAttack(this), dmg)) { n++; push(e, d, kb, lift); }
         }
-        com.nier.automata.core.Fx.slash(level(), position().add(f.scale(0.3)).add(0, 1.2, 0), getYRot(), (random.nextInt(4) - 1) * 35.0, Math.min(150, halfAngle * 2 + 40), Math.min(range, 3.2) + 0.4, com.nier.automata.core.Fx.YORHA, random.nextBoolean() ? 1 : -1);
+        Fx.slash(level(), position().add(f.scale(0.3)).add(0, 1.2, 0), getYRot(), (random.nextInt(4) - 1) * 35.0, Math.min(150, halfAngle * 2 + 40), Math.min(range, 3.2) + 0.4, Fx.YORHA, random.nextBoolean() ? 1 : -1);
         return n;
     }
     /** Damage all foes in a sphere. */
@@ -103,7 +104,7 @@ public abstract class AllyUnit extends NierUnit {
 
     // ---------- fx ----------
     public void fx(ParticleOptions p, Vec3 c, int n, double spread, double speed) {
-        if (level() instanceof ServerLevel sl) sl.sendParticles(p, c.x, c.y, c.z, n, spread, spread, spread, speed);
+        if (level() instanceof ServerLevel sl) Fx.send(sl, p, c.x, c.y, c.z, n, spread, spread, spread, speed);
     }
     public void sound(SoundEvent s, float vol, float pitch) { level().playSound(null, getX(), getY(), getZ(), s, getSoundSource(), vol, pitch); }
 
@@ -122,7 +123,7 @@ public abstract class AllyUnit extends NierUnit {
             if (e.getBoundingBox().inflate(0.4).clip(from, to).isPresent() || e.getBoundingBox().inflate(0.4).contains(from)) {
                 e.invulnerableTime = 0; if (e.hurt(damageSources().indirectMagic(this, this), dmg)) n++;
             }
-        com.nier.automata.core.Fx.beam(level(), from, to, com.nier.automata.core.Fx.YORHA_DEEP, 0.12);
+        Fx.beam(level(), from, to, Fx.YORHA_DEEP, 0.12);
         return n;
     }
 

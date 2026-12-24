@@ -7,7 +7,6 @@ import com.nier.automata.client.NierRenderer;
 import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
@@ -19,7 +18,7 @@ public final class BossClient {
     static void orbRenderer(EntityRenderersEvent.RegisterRenderers e) {
         if (orbDone) return;
         orbDone = true;
-        e.registerEntityRenderer(BossOrb.TYPE.get(), NoopRenderer::new);
+        e.registerEntityRenderer(BossOrb.TYPE.get(), com.nier.automata.client.ShotRenderer::new);
     }
 
     public static ModelLayerLocation layer(String id) { return new ModelLayerLocation(new ResourceLocation(NierAutomata.MODID, id), "main"); }

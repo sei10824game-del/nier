@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.machine.MachineShot.Kind;
@@ -54,8 +55,8 @@ public class GoliathUnit extends MachineUnit {
         }).weight(2));
         if (v.skin() == MachineVariant.Skin.CUBE) l.add(new Skill(30, "Block Rain", 46, 90, 0, 24, (u, t, k) -> {
             if (k == 8 && t != null) { rain.clear(); for (int i = 0; i < 6; i++) rain.add(t.position().add(new Vec3(i == 0 ? 0 : 3.4, 0, 0).yRot(i * 1.0472f))); }
-            if (k >= 8 && k < 26 && k % 4 == 0) for (Vec3 m : rain) com.nier.automata.core.Fx.shock(level(), m, 1.5, 0xff5ad2);
-            if (k == 28) for (Vec3 m : rain) { area(m, 1.8, dmg(1.8), 1.0, true); com.nier.automata.core.Fx.pillar(level(), m, 6, 0.8, 0xff5ad2); dust(m, 12, 0.5); sound(SoundEvents.ANVIL_LAND, 1f, 0.6f); }
+            if (k >= 8 && k < 26 && k % 4 == 0) for (Vec3 m : rain) Fx.shock(level(), m, 1.5, 0xff5ad2);
+            if (k == 28) for (Vec3 m : rain) { area(m, 1.8, dmg(1.8), 1.0, true); Fx.pillar(level(), m, 6, 0.8, 0xff5ad2); dust(m, 12, 0.5); sound(SoundEvents.ANVIL_LAND, 1f, 0.6f); }
         }).weight(3));
         l.add(new Skill(STOMP, "Shockwave Stomp", 38, 80, 0, 4 * s, (u, t, k) -> {
             if (k == 16) { Vec3 c = at(0.3 * s, 0, -0.35 * s); area(c, 1.0 * s, dmg(1.8), 1.0, true); dust(c, 40, 0.6 * s); sound(SoundEvents.GENERIC_EXPLODE, 1f, 0.8f); }

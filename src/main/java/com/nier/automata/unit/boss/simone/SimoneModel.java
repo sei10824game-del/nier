@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss.simone;
 
+import com.nier.automata.client.Meshes;
 import static com.nier.automata.unit.boss.simone.SimoneUnit.*;
 
 import com.nier.automata.client.AnimClip;
@@ -19,7 +20,7 @@ public class SimoneModel extends NierModel<SimoneUnit> {
 
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, SimoneModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, SimoneModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, BossClient.tex("boss_simone"), new SimoneModel(ctx.bakeLayer(LAYER))));
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, BossClient.tex("boss_simone"), new SimoneModel(Meshes.bake(ctx, LAYER))));
     }
 
     static LayerDefinition create() {
