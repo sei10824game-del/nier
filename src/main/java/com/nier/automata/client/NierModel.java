@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 
 /**
@@ -64,6 +65,7 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         if (c != null) c.apply(bones, rest, t);
         if (rig != null && legLen > 0) joints(e, c, t, limbSwing, limbSwingAmount, age);
         after(e, age);
+        hitFlash = Mth.clamp((e.hurtTime - (age - e.tickCount) - 6) / 4f, 0, 1) * 0.7f; dim = 1 - 0.6f * Mth.clamp((e.deathTime + age - e.tickCount) / 14f, 0, 1) * Math.min(1, e.deathTime);
         if (rig != null) {
             float hurt = e.hurtTime > 0 ? Mth.sin((e.hurtTime - (age - e.tickCount)) / 10f * Mth.PI) : 0;
             ModelPart ch = bones.getOrDefault("chest", tor);
@@ -117,7 +119,13 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         return (Mth.cos(leg.xRot) * a + Mth.cos(leg.xRot + shin.xRot) * b) * Mth.cos(leg.zRot);
     }
 
+    private float hitFlash, dim = 1;
+    /** Hits flash white for an instant and the dying lose their colour, instead of the vanilla red paint. */
     @Override public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
+        if (overlay >> 16 == OverlayTexture.v(true)) {
+            overlay = OverlayTexture.pack(OverlayTexture.u(hitFlash), OverlayTexture.v(false));
+            r *= dim; g *= dim; b *= dim;
+        }
         root.render(ps, vc, light, overlay, r, g, b, a);
     }
 }

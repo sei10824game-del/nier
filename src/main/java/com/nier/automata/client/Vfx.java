@@ -35,7 +35,7 @@ public final class Vfx {
         private Type() { super("", () -> {}, () -> {}); }
         static RenderType add(String tex) {
             return RenderType.create("nier_add_" + tex, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 4096, false, false, RenderType.CompositeState.builder()
-                    .setShaderState(new ShaderStateShard(GameRenderer::getPositionColorTexShader)).setTextureState(new TextureStateShard(new ResourceLocation(NierAutomata.MODID, "textures/vfx/" + tex + ".png"), true, false))
+                    .setShaderState(new ShaderStateShard(() -> GlowParticle.soft)).setTextureState(new TextureStateShard(new ResourceLocation(NierAutomata.MODID, "textures/vfx/" + tex + ".png"), true, false))
                     .setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
         }
     }
@@ -92,13 +92,13 @@ public final class Vfx {
     private static void slash(Draw d, Vec3 c, float[] f, float k, int seed) {
         double yaw = Math.toRadians(f[0]), tilt = Math.toRadians(f[1]); float arc = f[2] * Mth.DEG_TO_RAD, R = f[3], dir = f[4];
         Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), side = new Vec3(Math.cos(yaw), 0, Math.sin(yaw)), roll = new Vec3(side.x * Math.cos(tilt), Math.sin(tilt), side.z * Math.cos(tilt));
-        float head = out(k / 0.42f), tail = out((k - 0.22f) / 0.85f) * 0.92f, fade = 1 - Mth.clamp((k - 0.45f) / 0.55f, 0, 1); int n = 22;
+        float head = out(k / 0.42f), tail = out((k - 0.22f) / 0.85f) * 0.92f, fade = 1 - Mth.clamp((k - 0.45f) / 0.55f, 0, 1); int n = 48;
         for (int pass = 0; pass < 2; pass++) {
             float inner = pass == 0 ? R * (0.42f + 0.34f * k) : R * 0.90f, a = pass == 0 ? 0.85f * fade : fade; VertexConsumer vc = d.buf.getBuffer(SLASH);
             Vec3 pi = null, po = null; float pu = 0;
             for (int i = 0; i <= n; i++) {
-                float u = tail + (head - tail) * i / n, ang = (u - 0.5f) * arc * dir, tip = (float) Math.sin(Math.PI * Mth.clamp((i + 0.6f) / (n + 1.2f), 0, 1));
-                float in = Mth.lerp((float) Math.sqrt(tip), R * 0.97f, inner); Vec3 w = fwd.scale(Math.cos(ang)).add(roll.scale(Math.sin(ang)));
+                float u = tail + (head - tail) * i / n, ang = (u - 0.5f) * arc * dir, tip = (float) Math.sin(Math.PI * Math.pow((double) i / n, 0.8));
+                float in = Mth.lerp((float) Math.sqrt(Math.max(0, tip)), R * 0.97f, inner); Vec3 w = fwd.scale(Math.cos(ang)).add(roll.scale(Math.sin(ang)));
                 Vec3 a0 = c.add(w.scale(in)), b0 = c.add(w.scale(R)); float uu = (float) i / n;
                 if (pi != null) { int col = pass == 0 ? d.rgb : 0xffffff;
                     d.v(vc, pi, pu, 1, col, a); d.v(vc, po, pu, 0, col, a); d.v(vc, b0, uu, 0, col, a); d.v(vc, a0, uu, 1, col, a); }

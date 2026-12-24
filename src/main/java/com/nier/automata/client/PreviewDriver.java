@@ -38,7 +38,7 @@ public final class PreviewDriver {
         if (mc.player == null || mc.getSingleplayerServer() == null) return;
         if (mc.player.isDeadOrDying()) { mc.player.respawn(); return; }
         if (++start < 120) return;
-        mc.options.hideGui = FIGHTS.isEmpty();
+        mc.options.hideGui = FIGHTS.isEmpty(); mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         if (!built) { built = true; build(mc); }
         if (pending) return;
         if (wait > 0) { wait--; return; }
@@ -147,7 +147,7 @@ public final class PreviewDriver {
     private static void fight(Minecraft mc, String pair, int num) {
         String[] id = pair.split(":");
         queue.add(new Step(10, () -> srv(mc, () -> {
-            ServerLevel lv = mc.getSingleplayerServer().overworld(); var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            ServerLevel lv = mc.getSingleplayerServer().overworld(); var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             java.util.List<net.minecraft.world.entity.Entity> all = new java.util.ArrayList<>(); lv.getAllEntities().forEach(all::add);
             for (var en : all) if (en != null && !(en instanceof net.minecraft.world.entity.player.Player)) en.discard();
             for (int k = 0; k < 2; k++) for (UnitModule<?> m : Modules.ALL) if (m.id().equals(id[k])) {
@@ -161,7 +161,7 @@ public final class PreviewDriver {
             final int kk = k;
             queue.add(new Step(every, () -> srv(mc, () -> {
                 var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); var c = PAIR[0].position().add(PAIR[1].position()).scale(0.5);
-                double h = Math.max(PAIR[0].getBbHeight(), PAIR[1].getBbHeight()), d = (4 + PAIR[0].distanceTo(PAIR[1]) * 0.75 + h * 1.1) * Double.parseDouble(System.getProperty("nier.preview.dist", "1"));
+                double h = Math.max(PAIR[0].getBbHeight(), PAIR[1].getBbHeight()), d = (6 + PAIR[0].distanceTo(PAIR[1]) * 0.75 + h * 1.1) * Double.parseDouble(System.getProperty("nier.preview.dist", "1"));
                 p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities(); p.setNoGravity(true); p.setInvulnerable(true); p.setDeltaMovement(0, 0, 0);
                 p.teleportTo(p.serverLevel(), c.x, STAGE + 1 + h * 0.75 + 0.6 - p.getEyeHeight() + 0.4, c.z + d, java.util.Set.of(), 180f, 12f);
             })));

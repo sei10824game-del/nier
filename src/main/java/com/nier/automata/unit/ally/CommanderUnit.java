@@ -37,10 +37,10 @@ public class CommanderUnit extends AllyUnit {
             new Skill(RALLY, "Rally: Glory to Mankind", 30, 400, 0, 30, (u, t, i) -> {
                 if (i == 14) {
                     for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(16), this::isAlliedTo)) {
-                        a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 1)); a.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 400, 0));
+                        a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 1, false, false)); a.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 400, 0, false, false));
                         fx(ParticleTypes.END_ROD, a.position().add(0, 2, 0), 8, 0.3, 0.02);
                     }
-                    addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 0));
+                    addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 0, false, false));
                     sound(Snd.ROAR, 1.5f, 1.4f);
                 }
             }).noTurn()

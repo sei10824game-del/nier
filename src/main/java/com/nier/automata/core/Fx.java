@@ -49,6 +49,18 @@ public final class Fx {
         if (o == ParticleTypes.SQUID_INK) return smoke(0x0c0812, 1.5f);
         return o;
     }
+    /** Path of a shot during one tick: stretched tracers for bullets, a dense glowing tail with a bright head for everything else. */
+    public static void trail(ServerLevel l, Vec3 a, Vec3 b, ParticleOptions o, double size) {
+        ParticleOptions p = style(o); Vec3 d = b.subtract(a); int style = p instanceof Glow g ? g.style() : Glow.MOTE;
+        int n = net.minecraft.util.Mth.clamp((int) Math.ceil(d.length() / (style == Glow.SPARK ? 0.9 : 0.32)), 1, 8);
+        for (int k = 0; k < n; k++) {
+            Vec3 q = a.lerp(b, (k + l.random.nextDouble()) / n);
+            if (style == Glow.SPARK) l.sendParticles(p, q.x, q.y, q.z, 0, d.x, d.y, d.z, 0.35);
+            else l.sendParticles(p, q.x, q.y, q.z, 1, size * 0.12, size * 0.12, size * 0.12, 0.004);
+        }
+        if (style == Glow.MOTE) l.sendParticles(new Glow(Glow.MOTE, 0xffffff, 0xffffff, (float) (size * 4), 3), b.x, b.y, b.z, 1, 0, 0, 0, 0);
+        if (o == ParticleTypes.FLAME) l.sendParticles(smoke(0x55524e, 0.7f), a.x, a.y, a.z, 1, 0.05, 0.05, 0.05, 0.01);
+    }
     private static void smokeBall(ServerLevel l, Vec3 c, double r, int n) { l.sendParticles(smoke(0x44403c, (float) (1.6 + r)), c.x, c.y, c.z, n, r, r * 0.6, r, 0.03); }
     private static void p(ServerLevel l, ParticleOptions o, Vec3 v, int n, double sp, double speed) { l.sendParticles(o, v.x, v.y, v.z, n, sp, sp, sp, speed); }
 

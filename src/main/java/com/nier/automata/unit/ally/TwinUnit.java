@@ -53,12 +53,12 @@ public class TwinUnit extends AllyUnit {
             }),
             new Skill(BLINK, "Blink", 12, 60, 0, 3, (u, t, i) -> {
                 if (i == 4) { fx(ParticleTypes.PORTAL, position().add(0, 1, 0), 30, 0.4, 0.4); Vec3 b = at(-5, 0, random.nextBoolean() ? 3 : -3);
-                    randomTeleport(b.x, b.y, b.z, true); fx(ParticleTypes.PORTAL, position().add(0, 1, 0), 30, 0.4, 0.4); sound(Snd.EVADE, 0.7f, 1.4f); }
+                    randomTeleport(b.x, b.y, b.z, false); fx(ParticleTypes.PORTAL, position().add(0, 1, 0), 30, 0.4, 0.4); sound(Snd.EVADE, 0.7f, 1.4f); }
             }).noTurn()));
         if (elder) l.add(new Skill(SONG, "Song", 50, 260, 0, 40, (u, t, i) -> {
             if (i % 6 == 0) fx(ParticleTypes.NOTE, position().add(0, 2.2, 0), 2, 0.5, 1);
             if (i == 30) { healAllies(12, 8); for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12), this::isAlliedTo))
-                a.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0)); }
+                a.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0, false, false)); }
         }).noTurn());
         else {
             l.add(new Skill(LANCE, "Dark Lance", 30, 70, 3, 22, (u, t, i) -> {
@@ -67,7 +67,7 @@ public class TwinUnit extends AllyUnit {
             }).weight(2));
             l.add(new Skill(BARRIER, "Barrier", 30, 300, 0, 40, (u, t, i) -> {
                 if (i == 16) for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10), e -> e == this || isAlliedTo(e))) {
-                    a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1)); fx(dust(), a.position().add(0, 1, 0), 20, 0.6, 0); }
+                    a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1, false, false)); fx(dust(), a.position().add(0, 1, 0), 20, 0.6, 0); }
             }).noTurn());
         }
         return l;

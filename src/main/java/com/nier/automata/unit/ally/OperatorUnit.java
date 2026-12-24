@@ -31,7 +31,7 @@ public class OperatorUnit extends AllyUnit {
             new Skill(SHIELD, "Pod Program: Shield", 30, 300, 0, 40, (u, t, i) -> {
                 if (i == 16) {
                     for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8), e -> e == this || isAlliedTo(e))) {
-                        a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1)); fx(ParticleTypes.ENCHANT, a.position().add(0, 1, 0), 20, 0.5, 0.3);
+                        a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1, false, false)); fx(ParticleTypes.ENCHANT, a.position().add(0, 1, 0), 20, 0.5, 0.3);
                     }
                     sound(Snd.GUARD, 1, 1.3f);
                 }

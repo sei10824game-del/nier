@@ -35,7 +35,8 @@ public final class Hud {
     private static final WeakHashMap<NierUnit, Gauge> GAUGES = new WeakHashMap<>();
     private static final HashMap<UUID, Float> BOSS_LAG = new HashMap<>();
     private static final List<Pop> POPS = new ArrayList<>();
-    private static int clock, titleAt = -999, titled = -1;
+    private static int clock, titleAt = -999;
+    private static final java.util.Set<java.util.UUID> TITLED = new java.util.HashSet<>();      // each encounter is announced once
     private static Component title = Component.empty();
 
     public static void onTick(TickEvent.ClientTickEvent e) {
@@ -60,7 +61,7 @@ public final class Hud {
             g.hp = hp; float f = hp / u.getMaxHealth(); g.lag = g.lag < f ? f : clock - g.hit > 8 ? Math.max(f, g.lag - 0.03f) : g.lag;
         }
         BossMusic.tick(boss);
-        if (boss != null && boss.getId() != titled) { titled = boss.getId(); titleAt = clock; title = boss.getType().getDescription(); }
+        if (boss != null && TITLED.add(boss.getUUID())) { titleAt = clock; title = boss.getType().getDescription(); }
     }
 
     // ---- in the world ----

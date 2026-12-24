@@ -103,6 +103,16 @@ public abstract class NierUnit extends PathfinderMob {
         if (random.nextInt(3) == 0) mote(Fx.smoke(0x2a2826, 0.5f + getBbWidth() * 0.4f), 0.5, 1.0, 0.03);
         if (random.nextInt(8) == 0) for (int i = 0; i < 4; i++) mote(Fx.spark(0xffb040, 0.6f), 0.6, 0.9, 0.12);
     }
+    /** Replaces the vanilla white puff left behind by a corpse: machines burn out, everyone else scatters into light. */
+    @Override public void handleEntityEvent(byte id) {
+        if (id != 60) { super.handleEntityEvent(id); return; }
+        boolean m = faction() == Faction.MACHINE; int n = 10 + (int) (getBbWidth() * getBbHeight() * 5);
+        for (int i = 0; i < Math.min(n, 90); i++) {
+            if (!m) { mote(Fx.fade(0xffffff, 0xd8cfa8, 0.5f + random.nextFloat() * 0.5f), 0, 0.5, 0.12); continue; }
+            if (i % 3 == 0) mote(Fx.smoke(0x24211f, 0.8f + getBbWidth() * 0.4f), 0, 0.6, 0.06);
+            mote(Fx.spark(0xffa838, 0.7f), 0, 0.5, 0.3);
+        }
+    }
     /** One client particle at a random spot of the body between the given height fractions. */
     protected final void mote(net.minecraft.core.particles.ParticleOptions p, double lo, double hi, double speed) {
         double w = getBbWidth() * 0.55;

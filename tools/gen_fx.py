@@ -21,3 +21,12 @@ x, y = grid(64); r = np.hypot(x, y); n = sm(64, 64, 5, 5); n2 = sm(64, 64, 2.5, 
 # energy bullets: solid ball (white core, coloured body, dark outline) tinted by vertex colour; body in RGB, so grey = tint
 x, y = grid(64); r = np.hypot(x, y); body = np.clip(1.25 - r * .75, 0, 1); core = np.clip((.42 - r) / .12, 0, 1); rim = np.exp(-((r - .8) / .07) ** 2); save('textures/vfx/orb.png', (r < .94) * 1.0, np.clip(body * (1 - .75 * rim) , 0, 1)[..., None].repeat(3, 2)); save('textures/vfx/orbcore.png', np.clip(core + .35 * np.exp(-(r / .55) ** 2), 0, 1))
 os.makedirs(R + '/particles', exist_ok=True); json.dump({'textures': ['nierautomata:glow', 'nierautomata:spark', 'nierautomata:smoke']}, open(R + '/particles/glow.json', 'w'))
+x, y = grid(128, 32); save('textures/vfx/streak.png', (np.exp(-(x / .2) ** 2) + .35 * np.exp(-(x / .55) ** 2) * np.clip(1 - np.abs(x), 0, 1)) * np.clip(1 - np.abs(y), 0, 1) ** .8)
+# smoke sheet: 2 x 2 billowing puffs, density built from many soft lobes, lit from above
+sheet, lum = np.zeros((256, 256)), np.ones((256, 256))
+for q in range(4):
+    x, y = grid(128); d = np.zeros((128, 128)); hgt = np.zeros((128, 128))
+    for _ in range(34): t, rr = rng.random() * 6.283, rng.random() ** .6 * .55; s = .16 + .2 * rng.random() * (1 - rr); g = np.clip(1 - ((x - rr * np.cos(t)) ** 2 + (y - rr * np.sin(t)) ** 2) / s ** 2, 0, 1); d += g ** 1.5 * .5; hgt += np.exp(g * 5) * (g > 0) * s
+    hgt = np.log1p(hgt) / 5; d *= .55 + .9 * sm(128, 128, 3.2, 3.2); edge = np.clip((1 - np.hypot(x, y)) * 2.2, 0, 1) ** 1.3; gy, gx = np.gradient(hgt); s_ = np.s_[128 * (q // 2):128 * (q // 2) + 128, 128 * (q % 2):128 * (q % 2) + 128]
+    sheet[s_] = np.clip(1 - np.exp(-d * 1.05), 0, 1) * edge; lum[s_] = np.clip(.74 + 5 * gy + 2 * gx + .16 * (sm(128, 128, 2, 2) - .5), .45, 1)
+save('textures/vfx/smoke.png', sheet, lum[..., None].repeat(3, 2))

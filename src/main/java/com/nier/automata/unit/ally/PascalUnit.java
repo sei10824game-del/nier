@@ -35,7 +35,7 @@ public class PascalUnit extends AllyUnit {
                 if (i == 24) {
                     for (LivingEntity a : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10), e -> e == this || isAlliedTo(e))) {
                         a.heal(10); a.removeEffect(MobEffects.POISON); a.removeEffect(MobEffects.WITHER); a.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-                        a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 160, 0)); fx(ParticleTypes.HAPPY_VILLAGER, a.position().add(0, 1, 0), 10, 0.4, 0);
+                        a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 160, 0, false, false)); fx(ParticleTypes.HAPPY_VILLAGER, a.position().add(0, 1, 0), 10, 0.4, 0);
                     }
                     sound(Snd.CHIME, 1.5f, 0.8f);
                 }

@@ -161,10 +161,12 @@ public abstract class AllyUnit extends NierUnit {
                 }
             }
             if (!hit && !level().getBlockState(net.minecraft.core.BlockPos.containing(next)).getCollisionShape(level(), net.minecraft.core.BlockPos.containing(next)).isEmpty()) hit = true;
-            fx(s.trail, next, 1, 0.02, 0);
+            Fx.trail((ServerLevel) level(), s.pos, next, s.trail, s.size);
             s.pos = next;
             if (hit || --s.life <= 0) {
-                if (s.boom > 0) { burst(s.pos, s.boom, s.dmg, 0.6, 0.3); fx(ParticleTypes.EXPLOSION, s.pos, 1, 0, 0);
+                if (s.boom > 0) { burst(s.pos, s.boom, s.dmg, 0.6, 0.3); 
+                    if (s.trail instanceof com.nier.automata.core.Glow g) { Fx.burst(level(), s.pos, g.to(), 14); Fx.shock(level(), s.pos, s.boom, g.to()); fx(Fx.smoke(0x120a16, 1.6f), s.pos, 8, 0.4, 0.04); }   // magic keeps its colour
+                    else fx(ParticleTypes.EXPLOSION, s.pos, 1, 0, 0);
                     level().playSound(null, s.pos.x, s.pos.y, s.pos.z, Snd.EXPLODE, getSoundSource(), 0.7f, 1.3f); }
                 it.remove();
             }
