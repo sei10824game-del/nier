@@ -112,7 +112,7 @@ public final class Vfx {
         float w = Math.max(0.12f, r) * (1.05f + 0.15f * Mth.sin(t * 3.1f)) * (1 - 0.45f * k);
         Vec3 side = side(d, a, dir); float s = -t * 0.35f, tile = (float) (len / 6);
         d.strip(BEAM, a, b, side.scale(w * 3.4), s, s + tile, d.rgb, 0.34f * fade); d.strip(BEAM, a, b, side.scale(w * 1.6), s * 2, s * 2 + tile, d.rgb, 0.75f * fade); d.strip(BEAM, a, b, side.scale(w * 0.7), s * 3, s * 3 + tile, 0xffffff, 0.8f * fade);
-        Vec3 u = dir.cross(Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), q = dir.cross(u); int n = Mth.clamp((int) (len * 1.6), 6, 48);
+        Vec3 u = dir.cross(Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), q = dir.cross(u); int n = Mth.clamp((int) (len * 5), 12, 160);
         for (int h = 0; h < 2; h++) {
             Vec3 p = null;
             for (int i = 0; i <= n; i++) {

@@ -70,7 +70,7 @@ public class SphereUnit extends MachineUnit {
             fx(ParticleTypes.LARGE_SMOKE, at(0, 0.8 * s, 0), 1, 0.2, 0.02);
             if (k < 40 && t != null) getNavigation().moveTo(t, 1.7);
             if (k >= 40) { getNavigation().stop(); fx(ParticleTypes.FLAME, at(0, 0.4 * s, 0), 3, 0.3, 0.02); }
-            if (k == 49) { area(position(), 3, dmg(3), 1.5, true); level().explode(this, getX(), getY() + 0.4, getZ(), 1.5f, Level.ExplosionInteraction.NONE); kill(); }
+            if (k == 49) { area(position(), 3, dmg(3), 1.5, true); Fx.explode(this, getX(), getY() + 0.4, getZ(), 1.5f); kill(); }
         }).noTarget().when(u -> false));
         return l;
     }

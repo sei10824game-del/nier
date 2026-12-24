@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import com.nier.automata.core.Fx;
 import com.nier.automata.core.Snd;
 import com.nier.automata.core.NierUnit;
 import com.nier.automata.core.Skill;
@@ -138,7 +139,7 @@ public class StubbyUnit extends MachineUnit {
             if (k >= 40) { getNavigation().stop(); fx(ParticleTypes.FLAME, at(0, 0.8, 0), 3, 0.4, 0.02); }
             if (k == 49) {
                 area(position(), 3, dmg(3), 1.5, true);
-                level().explode(this, getX(), getY() + 0.5, getZ(), 1.5f, Level.ExplosionInteraction.NONE);
+                Fx.explode(this, getX(), getY() + 0.5, getZ(), 1.5f);
                 kill();
             }
         }).noTarget().when(u -> false));

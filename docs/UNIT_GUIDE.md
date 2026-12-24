@@ -7,7 +7,7 @@ files or `Modules.java`/`NierAutomata.java`; if you need a core change, make the
 Per unit, create ONLY these files:
 - `src/main/java/com/nier/automata/unit/<name>/…`   `<Name>Unit extends NierUnit`, `<Name>Module extends UnitModule<..>`,
   `<Name>Model extends NierModel<..>` (+ `<Name>Client` holding client-only registration), optional projectile entities.
-- `src/main/resources/assets/nierautomata/textures/entity/<id>*.png` (generate with `tools/boxtex.py`, script kept in `tools/gen/<id>.py`)
+- `meshes/<id>.nmsh` + `textures/entity/<id>.png` + `_glow.png`: generated together by a build function in `tools/mesh/c_*.py`; then `tools/icons.py <id>` for the egg icon
 - `src/main/resources/assets/nierautomata/lang/parts/<id>.json` (+ `<id>.ja.json`): `{"entity.nierautomata.<id>": "Name", "item.nierautomata.<id>_spawn_egg": "Name Spawn Egg"}`
 
 Concepts
@@ -16,9 +16,9 @@ Concepts
 - Client animation: `AnimClip.of(duration).bone("rightArm").rot(t,x,y,z).pos(...)...done()`; register with `clip(skill.id, clip)`
   in the model ctor. Clip length == skill duration; keyframes line up with the server damage frames (windup -> strike -> recovery,
   anticipation + overshoot + follow-through, body twist, weight shift, head/torso lead). Never a single arm swing: move torso, legs, head, weapon.
-- Bones are bound by path in the model ctor: `bind("body","body/head","body/rightArm",...)`, clip/idle address them by last segment.
+- Bones come from the mesh file and are addressed by name; idle poses live in `stances.json` (preview them with `tools/dev/pose.py`).
 - Forms: `setForm(n)`; `NierRenderer` swaps models[form] so give one model per form (or reuse). Use a `Skill` with `.noTarget()` +
   `forcedSkill()` for transformations (e.g. at HP threshold), with its own clip.
 - Hostility is automatic (see NierUnit.isEnemy). Faction: MACHINE or ANDROID.
-- Textures: vanilla box UV. Use tools/boxtex.py; give units real colour identity (black YoRHa suits, rusty/gray machine plating, red glowing eyes).
+- Materials: `tools/mesh/mats.py`; give units real colour identity (black YoRHa suits, rusty/gray machine plating, red glowing eyes).
 - Fidelity: research the original (wiki: nier.fandom.com) and implement EVERY attack/ability and every form/phase of the unit.

@@ -4,41 +4,46 @@ Minecraft 1.20.1 / Forge 47.3.0 mod adding NieR:Automata + NieR Replicant units 
 Owner prefs: Japanese, terse answers, no preamble; fidelity to the originals (looks, every attack, forms); effects/animation must be elaborate.
 Branch: push to the session's assigned `claude/*` branch (latest work: `claude/dazzling-hopper-g7fqyn`). Built jar is committed at `dist/nierautomata-0.1.0.jar` (refresh after every build: `cp build/libs/*.jar dist/ && git add -f dist/*.jar`).
 
-## Build / verify (JDK 17 at /opt/jdk17; if missing, download Temurin 17 from api.adoptium.net. Gradle wrapper 8.1.1; `--offline` only when ~/.gradle cache exists)
+## Build / verify (JDK 17 at /opt/jdk17 or /tmp/jdk; if missing, download Temurin 17 from api.adoptium.net. Gradle wrapper 8.1.1; `--offline` only when ~/.gradle cache exists; Maven 429 -> retry)
     export JAVA_HOME=/opt/jdk17; ./gradlew build --no-daemon --offline -q     # must print nothing
-    python3 tools/check.py                                                    # asset consistency (egg/sigil models, ja lang, textures)
+    python3 tools/check.py                                                    # every mesh, texture, glow map, icon, sound and lang entry exists
     # dedicated-server start MUST be checked after adding any module (client classes loaded server-side crash it):
-    rm -rf run/world; timeout 150 ./gradlew runServer --no-daemon --offline    # expect "Done (" and no FATAL
-    # client screenshots under Xvfb (dev harness `PreviewDriver`, enabled by -Ppreview):
-    tools/dev/runprev.sh "<id,id|empty=all>" <skillsPerUnit> <distanceFactor>  # writes run/preview/NN_<id>_{idle,sN_a,sN_b}.png
+    rm -rf run/world; timeout 150 ./gradlew runServer --no-daemon --offline    # expect "Done (" and no FATAL (needs run/eula.txt, accepted by the owner)
+    # client screenshots under Xvfb (dev harness `PreviewDriver`, enabled by -Ppreview; needs run/world from a server start):
+    tools/dev/runprev.sh "ids=a,b;views=30,150;skills=12;frames=0.45;skill=20,21;dist=1;pitch=12"   # -> run/preview/NNN_<id>_{idle,sNN_k}.png, ~4 s per picture
+    tools/dev/runprev.sh "fight=yorha_2b:boss_adam,a2:boss_eve;shots=10;every=14"                   # real AI duels with HUD, boss gauge and effects
+    python3 tools/dev/pose.py out.png calm|fight|run|fidget <ids> [views]      # offline view of the stances, seconds instead of minutes
     python3 tools/dev/sheet.py "*_idle.png" <outPrefix>                        # contact sheets; tools/dev/zoom.py for crops
-(runprev.sh expects `run/world` to exist: create it by starting the server once; it copies it to run/saves/preview.)
 
 ## Layout
-- `core/`: `NierUnit` (skills, forms, factions, retarget, revives, boss bar+music, sounds, loot), `Skill`, `NierCombatGoal` (faces target before/while skills), `Fx` (slash/beam/shock/burst/pillar particles), `NierEvents`.
-- `client/`: `NierModel` (bone binding by last path segment, AnimClip clips per skill id, idle breathing), `AnimClip`, `NierRenderer` (form->model, GlowLayer using `<tex>_glow.png`), `PreviewDriver` (dev only).
-- `unit/yorha` 2B/9S/A2/2B Copy; `unit/ally` YoRHa soldiers/8B/22B/64B/heavy, Commander, Operators, Resistance, Anemone, Jackass, Pascal, Devola/Popola, Emil(+Hacked), Pod, Grimoires, Replicant humans (`ReplicantUnit` kits 0-6: Nier brother/father, Kaine, Emil, Shadowlords, King of Facade, Fyra...); `unit/boss` Adam, Eve, Engels, Marx, Hegel (9 spheres w/ own HP), Grun, Simone, Red Girls; `unit/machine` ~60 machine variants driven by `MachineVariant` (arch+size+weapon+skin) and `MachineModules`.
+- `core/`: `NierUnit` (skills, forms, factions, retarget, revives, boss bar, `ambient()` client particles, burn-out death, loot), `Skill`, `NierCombatGoal` (faces target before/while skills), `Fx` (slash/beam/shock/burst/pillar/trail; `style()` maps every vanilla particle to `Glow`), `Net` (Fx packet), `Glow` (own particle: mote, spark, smoke), `Snd` (sound events).
+- `client/`: `Meshes` (loads .nmsh into ModelParts, two LODs), `NierModel` (idle -> breathing -> `Stances` -> `AnimClip` -> `joints()` = spine/elbow flex + leg IK -> `after()` -> hurt -> `Physics` for cloth and hair; hit flash instead of vanilla red), `NierRenderer` (form -> model, GlowLayer), `Trails` (weapon trails), `Vfx` (big effect geometry, camera shake), `GlowParticle` + `shaders/core/soft*` (no vanilla alpha cut-off), `Hud` (NieR boss gauge, unit gauges, damage numbers, encounter title), `BossMusic`, `PreviewDriver` (dev only).
+- `unit/yorha` 2B/9S/A2/2B Copy; `unit/ally` YoRHa soldiers/8B/22B/64B/heavy, Commander, Operators, Resistance, Anemone, Jackass, Pascal, Devola/Popola, Emil(+Hacked), Pod, Grimoires, Replicant humans (`ReplicantUnit` kits 0-6; Weiss floats beside Nier, Noir beside the Shadowlord); `unit/boss` Adam, Eve, Engels, Marx, Hegel (9 spheres w/ own HP), Grun, Simone, Red Girls; `unit/machine` ~60 machine variants driven by `MachineVariant` (arch+size+weapon+skin) and `MachineModules`.
 - Registration: `Modules.ALL` (add new modules there), `NierAutomata` (entities, eggs, sigils, Machine Core, spawn placement).
-- Textures are GENERATED: `tools/gen/*.py` (machine.py = machine archetype specs -> `MachineGeo.java` + textures + lang; ally_common.py; boss_*.py; android_base.py), `tools/boxtex.py` (bevel/detail/face_detail/strands), then `tools/glow.py` (emissive maps) and `python3 tools/lang.py` (merge lang parts). Regenerate all: `cd tools/gen && for f in *.py; do python3 $f; done; cd ../..; python3 tools/glow.py; python3 tools/lang.py`.
+- GENERATED assets, never edit by hand (all scripts are plain python3 + numpy + Pillow):
+  - `tools/mesh/c_*.py [fn...]` -> `meshes/<id>.nmsh` + `textures/entity/<id>.png` + `_glow.png`. `kit.py` = mesh kernel and baker (`core.c`), `human.py` = bodies, faces, hair, cloth, `mats.py` = materials, `mech.py`/`mkit.py` = machine parts. Bone names in the mesh are what AnimClips and stances address.
+  - `tools/icons.py [id...]` -> spawn egg portraits and sigil medallions rendered from the meshes (run after changing a mesh).
+  - `tools/gen_snd.py [name...]` -> `sounds/*.ogg` + `sounds.json` (needs ffmpeg). `tools/gen_fx.py` -> effect sprites. `tools/lang.py` -> merges lang parts.
+- `assets/nierautomata/stances.json`: hand-written idle poses per id (`calm`, `fidget`, `fight`, `run`); machines fall back to `machine_<arch>`.
 - Data: biome modifiers `data/.../forge/biome_modifier/*.json` (natural spawns), sigil recipes `data/.../recipes/*_sigil.json` (verified loaded: 30).
 
+Model space: 16 px = 1 block, x- = the unit's right, y+ = down (24 = ground), z- = forward, rotation order Rz*Ry*Rx. Left arm outward = zRot negative, forearm forward = xRot negative.
+
 ## Adding a machine variant (fast path)
-Skin: add to `MachineVariant.Skin`, palette in `SKINS` + `NEED` in `tools/gen/machine.py`; variant in `MachineModules` (+ list); name in `NAMES`; spawn-egg item model JSON; run machine.py + lang.py. Parts toggled in the model `idle()` by skin/weapon. Texture sheet too small -> raise arch size in `ARCH[...]`.
+Skin in `MachineVariant.Skin`, variant in `MachineModules`, a build function (or a palette on an existing one) in `tools/mesh/c_machine*.py`, then run it, `icons.py <id>`, the lang part + `lang.py`, `check.py`.
 
 ## Pitfalls learned
 - Never reference client classes (NierRenderer, models) from a Module class body: put them in a `*Client` helper (dedicated server crashes otherwise).
 - Every entity needs `models/item/<id>_spawn_egg.json` (check.py enforces) and ja/en lang parts.
-- Skill ids must be unique per unit (skillById returns first). Clips are keyed by skill id; bone names must exist in the model (`bind(...)`).
-- Preview harness: NoAI entities; it runs skill ticks manually; Fx particles are server-side only.
+- Skill ids must be unique per unit (skillById returns first). Clips are keyed by skill id; bone names must exist in the mesh (missing ones are ignored silently).
+- Preview harness: `ids=` mode uses NoAI entities and runs skill ticks manually; `fight=` mode uses the real AI.
+- A clip that must aim a gun needs an explicit `rightForearm` track, otherwise the automatic elbow flex lifts the barrel.
 - JVM source encoding is ASCII: avoid non-ASCII literals in Java.
 
 ## Known gaps / ideas
-Per-character hand-drawn textures and richer geometry (hair, skirts, armour); skill animation review from real play; Hansel/Gretel true look; Shahriyar split; Wendy/Hook/Goose exact shapes; dedicated music/sounds; combat balance and natural-spawn tuning (needs real play-testing); Administrators (Automata) and civilians not added.
+Sounds and music are synthesised and were only checked by level/spectrum, never by ear; combat balance and natural-spawn tuning need real play; attack kits without a wiki move list (Goose, Shahriyar, Hansel/Gretel, Wendy) are reconstructed from video frames; Administrators (Automata) and civilians not added.
 
-
-Session log: added Hansel halberd/Gretel dark lance (+rear blind spot x1.5), Hook tail sweep, Goose shade volley, Shahriyar 50% split (small stubby x2). All attack kits are guesses (wiki has no move lists) and untested in-game; dedicated-server start not re-verified (needs run/eula.txt).
-
-## Next session (needs Firecrawl MCP)
+## Research notes (sources of the attack kits)
 Goal: replace guessed attack kits with real ones from wikis/videos. Fandom (nier.fandom.com) blocks curl (Cloudflare) -> use firecrawl_scrape; Fextralife loops on redirects; nicovideo API works (snapshot.search.nicovideo.jp, ext.nicovideo.jp/api/getthumbinfo) but only titles/descriptions.
 Targets (all in unit/machine): Hansel/Gretel (BipedUnit HALBERD / ORB_VOLLEY 'Dark Lance'; blind spot in MachineUnit.hurt), Hook (MonsterUnit TAIL), Goose (QuadUnit SHADE_VOLLEY), Wendy (SphereUnit WHIP), Shahriyar (split at 50% in MachineUnit.hurt -> 2x small stubby). Hansel = blue eyes (skin _silverb), Gretel = red (_silver); source: a niconico commentator's correction only.
 Check skills with grep; build: JAVA_HOME=/opt/jdk17 ./gradlew build --no-daemon -q (no --offline unless cache exists); python3 tools/check.py; then cp build/libs/*.jar dist/ && git add -f dist. Server start verified OK (Done, no FATAL; eula accepted by user, run/eula.txt). runprev.sh needs run/world from that start; Gradle needs network (no --offline) and Maven Central may 429 -> retry.

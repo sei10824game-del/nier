@@ -35,6 +35,20 @@ final class MachineClips {
             .bone("leftLeg").rot(0, 0, 0, 0).rot(hit - 2, -0.2f, 0, 0).rot(hit, 0.45f, 0, -0.1f, IN).rot(hit + 6, 0.4f, 0, -0.1f).rot(len, 0, 0, 0).done();
     }
 
+    /** Pole-arm lunge: weight sinks onto the rear leg with the arm cocked, the whole body drives behind the point at `hit`, two beats of hold, then recovers. */
+    public static AnimClip thrust(int len, int hit) {
+        return AnimClip.of(len).blend(3)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(hit - 2, 0.75f, 0.25f, 0.15f).rot(hit, -1.45f, -0.1f, 0, OUT).rot(hit + 7, -1.4f, -0.1f, 0).rot(len, 0, 0, 0)
+                .pos(0, 0, 0, 0).pos(hit - 2, 0, 0, 1.5f).pos(hit, 0, 0, -2.5f, OUT).pos(hit + 7, 0, 0, -2f).pos(len, 0, 0, 0)
+            .bone("rightForearm").rot(0, 0, 0, 0).rot(hit - 2, -1.7f, 0, 0).rot(hit, -0.08f, 0, 0, OUT).rot(hit + 7, -0.1f, 0, 0).rot(len, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(hit - 2, -1.0f, -0.2f, -0.1f).rot(hit, 0.55f, 0, -0.5f, OUT).rot(hit + 7, 0.5f, 0, -0.45f).rot(len, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(hit - 2, -0.08f, 0.75f, 0).rot(hit, 0.3f, -0.45f, 0, OUT).rot(hit + 7, 0.27f, -0.4f, 0).rot(len, 0, 0, 0)
+                .pos(0, 0, 0, 0).pos(hit - 2, 0, 1.5f, 2.5f).pos(hit, 0, 2f, -4f, OUT).pos(hit + 7, 0, 2f, -3.6f).pos(len, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(hit - 2, 0, -0.6f, 0).rot(hit, -0.15f, 0.4f, 0, OUT).rot(hit + 7, -0.12f, 0.35f, 0).rot(len, 0, 0, 0)
+            .bone("rightLeg").rot(0, 0, 0, 0).rot(hit - 2, 0.35f, 0, 0.1f).rot(hit, 0.7f, 0, 0.05f, OUT).rot(hit + 7, 0.65f, 0, 0.05f).rot(len, 0, 0, 0)
+            .bone("leftLeg").rot(0, 0, 0, 0).rot(hit - 2, -0.35f, 0, -0.1f).rot(hit, -0.85f, 0, -0.05f, OUT).rot(hit + 7, -0.8f, 0, -0.05f).rot(len, 0, 0, 0).done();
+    }
+
     /** Horizontal right-to-left sweep landing at `hit`; `reach` scales the twist. */
     public static AnimClip sweep(int len, int hit, float reach, String weapon) {
         return AnimClip.of(len)

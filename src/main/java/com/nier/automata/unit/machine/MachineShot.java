@@ -118,7 +118,7 @@ public class MachineShot extends Projectile implements com.nier.automata.core.Sh
     /** Non-griefing explosion + explicit damage to non-allies. */
     private void blast(float radius) {
         Entity owner = getOwner();
-        level().explode(this, getX(), getY(), getZ(), radius * 0.6f, Level.ExplosionInteraction.NONE);
+        Fx.explode(this, getX(), getY(), getZ(), radius * 0.6f);
         Fx.burst(level(), position(), Fx.MACHINE_HOT, (int) (10 * radius));
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), this::canHitEntity)) {
             e.invulnerableTime = 0;

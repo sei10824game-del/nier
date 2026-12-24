@@ -31,7 +31,7 @@ public class ExploderUnit extends MachineUnit {
                 area(position(), 4.0 * s, dmg(4.0), 1.6, true);
                 Fx.shock(level(), position(), 3.5 * s, Fx.MACHINE_HOT);
                 Fx.burst(level(), at(0, 1.0 * s, 0), Fx.MACHINE_HOT, 24);
-                level().explode(this, getX(), getY() + 0.5, getZ(), 1.6f, Level.ExplosionInteraction.NONE);
+                Fx.explode(this, getX(), getY() + 0.5, getZ(), 1.6f);
                 fx(ParticleTypes.EXPLOSION, at(0, 1.0 * s, 0), 3, 0.5 * s, 0); kill();
             }
         }).weight(1).noTarget().when(u -> false));

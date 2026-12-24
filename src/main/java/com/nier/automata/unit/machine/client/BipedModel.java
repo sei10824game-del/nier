@@ -112,7 +112,7 @@ public class BipedModel extends MachineModel {
         clip(ORB_VOLLEY, ov);
 
         clip(SHIELD_BASH, MachineClips.shieldBash(26, 10));
-        clip(HALBERD, MachineClips.shieldBash(30, 10));
+        clip(HALBERD, MachineClips.thrust(30, 10));
 
         clip(20, MachineClips.volley(44, 12, 14, 26, 6, true, "rightArm", "leftArm", "body", "head", -1.55f));
         clip(21, MachineClips.volley(48, 12, 14, 30, 4, false, "rightArm", "leftArm", "body", "head", -1.55f));
@@ -131,6 +131,7 @@ public class BipedModel extends MachineModel {
             .bone("leftArm").rot(0, 0, 0, 0).rot(9, 0, 0, -1.5f).rot(30, 0, 0, -1.5f).rot(40, 0, 0, 0).done());
     }
 
+    @Override protected ModelPart pole(MachineUnit e) { return e.getSkillId() == HALBERD && e.v.id().equals("machine_hansel") ? bone("club") : null; }
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
         Weapon w = e.v.weapon();
         bone("hat").visible = bone("gun").visible = w == Weapon.GUN;

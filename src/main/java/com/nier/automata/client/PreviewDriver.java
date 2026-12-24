@@ -79,7 +79,7 @@ public final class PreviewDriver {
             if (j++ >= max) break;
             if (!ONLY_SKILLS.isEmpty() && !ONLY_SKILLS.contains(String.valueOf(sk.id))) continue;
             final int jj = sk.id, d = sk.duration;
-            add.add(new Step(1, () -> srv(mc, () -> { if (cur != null) { var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); cur.setTarget(p); cur.startSkill(sk); } })));
+            add.add(new Step(1, () -> srv(mc, () -> { if (cur != null) { var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0); cur.setDeltaMovement(0, 0, 0); if (cur.position().distanceTo(new net.minecraft.world.phys.Vec3(0.5, cur.getY(), 0.5)) > 1) cur.teleportTo(0.5, STAGE + 1, 0.5); cur.setTarget(p); cur.startSkill(sk); } })));
             for (int t = 0; t < d; t++) {
                 final int tt = t;
                 add.add(new Step(0, () -> { if (cur != null && mc.level.getEntity(cur.getId()) instanceof NierUnit cu) cu.skillTime = tt; }));

@@ -183,6 +183,7 @@ public class StubbyModel extends MachineModel {
         clip(SHIELD_BASH, MachineClips.shieldBash(26, 10));
     }
 
+    @Override protected ModelPart pole(MachineUnit e) { int k = e.getSkillId(); return e.v.weapon() == Weapon.SPEAR && (k == THRUST || k == MULTI || k == PIKE) ? bone("weapon") : null; }
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
         Weapon w = e.v.weapon();
         bone("hat").visible = bone("gun").visible = w == Weapon.GUN; bone("katana").visible = e.v.skin() == Skin.SAMURAI;

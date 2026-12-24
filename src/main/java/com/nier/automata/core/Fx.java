@@ -49,6 +49,15 @@ public final class Fx {
         if (o == ParticleTypes.SQUID_INK) return smoke(0x0c0812, 1.5f);
         return o;
     }
+    /** Harmless-to-blocks blast: vanilla damage and knockback without its white puffs and sound. */
+    public static void explode(net.minecraft.world.entity.Entity src, double x, double y, double z, float power) {
+        if (!(src.level() instanceof ServerLevel l)) return;
+        var ex = new net.minecraft.world.level.Explosion(l, src, x, y, z, power, false, net.minecraft.world.level.Explosion.BlockInteraction.KEEP);
+        if (net.minecraftforge.event.ForgeEventFactory.onExplosionStart(l, ex)) return;
+        ex.explode(); ex.getHitPlayers().keySet().forEach(p -> p.hurtMarked = true);      // sends the push to the client
+        send(l, ParticleTypes.EXPLOSION, x, y, z, 1, 0, 0, 0, 0);
+        l.playSound(null, x, y, z, Snd.EXPLODE, src.getSoundSource(), 0.8f + power * 0.3f, 1.25f - power * 0.12f);
+    }
     /** Path of a shot during one tick: stretched tracers for bullets, a dense glowing tail with a bright head for everything else. */
     public static void trail(ServerLevel l, Vec3 a, Vec3 b, ParticleOptions o, double size) {
         ParticleOptions p = style(o); Vec3 d = b.subtract(a); int style = p instanceof Glow g ? g.style() : Glow.MOTE;

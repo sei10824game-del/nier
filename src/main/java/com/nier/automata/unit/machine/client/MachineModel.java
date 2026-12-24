@@ -23,11 +23,15 @@ abstract class MachineModel extends NierModel<MachineUnit> {
     /** Clockwork curiosity: the head snaps to a new angle every couple of seconds, holds it, and stops looking around once hostile. */
     @Override protected void after(MachineUnit e, float age) {
         levelShield();
+        ModelPart pole = pole(e);
+        if (pole != null) pole.xRot = Mth.lerp(Math.min(1, (e.skillTime + age - e.tickCount) / 5f), pole.xRot, -(bone("body").xRot + bone("rightArm").xRot + bone("rightForearm").xRot));
         ModelPart h = bone("head"), b = bone("body");
         float calm = (1 - e.guard) * (e.isCasting() ? 0 : 1), t = age / 44f + e.getId() * 0.37f, f = Mth.clamp((t - Mth.floor(t)) * 9f, 0, 1); f = f * f * (3 - 2 * f);
         h.yRot += Mth.lerp(f, twitch(Mth.floor(t) - 1), twitch(Mth.floor(t))) * 0.55f * calm; h.zRot += Mth.lerp(f, twitch(Mth.floor(t) + 40), twitch(Mth.floor(t) + 41)) * 0.28f * calm;
         if (e.hurtTime > 0) { float k = (e.hurtTime - (age - e.tickCount)) / 10f; b.zRot += Mth.sin(k * 12f) * 0.10f * k; b.xRot -= Mth.sin(k * Mth.PI) * 0.12f; }
     }
+    /** The pole arm that must stay level during the current thrust, or null. */
+    protected ModelPart pole(MachineUnit e) { return null; }
     private static float twitch(int n) { float x = Mth.sin(n * 127.1f) * 43758.547f; return (x - Mth.floor(x)) * 2 - 1; }
     /** Cancels the arm pitch on a tower shield hanging from the left forearm. */
     private void levelShield() {
