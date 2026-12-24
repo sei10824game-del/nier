@@ -7,30 +7,12 @@ import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** 2E: original design - hooded executioner cowl with a red visor slit, short dress-coat, light blade + great sword on the back. */
 public final class Yorha2EClient {
     static final String ID = "ally_yorha_2e";
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        AllyModel.Parts p = AllyModel.humanoid(m, true, -1.3f);
-        p.head().addOrReplaceChild("hood", CubeListBuilder.create().texOffs(48, 16).addBox(-4.5f, -8.6f, -4.5f, 9, 5, 9)
-                .texOffs(48, 0).addBox(-4.5f, -3.6f, 1.5f, 9, 4, 3), PartPose.ZERO);
-        p.head().addOrReplaceChild("visor", CubeListBuilder.create().texOffs(84, 16).addBox(-4.3f, -5.6f, -4.5f, 8.6f, 1.5f, 1), PartPose.ZERO);
-        p.torso().addOrReplaceChild("skirt", CubeListBuilder.create().texOffs(0, 64).addBox(-4.5f, -1, -2.5f, 9, 6, 5), PartPose.ZERO);
-        p.torso().addOrReplaceChild("tail", CubeListBuilder.create().texOffs(28, 64).addBox(-4, 0, 0, 8, 9, 1), PartPose.offsetAndRotation(0, 0, 2.5f, 0.15f, 0, 0));
-        p.torso().addOrReplaceChild("backSword", AllyModel.greatSword(20), PartPose.offsetAndRotation(2, -11, 3, 0, 0, -0.5f));
-        p.weapon().addOrReplaceChild("light", AllyModel.sword(13), PartPose.ZERO);
-        p.weapon().addOrReplaceChild("heavy", AllyModel.greatSword(20), PartPose.ZERO);
-        return LayerDefinition.create(m, 128, 128);
-    }
 
     static Map<Integer, AnimClip> clips() {
         // heavy cleave: big wind-up behind the head, horizontal cut, re-chamber, then a crushing overhead
@@ -63,7 +45,7 @@ public final class Yorha2EClient {
     }
 
     static class Model extends AllyClient.Model<Yorha2EUnit> {
-        Model(ModelPart r) { super(r, clips(), "body/torso/rightArm/weapon/light", "body/torso/rightArm/weapon/heavy", "body/torso/backSword"); }
+        Model(ModelPart r) { super(r, clips()); }
         @Override protected void idle(Yorha2EUnit e, float ls, float la, float age, float yaw, float pitch) {
             super.idle(e, ls, la, age, yaw, pitch);
             boolean heavy = e.getSkillId() == HEAVY || e.getSkillId() == SPIN;
@@ -71,7 +53,6 @@ public final class Yorha2EClient {
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, Yorha2EClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<Yorha2EUnit> t) {
         AllyClient.renderer(e, t, ID, 0.5f, u -> AllyClient.tex(ID), Model::new);
     }

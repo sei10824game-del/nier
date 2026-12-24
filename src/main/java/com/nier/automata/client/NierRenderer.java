@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +35,8 @@ public class NierRenderer<T extends NierUnit> extends MobRenderer<T, NierModel<T
         Trails.end(e, pt, ps, buf);
         Meshes.lod = 0;
     }
+    /** 0..1 = how strongly the whole body glows red-hot. */
+    protected float heat(T e, float age) { return 0; }
     @Override public ResourceLocation getTextureLocation(T e) { return tex.apply(e); }
 
     /** Machines topple with a jolt, androids drop to their knees and fall forward. */
@@ -53,10 +54,13 @@ public class NierRenderer<T extends NierUnit> extends MobRenderer<T, NierModel<T
     static final class GlowLayer<T extends NierUnit> extends RenderLayer<T, NierModel<T>> {
         private final Function<T, ResourceLocation> tex;
         private final java.util.Map<ResourceLocation, ResourceLocation> glow = new java.util.HashMap<>();
-        GlowLayer(RenderLayerParent<T, NierModel<T>> p, Function<T, ResourceLocation> tex) { super(p); this.tex = tex; }
+        private final NierRenderer<T> owner;
+        GlowLayer(NierRenderer<T> p, Function<T, ResourceLocation> tex) { super(p); this.tex = tex; owner = p; }
         @Override public void render(PoseStack ps, MultiBufferSource buf, int light, T e, float a, float b, float pt, float age, float yaw, float pitch) {
             if (e.isInvisible()) return;
             ResourceLocation g = glow.computeIfAbsent(tex.apply(e), t -> new ResourceLocation(t.getNamespace(), t.getPath().replace(".png", "_glow.png")));
+            float heat = owner.heat(e, age);
+            if (heat > 0) getParentModel().renderToBuffer(ps, buf.getBuffer(RenderType.eyes(tex.apply(e))), 0xF000F0, OverlayTexture.NO_OVERLAY, heat, heat * 0.42f, heat * 0.12f, 1f);
             float[] c = getParentModel().glowTint(e, age);
             float dying = e.deathTime > 0 ? Math.max(0, 1 - e.deathTime / 14f) * (e.deathTime % 4 < 2 ? 1f : 0.35f) : 1f;
             Meshes.glowPass = true;

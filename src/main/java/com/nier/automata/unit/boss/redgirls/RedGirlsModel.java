@@ -7,43 +7,21 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.boss.BossClient;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Original box design: two small faceless crimson constructs with flared hems and floating glyph halos; form 1 darkens to a black-red network texture. */
 public class RedGirlsModel extends NierModel<RedGirlsUnit> {
-    static final ModelLayerLocation LAYER = BossClient.layer("boss_red_girls");
     static final ResourceLocation TEX = BossClient.tex("boss_red_girls"), TEX_NET = BossClient.tex("boss_red_girls_network");
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, RedGirlsModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, RedGirlsModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.3f, (RedGirlsUnit u) -> u.getForm() == 1 ? TEX_NET : TEX, new RedGirlsModel(Meshes.bake(ctx, LAYER))));
-    }
-
-    static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        for (String s : new String[]{"A", "B"}) {
-            PartDefinition g = mesh.getRoot().addOrReplaceChild("girl" + s, CubeListBuilder.create().texOffs(0, 16).addBox(-2, -7, -1.5f, 4, 7, 3)
-                    .texOffs(0, 26).addBox(-3, 0, -2.5f, 6, 5, 5), PartPose.offset(s.equals("A") ? -5 : 5, 19, 0));
-            PartDefinition h = g.addOrReplaceChild("head" + s, CubeListBuilder.create().texOffs(0, 0).addBox(-2.5f, -5, -2.5f, 5, 5, 5)
-                    .texOffs(20, 0).addBox(-3, -5.5f, 1, 6, 11, 2).texOffs(36, 0).addBox(2.5f, -4.5f, -2, 1, 9, 4).texOffs(36, 0).addBox(-3.5f, -4.5f, -2, 1, 9, 4)
-                    .texOffs(20, 40).addBox(-3, -4.5f, -3, 6, 1, 6), PartPose.offset(0, -7, 0));   // long black hair + red headband
-            h.addOrReplaceChild("halo" + s, CubeListBuilder.create().texOffs(0, 48).addBox(-3.5f, -0.5f, -3.5f, 7, 1, 7), PartPose.offset(0, -7.5f, 0));
-            g.addOrReplaceChild("armR" + s, CubeListBuilder.create().texOffs(24, 16).addBox(-1, 0, -1, 2, 7, 2).texOffs(0, 40).addBox(-1.5f, -0.5f, -1.5f, 3, 3, 3), PartPose.offset(-3, -6.5f, 0));
-            g.addOrReplaceChild("armL" + s, CubeListBuilder.create().texOffs(32, 16).addBox(-1, 0, -1, 2, 7, 2).texOffs(0, 40).addBox(-1.5f, -0.5f, -1.5f, 3, 3, 3), PartPose.offset(3, -6.5f, 0));
-        }
-        return LayerDefinition.create(mesh, 64, 64);
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.3f, (RedGirlsUnit u) -> u.getForm() == 1 ? TEX_NET : TEX, new RedGirlsModel(Meshes.bake("boss_red_girls"))));
     }
 
     public RedGirlsModel(ModelPart root) {
         super(root);
-        bind("girlA", "girlA/headA", "girlA/headA/haloA", "girlA/armRA", "girlA/armLA",
-             "girlB", "girlB/headB", "girlB/headB/haloB", "girlB/armRB", "girlB/armLB");
 
         // A thrusts her arm (10), then B (18); each leans into her own shot while the other recoils
         clip(VOLLEY, AnimClip.of(30)

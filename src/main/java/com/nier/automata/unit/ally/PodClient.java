@@ -8,11 +8,6 @@ import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -20,17 +15,6 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 /** Support Pod: original design - boxy hovering drone with two folding side fins and a forward muzzle; two paint schemes. */
 public final class PodClient {
     static final String ID = "ally_pod";
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        PartDefinition body = m.getRoot().addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -5, -6, 8, 9, 12)
-                .texOffs(40, 0).addBox(-3, -6, -4, 6, 1, 8), PartPose.offset(0, 16, 0));
-        body.addOrReplaceChild("muzzle", CubeListBuilder.create().texOffs(0, 24).addBox(-1, -1, -3, 2, 2, 3), PartPose.offset(0, 1, -6));
-        body.addOrReplaceChild("rightFin", CubeListBuilder.create().texOffs(16, 24).addBox(-1, -3, -4, 1, 7, 8), PartPose.offset(-4.5f, 0, 0));
-        body.addOrReplaceChild("leftFin", CubeListBuilder.create().texOffs(16, 24).addBox(0, -3, -4, 1, 7, 8), PartPose.offset(4.5f, 0, 0));
-        body.addOrReplaceChild("eye", CubeListBuilder.create().texOffs(36, 24).addBox(-2, -3, -6.3f, 4, 1, 1), PartPose.ZERO);
-        return LayerDefinition.create(m, 128, 128);
-    }
 
     static Map<Integer, AnimClip> clips() {
         Pose aim = Clips.P().r("body", 0.1f, 0, 0).r("rightFin", 0, 0, 0.5f).r("leftFin", 0, 0, -0.5f);
@@ -59,7 +43,6 @@ public final class PodClient {
     static class Model extends NierModel<PodUnit> {
         Model(ModelPart r) {
             super(r);
-            bind("body", "body/muzzle", "body/rightFin", "body/leftFin");
             clips().forEach(this::clip);
         }
         @Override protected void idle(PodUnit e, float ls, float la, float age, float yaw, float pitch) {
@@ -71,7 +54,6 @@ public final class PodClient {
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, PodClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<PodUnit> t) {
         AllyClient.renderer(e, t, ID, 0.3f, u -> AllyClient.tex(u.getForm() == 1 ? ID + "_153" : ID), Model::new);
     }

@@ -32,19 +32,6 @@ public abstract class AndroidModel<T extends AndroidUnit> extends NierModel<T> {
             .addOrReplaceChild("podGun", CubeListBuilder.create().texOffs(28, 16).addBox(-1, -1, -6, 2, 2, 6), PartPose.offset(0, 1, -3));
     }
 
-    /** Sword along -z from the hand: grip, guard, blade (texture block 30x18 at u,v). */
-    static CubeListBuilder sword(int u, int v, int len) {
-        return CubeListBuilder.create().texOffs(u, v).addBox(-0.5f, -0.5f, -1, 1, 1, 3)
-                .texOffs(u + 8, v).addBox(-0.5f, -1.5f, -2, 1, 3, 1)
-                .texOffs(u, v + 4).addBox(-0.5f, -1, -2 - len, 1, 2, len);
-    }
-
-    static String[] paths(String... extra) {
-        String[] a = new String[BASE.length + extra.length];
-        System.arraycopy(BASE, 0, a, 0, BASE.length); System.arraycopy(extra, 0, a, BASE.length, extra.length);
-        return a;
-    }
-
     @Override protected void idle(T e, float ls, float la, float age, float hy, float hp) {
         ModelPart head = bone("head"), ra = bone("rightArm"), la_ = bone("leftArm"), torso = bone("torso"), pod = bone("pod");
         head.yRot = hy * Mth.DEG_TO_RAD; head.xRot = hp * Mth.DEG_TO_RAD;

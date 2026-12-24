@@ -7,26 +7,11 @@ import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Twin casters: original design - long hooded mantles over flowing robes, a floating rune ring; textures differ per twin. */
 public final class TwinClient {
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        AllyModel.Parts p = AllyModel.humanoid(m, false, 0);
-        p.head().addOrReplaceChild("hood", CubeListBuilder.create().texOffs(48, 16).addBox(-4.5f, -8.6f, -4.5f, 9, 8, 9)
-                .texOffs(48, 0).addBox(-4.5f, -1, 2, 9, 6, 3), PartPose.ZERO);
-        p.torso().addOrReplaceChild("robe", CubeListBuilder.create().texOffs(0, 64).addBox(-4.6f, -1, -3, 9.2f, 13, 6), PartPose.ZERO);
-        p.torso().addOrReplaceChild("mantle", CubeListBuilder.create().texOffs(32, 64).addBox(-5, -12.5f, -2.8f, 10, 6, 5.6f), PartPose.ZERO);
-        p.torso().addOrReplaceChild("rune", CubeListBuilder.create().texOffs(0, 84).addBox(-6, 0, -6, 12, 0, 12), PartPose.offset(0, -19, 0));
-        return LayerDefinition.create(m, 128, 128);
-    }
-
     static Map<Integer, AnimClip> clips() {
         Pose song = Clips.P().r("rightArm", -1.1f, -0.7f, 0).r("leftArm", -1.1f, 0.7f, 0).r("head", -0.3f, 0, 0.15f).r("torso", -0.1f, 0, 0.05f);
         Clips.Seq s = Clips.seq(50).key(6, song);
@@ -55,14 +40,13 @@ public final class TwinClient {
     }
 
     static class Model extends AllyClient.Model<TwinUnit> {
-        Model(net.minecraft.client.model.geom.ModelPart r) { super(r, clips(), "body/torso/rune"); }
+        Model(net.minecraft.client.model.geom.ModelPart r) { super(r, clips()); }
         @Override protected void idle(TwinUnit e, float ls, float la, float age, float yaw, float pitch) {
             super.idle(e, ls, la, age, yaw, pitch);
             b("rune").yRot = age * 0.05f; b("rune").visible = e.isCasting();
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e, String id) { AllyClient.layers(e, id, TwinClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<TwinUnit> t, String id) {
         AllyClient.renderer(e, t, id, 0.5f, u -> AllyClient.tex(id), Model::new);
     }

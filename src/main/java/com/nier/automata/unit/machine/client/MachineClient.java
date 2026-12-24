@@ -10,45 +10,30 @@ import com.nier.automata.unit.machine.MachineShot;
 import com.nier.automata.unit.machine.MachineUnit;
 import com.nier.automata.unit.machine.MachineVariant;
 import com.nier.automata.unit.machine.MachineVariant.Arch;
-import java.util.EnumMap;
-import java.util.Map;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
-/** Client-only registration for every machine module (layers once per archetype, renderer per variant). */
+/** Client-only registration for every machine module (one renderer per variant, animation class per archetype). */
 public final class MachineClient {
     private MachineClient() {}
-    private static final Map<Arch, ModelLayerLocation> LAYERS = new EnumMap<>(Arch.class);
     private static boolean shotDone;
-
-    private static ModelLayerLocation layer(Arch a) {
-        return LAYERS.computeIfAbsent(a, x -> new ModelLayerLocation(new ResourceLocation(NierAutomata.MODID, "machine_" + x.name().toLowerCase()), "main"));
-    }
-
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
-        // re-registering the same location just replaces it, so calling this once per module is harmless
-        e.registerLayerDefinition(layer(Arch.STUBBY), MachineGeo::stubby);
-        e.registerLayerDefinition(layer(Arch.BIPED), MachineGeo::biped);
-        e.registerLayerDefinition(layer(Arch.FLYER), MachineGeo::flyer);
-        e.registerLayerDefinition(layer(Arch.GOLIATH), MachineGeo::goliath);
-        e.registerLayerDefinition(layer(Arch.TANK), MachineGeo::tank);
-        e.registerLayerDefinition(layer(Arch.SPHERE), MachineGeo::sphere);
-        e.registerLayerDefinition(layer(Arch.MULTILEG), MachineGeo::multileg);
-        e.registerLayerDefinition(layer(Arch.QUAD), MachineGeo::quad);
-        e.registerLayerDefinition(layer(Arch.MONSTER), MachineGeo::monster);
-        e.registerLayerDefinition(layer(Arch.EXPLODER), MachineGeo::exploder);
-        e.registerLayerDefinition(layer(Arch.SHADE), MachineGeo::shade);
-    }
 
     public static void renderers(MachineModule m, EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(m.type.get(), ctx -> new Renderer(ctx, m.v));
         if (!shotDone) { shotDone = true; e.registerEntityRenderer(MachineShot.TYPE.get(), com.nier.automata.client.ShotRenderer::new); }
     }
 
-    private static NierModel<MachineUnit> model(MachineVariant v, EntityRendererProvider.Context ctx) {
-        var root = Meshes.bake(ctx, layer(v.arch()));
+    /** Mesh/texture lookup, most specific first: the unit's own id, then archetype (+ "_m" for medium and large) with the skin suffix. */
+    private static String find(MachineVariant v) {
+        String base = "machine_" + v.arch().name().toLowerCase(), skin = v.skin().suffix;
+        for (String s : new String[]{v.id(), base + (v.small() ? "" : "_m") + skin}) if (Meshes.exists(s)) return s;
+        return base + skin;
+    }
+
+    private static NierModel<MachineUnit> model(MachineVariant v) {
+        var root = Meshes.bake(find(v));
         return switch (v.arch()) {
             case STUBBY -> new StubbyModel(root);
             case BIPED -> new BipedModel(root);
@@ -64,20 +49,21 @@ public final class MachineClient {
         };
     }
 
-    /** Scales the shared archetype model to the variant size; form 1 = overheated texture. */
+    /** Scales the shared archetype model to the variant size. */
     static final class Renderer extends NierRenderer<MachineUnit> {
         private final float scale;
         Renderer(EntityRendererProvider.Context ctx, MachineVariant v) {
-            super(ctx, 0.4f * v.scale() * (v.arch() == Arch.TANK || v.arch() == Arch.GOLIATH ? 1.6f : 1f), textures(v), model(v, ctx));
+            super(ctx, 0.4f * v.scale() * (v.arch() == Arch.TANK || v.arch() == Arch.GOLIATH ? 1.6f : 1f), texture(v), model(v));
             scale = v.scale();
         }
-        private static java.util.function.Function<MachineUnit, ResourceLocation> textures(MachineVariant v) {
-            String base = "textures/entity/machine_" + v.arch().name().toLowerCase();
-            ResourceLocation normal = new ResourceLocation(NierAutomata.MODID, base + v.skin().suffix + ".png");
-            ResourceLocation burn = new ResourceLocation(NierAutomata.MODID, base + "_burn.png");
-            boolean canBurn = v.arch() == Arch.STUBBY || v.arch() == Arch.SPHERE;
-            return e -> canBurn && e.getForm() == 1 ? burn : normal;
+        private static java.util.function.Function<MachineUnit, ResourceLocation> texture(MachineVariant v) {
+            ResourceLocation t = new ResourceLocation(NierAutomata.MODID, "textures/entity/" + find(v) + ".png");
+            return e -> t;
         }
         @Override protected void scale(MachineUnit e, PoseStack ps, float pt) { ps.scale(scale, scale, scale); }
+        /** Overheating small machines glow through before they blow up. */
+        @Override protected float heat(MachineUnit e, float age) {
+            return e.getForm() == 1 && (e.v.arch() == Arch.STUBBY || e.v.arch() == Arch.SPHERE) ? 0.55f + 0.35f * Mth.sin(age * 0.9f) : 0;
+        }
     }
 }

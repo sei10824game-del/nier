@@ -7,44 +7,20 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.boss.BossClient;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Box design: tracked excavator chassis, rotating turret with cab and red eye, long boom ending in a toothed saw wheel. */
 public class MarxModel extends NierModel<MarxUnit> {
-    static final ModelLayerLocation LAYER = BossClient.layer("boss_marx");
     static final float BOOM_REST = 0.3f;
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, MarxModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, MarxModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, BossClient.tex("boss_marx"), new MarxModel(Meshes.bake(ctx, LAYER))));
-    }
-
-    static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition ch = mesh.getRoot().addOrReplaceChild("chassis", CubeListBuilder.create().texOffs(0, 0).addBox(-9, -10, -11, 18, 6, 22)
-                .texOffs(0, 28).addBox(-12, -4, -12, 24, 2, 24).texOffs(0, 28).addBox(-12, -2, -12, 24, 2, 24)
-                .texOffs(0, 104).addBox(-10, -6, -10, 20, 2, 20), PartPose.offset(0, 24, 0));   // stepped grey base
-        PartDefinition tu = ch.addOrReplaceChild("turret", CubeListBuilder.create().texOffs(0, 58).addBox(-7, -8, -6, 14, 8, 12), PartPose.offset(0, -10, 0));
-        tu.addOrReplaceChild("towerA", CubeListBuilder.create().texOffs(64, 104).addBox(2, -24, 2, 4, 16, 4), PartPose.ZERO);
-        tu.addOrReplaceChild("towerB", CubeListBuilder.create().texOffs(64, 104).addBox(-6, -24, 2, 4, 16, 4), PartPose.ZERO);
-        tu.addOrReplaceChild("conveyor", CubeListBuilder.create().texOffs(76, 40).addBox(-2, -2, 0, 4, 4, 22), PartPose.offset(0, -4, 6));
-        tu.addOrReplaceChild("cab", CubeListBuilder.create().texOffs(52, 58).addBox(-3, -6, -3, 6, 6, 6), PartPose.offset(-3, -8, 1));
-        PartDefinition boom = tu.addOrReplaceChild("boom", CubeListBuilder.create().texOffs(0, 80).addBox(-2, -2, -20, 4, 4, 20),
-                PartPose.offsetAndRotation(2, -5, -5, BOOM_REST, 0, 0));
-        boom.addOrReplaceChild("saw", CubeListBuilder.create().texOffs(56, 80).addBox(-1.5f, -8, -8, 3, 16, 16)
-                .texOffs(96, 80).addBox(-2, -10, -1, 4, 2, 2).texOffs(96, 80).addBox(-2, 8, -1, 4, 2, 2)
-                .texOffs(96, 84).addBox(-2, -1, -10, 4, 2, 2).texOffs(96, 84).addBox(-2, -1, 8, 4, 2, 2), PartPose.offset(0, 0, -20));
-        return LayerDefinition.create(mesh, 128, 128);
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.0f, BossClient.tex("boss_marx"), new MarxModel(Meshes.bake("boss_marx"))));
     }
 
     public MarxModel(ModelPart root) {
         super(root);
-        bind("chassis", "chassis/turret", "chassis/turret/cab", "chassis/turret/boom", "chassis/turret/boom/saw");
 
         // slow, telegraphed sweep: turret winds to the right (0-24), swings across to the left (24-44)
         clip(SWEEP, AnimClip.of(60).blend(6)

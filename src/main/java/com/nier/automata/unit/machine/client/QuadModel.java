@@ -4,18 +4,16 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.QuadUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Four-legged machine with a bladed tail; trot gait in idle. */
-public class QuadModel extends NierModel<MachineUnit> {
+public class QuadModel extends MachineModel {
     private static final float PI = Mth.PI;
 
     public QuadModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.QUAD_PATHS);
 
         // Pounce: crouch + coil 0-9, spring at 10 with forelegs reaching, land 20, recover
         AnimClip po = AnimClip.of(30).blend(3);
@@ -60,6 +58,11 @@ public class QuadModel extends NierModel<MachineUnit> {
         float c = ls * 0.9f;
         bone("legR0").xRot = Mth.cos(c) * 0.8f * la; bone("legL1").xRot = Mth.cos(c) * 0.8f * la;
         bone("legL0").xRot = Mth.cos(c + PI) * 0.8f * la; bone("legR1").xRot = Mth.cos(c + PI) * 0.8f * la;
+        for (String s : new String[]{"R0", "L1", "L0", "R1"}) {                       // lower legs fold on the forward swing
+            boolean a = s.equals("R0") || s.equals("L1"), hind = s.endsWith("1"); float up = Math.max(0, Mth.sin(c + (a ? 0 : PI))) * la;
+            bone("low" + s).xRot = up * (hind ? 1.0f : 1.3f); bone("leg" + s).xRot -= up * 0.35f;
+        }
+        bone("body").xRot = Mth.sin(c * 2) * 0.05f * la; bone("tail").xRot = -la * 0.4f + Mth.sin(age * 0.08f) * 0.08f;
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD * 0.8f; bone("head").xRot = headPitch * Mth.DEG_TO_RAD * 0.8f;
         bone("tail").yRot = Mth.sin(age * 0.1f) * 0.2f;
         bone("body").y += Mth.sin(age * 0.12f) * 0.2f;

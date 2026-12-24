@@ -5,45 +5,15 @@ import static com.nier.automata.unit.yorha.Yorha2bUnit.*;
 import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /** Battle android B: braided hair, visor band, armoured tassets, short sword in hand, greatsword on the back, ochre pod. */
 public class Yorha2bModel extends AndroidModel<Yorha2bUnit> {
     public Yorha2bModel(ModelPart root) {
         super(root);
-        bind(paths("torso/head/braid", "torso/coatFront", "torso/coatBack", "torso/backBlade",
-                "torso/rightArm/heldGreat", "torso/leftArm/leftGreat"));
         clip(LIGHT, light()); clip(HEAVY, heavy()); clip(AERIAL, aerial()); clip(TREATY, treaty());
         clip(POD_GUN, podGunClip()); clip(POD_LASER, laser()); clip(POD_HAMMER, hammer()); clip(EVADE, evadeClip());
         clip(SELF_DESTRUCT, selfDestruct());
-    }
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition(); PartDefinition r = m.getRoot();
-        base(r);
-        PartDefinition torso = r.getChild("torso"), head = torso.getChild("head");
-        head.addOrReplaceChild("hairCap", CubeListBuilder.create().texOffs(8, 32).addBox(-4.5f, -8.5f, -4.5f, 9, 4, 9)
-                .texOffs(44, 32).addBox(-4.5f, -5.5f, -4.6f, 9, 3, 1), PartPose.ZERO);      // white bob top + black blindfold
-        head.addOrReplaceChild("bobBack", CubeListBuilder.create().texOffs(0, 96).addBox(-4.5f, -6, 4, 9, 6, 1), PartPose.ZERO);
-        head.addOrReplaceChild("bobR", CubeListBuilder.create().texOffs(24, 96).addBox(-5, -6, -4.5f, 1, 6, 9), PartPose.ZERO);
-        head.addOrReplaceChild("bobL", CubeListBuilder.create().texOffs(48, 96).addBox(4, -6, -4.5f, 1, 6, 9), PartPose.ZERO);
-        head.addOrReplaceChild("braid", CubeListBuilder.create().texOffs(0, 32).addBox(-1, 0, 0, 2, 1, 2), PartPose.offsetAndRotation(0, -4, 4, 0, 0, 0));
-        torso.addOrReplaceChild("coatFront", CubeListBuilder.create().texOffs(64, 32).addBox(-5, 0, -0.5f, 10, 5, 1), PartPose.offset(0, 0, -2.4f));
-        torso.addOrReplaceChild("coatBack", CubeListBuilder.create().texOffs(88, 32).addBox(-5, 0, -0.5f, 10, 5, 1), PartPose.offset(0, 0, 2.4f));
-        torso.addOrReplaceChild("skirtR", CubeListBuilder.create().texOffs(100, 96).addBox(-0.5f, 0, -2.5f, 1, 5, 5), PartPose.offset(-5, 0, 0));
-        torso.addOrReplaceChild("skirtL", CubeListBuilder.create().texOffs(100, 110).addBox(-0.5f, 0, -2.5f, 1, 5, 5), PartPose.offset(5, 0, 0));
-        torso.addOrReplaceChild("backBlade", CubeListBuilder.create().texOffs(84, 48).addBox(-2, -14, 0, 4, 24, 1), PartPose.offsetAndRotation(0, -6, 2.6f, 0, 0, 0.6f));
-        torso.getChild("rightArm").getChild("rightWeapon").addOrReplaceChild("blade", sword(0, 48, 14), PartPose.ZERO);
-        CubeListBuilder great = CubeListBuilder.create().texOffs(32, 48).addBox(-0.5f, -0.5f, -1, 1, 1, 4)
-                .texOffs(76, 48).addBox(-0.5f, -2.5f, -3, 1, 5, 2).texOffs(32, 54).addBox(-0.5f, -2, -23, 1, 4, 20);
-        torso.getChild("rightArm").addOrReplaceChild("heldGreat", great, PartPose.offsetAndRotation(-0.5f, 10, 0, 0.35f, 0, 0));
-        torso.getChild("leftArm").addOrReplaceChild("leftGreat", great, PartPose.offsetAndRotation(0.5f, 10, 0, 0.35f, 0, 0));
-        return LayerDefinition.create(m, 128, 128);
     }
 
     @Override protected void idle(Yorha2bUnit e, float ls, float la, float age, float hy, float hp) {

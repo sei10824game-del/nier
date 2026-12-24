@@ -2,11 +2,6 @@ package com.nier.automata.unit.ally;
 
 import com.nier.automata.client.NierModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -15,20 +10,9 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 public final class GrimoireClient {
     static final String ID = "ally_grimoire";
 
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        PartDefinition body = m.getRoot().addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-5, -7, -1.5f, 10, 14, 3), PartPose.offset(0, 16, 0));
-        body.addOrReplaceChild("muzzle", CubeListBuilder.create().texOffs(0, 24).addBox(-1, -1, -2, 2, 2, 2), PartPose.offset(0, 6, -1.5f));
-        body.addOrReplaceChild("rightFin", CubeListBuilder.create().texOffs(16, 24).addBox(-1, -6, -1.5f, 1, 12, 3), PartPose.offset(-5, 0, 0));
-        body.addOrReplaceChild("leftFin", CubeListBuilder.create().texOffs(16, 24).addBox(0, -6, -1.5f, 1, 12, 3), PartPose.offset(5, 0, 0));
-        body.addOrReplaceChild("eye", CubeListBuilder.create().texOffs(36, 24).addBox(-3, -4, -2.4f, 6, 6, 1), PartPose.ZERO);
-        return LayerDefinition.create(m, 128, 128);
-    }
-
     static class Model extends NierModel<GrimoireUnit> {
         Model(ModelPart r) {
             super(r);
-            bind("body", "body/muzzle", "body/rightFin", "body/leftFin");
             PodClient.clips().forEach(this::clip);
         }
         @Override protected void idle(GrimoireUnit e, float ls, float la, float age, float yaw, float pitch) {
@@ -37,11 +21,19 @@ public final class GrimoireClient {
             bone("body").yRot += yaw * Mth.DEG_TO_RAD * 0.5f;
             bone("rightFin").zRot += 0.25f + Mth.sin(age * 0.2f) * 0.12f;
             bone("leftFin").zRot -= 0.25f + Mth.sin(age * 0.2f) * 0.12f;
+            String[] k = {"weiss", "noir", "rubrum"};
+            for (int i = 0; i < 3; i++) if (bone(k[i]) != null) bone(k[i]).visible = i == Mth.clamp(e.getForm(), 0, 2);
+            bone("muzzle").visible = e.isCasting(); bone("muzzle").zRot = age * 0.15f;
+        }
+        /** The covers of the smooth book follow the old fin animation. */
+        @Override protected void after(GrimoireUnit e, float age) {
+            for (String k : new String[]{"weiss", "noir", "rubrum"}) if (bone(k + "F") != null) {
+                bone(k + "F").zRot = bone("rightFin").zRot; bone(k + "B").zRot = bone("leftFin").zRot * 0.6f;
+            }
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, GrimoireClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<GrimoireUnit> t) {
-        AllyClient.renderer(e, t, ID, 0.3f, u -> AllyClient.tex(ID + (u.getForm() == 1 ? "_noir" : u.getForm() == 2 ? "_rubrum" : "_weiss")), Model::new);
+        AllyClient.renderer(e, t, ID, 0.3f, u -> AllyClient.tex(ID), Model::new);
     }
 }

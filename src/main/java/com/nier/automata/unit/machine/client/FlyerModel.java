@@ -4,7 +4,6 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.FlyerUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import com.nier.automata.unit.machine.MachineVariant.Size;
 import com.nier.automata.unit.machine.MachineVariant.Weapon;
@@ -12,10 +11,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Flyer: compact core with side rotor nacelles (gun-tipped), hanging cutter arms (medium) and missile pod. */
-public class FlyerModel extends NierModel<MachineUnit> {
+public class FlyerModel extends MachineModel {
     public FlyerModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.FLYER_PATHS);
 
         // Orb Volley: pitch back 0-9, recoil pulses t10/14/18/22, nacelles alternate kick
         AnimClip vo = AnimClip.of(30);
@@ -77,6 +75,7 @@ public class FlyerModel extends NierModel<MachineUnit> {
         bone("rightArm").visible = bone("leftArm").visible = medium;
         bone("pod").visible = medium || e.v.weapon() == Weapon.MISSILE;
         bone("rightRotor").yRot = age * 1.7f; bone("leftRotor").yRot = -age * 1.7f;
+        bone("fan0").yRot = age * 1.9f;
         ModelPart body = bone("body");
         body.y += Mth.sin(age * 0.15f) * 1.0f;
         body.xRot = la * 0.5f + headPitch * Mth.DEG_TO_RAD * 0.5f;

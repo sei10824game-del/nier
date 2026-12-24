@@ -4,17 +4,15 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.BipedUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import com.nier.automata.unit.machine.MachineVariant.Weapon;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Biped: tall thin frame, long legs and arms, round head. Club / shield toggled per variant. Clips match BipedUnit. */
-public class BipedModel extends NierModel<MachineUnit> {
+public class BipedModel extends MachineModel {
     public BipedModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.BIPED_PATHS);
 
         // Flailing Arms: windmilling overhand blows, right t8/t20, left t14/t26, shuffling forward
         AnimClip fl = AnimClip.of(36);
@@ -134,13 +132,9 @@ public class BipedModel extends NierModel<MachineUnit> {
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
-        var vv = e.v; boolean gun = vv.weapon() == com.nier.automata.unit.machine.MachineVariant.Weapon.GUN;
-        bone("hat").visible = gun; bone("helm").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.SILVER || vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.SILVERB; bone("ears").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.BRONZE;
-        bone("jester").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.CLOWN;
-        bone("antlers").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.GRAVE;
         Weapon w = e.v.weapon();
-        bone("club").visible = w == Weapon.CLUB || w == Weapon.SHIELD;
-        bone("shield").visible = w == Weapon.SHIELD;
+        bone("hat").visible = bone("gun").visible = w == Weapon.GUN;
+        bone("club").visible = w == Weapon.CLUB || w == Weapon.SHIELD; bone("shield").visible = w == Weapon.SHIELD;
         float c = Mth.cos(ls * 0.6662f) * 1.2f * la;
         bone("rightLeg").xRot = c; bone("leftLeg").xRot = -c;
         bone("rightArm").xRot = -c * 0.7f - (bone("club").visible ? 0.3f : 0); bone("leftArm").xRot = c * 0.7f;
@@ -150,4 +144,5 @@ public class BipedModel extends NierModel<MachineUnit> {
         body.y += -Mth.abs(Mth.cos(ls * 0.6662f)) * 0.8f * la + Mth.sin(age * 0.08f) * 0.25f;
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD; bone("head").xRot = headPitch * Mth.DEG_TO_RAD - body.xRot;
     }
+    @Override protected void after(MachineUnit e, float age) { levelShield(); }
 }

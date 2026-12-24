@@ -7,42 +7,20 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.boss.BossClient;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Original box design: slim figure in a long ash-grey coat, black gloves, glowing red visor band; form 1 draws a long blade. */
 public class AdamModel extends NierModel<AdamUnit> {
-    static final ModelLayerLocation LAYER = BossClient.layer("boss_adam");
     static final float P = Mth.PI;
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, AdamModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, AdamModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.05f, BossClient.tex("boss_adam"), new AdamModel(Meshes.bake(ctx, LAYER))));
-    }
-
-    static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition body = mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0, 12, 0));
-        PartDefinition torso = body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(16, 16).addBox(-4, -12, -2, 8, 12, 4), PartPose.ZERO);
-        torso.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8), PartPose.offset(0, -12, 0));
-        torso.addOrReplaceChild("coat", CubeListBuilder.create().texOffs(16, 34).addBox(-4, 0, 0, 8, 10, 1), PartPose.offset(0, 0, 1.5f));
-        PartDefinition ra = torso.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(40, 16).addBox(-3, -2, -2, 4, 12, 4), PartPose.offset(-5, -10, 0));
-        torso.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(40, 32).addBox(-1, -2, -2, 4, 12, 4), PartPose.offset(5, -10, 0));
-        ra.addOrReplaceChild("sword", CubeListBuilder.create().texOffs(56, 0).addBox(-0.5f, 0, -1, 1, 16, 2)
-                .texOffs(34, 48).addBox(-2, -1, -1, 4, 1, 2), PartPose.offsetAndRotation(-1, 9, 0, -P / 2, 0, 0));
-        body.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(0, 16).addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(-2, 0, 0));
-        body.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(0, 32).addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(2, 0, 0));
-        return LayerDefinition.create(mesh, 64, 64);
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.05f, BossClient.tex("boss_adam"), new AdamModel(Meshes.bake("boss_adam"))));
     }
 
     public AdamModel(ModelPart root) {
         super(root);
-        bind("body", "body/torso", "body/torso/head", "body/torso/coat", "body/torso/rightArm", "body/torso/leftArm",
-             "body/torso/rightArm/sword", "body/rightLeg", "body/leftLeg");
 
         clip(PHASE_STRIKE, AnimClip.of(24)
             .bone("body").pos(0, 0, 0, 0).pos(5, 0, 3, 0).pos(6, 0, -2, 0, Ease.SNAP).pos(9, 0, 1, -1).pos(12, 0, 2, -3, Ease.OUT).pos(24, 0, 0, 0)

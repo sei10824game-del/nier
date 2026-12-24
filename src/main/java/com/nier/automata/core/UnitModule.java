@@ -22,6 +22,5 @@ public abstract class UnitModule<T extends NierUnit> {
     /** Register extra entity types (projectiles etc). Names must be prefixed with id(). */
     public void registerExtra(DeferredRegister<EntityType<?>> reg) {}
     // ---- client hooks (called only on the client) ----
-    public abstract void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e);
     public abstract void registerRenderers(EntityRenderersEvent.RegisterRenderers e);
 }

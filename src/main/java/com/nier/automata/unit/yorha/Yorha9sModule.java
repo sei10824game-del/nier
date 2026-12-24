@@ -16,7 +16,6 @@ public class Yorha9sModule extends UnitModule<Yorha9sUnit> {
     @Override public AttributeSupplier.Builder attributes() { return attrs(60, 4, 0.34); }
     @Override public int eggPrimary() { return 0x6b7480; }
     @Override public int eggSecondary() { return 0x3fd0e0; }
-    @Override public void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) { Yorha9sClient.layers(e); }
     @Override public void registerRenderers(EntityRenderersEvent.RegisterRenderers e) { Yorha9sClient.renderers(e, this); }
 
     /** Shared android attribute set. */

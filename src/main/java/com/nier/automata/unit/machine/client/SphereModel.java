@@ -4,18 +4,17 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.SphereUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
+import com.nier.automata.unit.machine.MachineVariant.Weapon;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Sphere: armoured ball with a single eye, side fins and a top fin. Rolls when moving. */
-public class SphereModel extends NierModel<MachineUnit> {
+public class SphereModel extends MachineModel {
     private static final float PI = Mth.PI;
 
     public SphereModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.SPHERE_PATHS);
 
         // Rolling Ram: fins fold, spin-up 0-9, roll 10-29 (3 turns), brake wobble
         clip(ROLL, AnimClip.of(40)
@@ -89,19 +88,22 @@ public class SphereModel extends NierModel<MachineUnit> {
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
         ModelPart ball = bone("ball");
-        ball.xRot = ls * 0.9f;                          // rolls as it travels
+        boolean flies = e.v.weapon() == Weapon.DRILL || e.v.weapon() == Weapon.SAW, plain = e.v.weapon() == Weapon.NONE;
+        if (plain) ball.xRot = ls * 0.9f;                // rolls as it travels
+        else if (flies) { ball.y -= 5f - Mth.sin(age * 0.13f); ball.xRot = la * 0.45f; ball.zRot = Mth.sin(age * 0.09f) * 0.06f; }   // hovers on its rotor
+        else ball.zRot = Mth.sin(ls * 0.5f) * 0.12f * la;
         ball.yRot = headYaw * Mth.DEG_TO_RAD * (1 - la);
         ball.y += Mth.sin(age * 0.2f) * 0.3f * (1 - la);
         bone("rightFin").zRot = Mth.sin(age * 0.25f) * 0.12f; bone("leftFin").zRot = -Mth.sin(age * 0.25f) * 0.12f;
         bone("topFin").xRot = Mth.sin(age * 0.18f) * 0.1f;
         boolean hover = e.v.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.BLUE;
         bone("ball").visible = !hover; bone("disc").visible = bone("hhead").visible = hover;
-        boolean link = e.v.weapon() == com.nier.automata.unit.machine.MachineVariant.Weapon.LINK;
+        boolean link = e.v.weapon() == Weapon.LINK;
         for (String ln : new String[]{"link1", "link2", "link3"}) { var lp = bone(ln); lp.xScale = lp.yScale = lp.zScale = link ? 1 : 0; }
         if (link) { bone("link1").yRot = Mth.sin(age * 0.15f) * 0.25f; bone("link2").yRot = Mth.sin(age * 0.15f - 0.8f) * 0.3f; bone("link3").yRot = Mth.sin(age * 0.15f - 1.6f) * 0.35f; }
-        boolean drill = e.v.weapon() == com.nier.automata.unit.machine.MachineVariant.Weapon.DRILL;
+        boolean drill = e.v.weapon() == Weapon.DRILL;
         bone("drill").xScale = bone("drill").yScale = bone("drill").zScale = drill ? 1 : 0;
-        boolean saw = e.v.weapon() == com.nier.automata.unit.machine.MachineVariant.Weapon.SAW;
+        boolean saw = e.v.weapon() == Weapon.SAW;
         bone("saw").xScale = bone("saw").yScale = bone("saw").zScale = saw ? 1 : 0;
         if (saw && e.getSkillId() == 0) bone("saw").yRot = age * 0.4f;
         if (drill && e.getSkillId() == 0) bone("drill").yRot = age * 0.4f;

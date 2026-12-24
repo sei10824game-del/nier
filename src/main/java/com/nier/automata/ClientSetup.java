@@ -10,7 +10,6 @@ public final class ClientSetup {
         var forge = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         forge.addListener(com.nier.automata.client.Vfx::onRender); forge.addListener(com.nier.automata.client.Vfx::onCamera); forge.addListener(com.nier.automata.client.Vfx::onTick);
         bus.addListener((net.minecraftforge.client.event.RegisterParticleProvidersEvent e) -> e.registerSpriteSet(com.nier.automata.core.Glow.TYPE.get(), com.nier.automata.client.GlowParticle.Provider::new));
-        bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> { for (UnitModule<?> m : Modules.ALL) m.registerLayers(e); });
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> { for (UnitModule<?> m : Modules.ALL) m.registerRenderers(e); });
     }
 }

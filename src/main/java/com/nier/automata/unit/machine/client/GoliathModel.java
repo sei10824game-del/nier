@@ -4,16 +4,14 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.GoliathUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Goliath: massive torso with back rocket and shoulder pods, rail-mounted fists that slide out, pillar legs. */
-public class GoliathModel extends NierModel<MachineUnit> {
+public class GoliathModel extends MachineModel {
     public GoliathModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.GOLIATH_PATHS);
 
         // Rail Arm Sweep: twist + arm cocked out to the right 0-13, fist slides out on its rail, sweep t15
         clip(RAIL_SWIPE, AnimClip.of(36)
@@ -117,13 +115,13 @@ public class GoliathModel extends NierModel<MachineUnit> {
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
         bone("dome").visible = e.v.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.REVERSE;
-        float c = Mth.cos(ls * 0.5f) * 0.7f * la;
+        float c = Mth.cos(ls * 0.6662f) * 0.7f * la;
         bone("rightLeg").xRot = c; bone("leftLeg").xRot = -c;
         bone("rightArm").xRot = -c * 0.6f; bone("leftArm").xRot = c * 0.6f;
         bone("rightArm").zRot = 0.12f; bone("leftArm").zRot = -0.12f;
         ModelPart body = bone("body");
-        body.y += -Mth.abs(Mth.cos(ls * 0.5f)) * 1.0f * la + Mth.sin(age * 0.05f) * 0.4f;
-        body.zRot = Mth.cos(ls * 0.5f) * 0.05f * la;
+        body.y += -Mth.abs(Mth.cos(ls * 0.6662f)) * 1.0f * la + Mth.sin(age * 0.05f) * 0.4f;
+        body.zRot = Mth.cos(ls * 0.6662f) * 0.05f * la;
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD; bone("head").xRot = headPitch * Mth.DEG_TO_RAD;
     }
 }

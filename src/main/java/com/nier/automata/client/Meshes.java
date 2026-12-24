@@ -41,15 +41,18 @@ public final class Meshes {
 
     static Rig of(ModelPart root) { return RIGS.get(root); }
 
-    /** Mesh for the first id that exists, otherwise the vanilla layer. */
-    public static ModelPart bake(EntityRendererProvider.Context ctx, ModelLayerLocation fallback, String... ids) {
-        for (String id : ids) { ModelPart p = load(id); if (p != null) return p; }
-        ModelPart p = load(fallback.getModel().getPath());
-        return p != null ? p : ctx.bakeLayer(fallback);
+    public static boolean exists(String id) { return Minecraft.getInstance().getResourceManager().getResource(file(id)).isPresent(); }
+    private static ResourceLocation file(String id) { return new ResourceLocation(NierAutomata.MODID, "meshes/" + id + ".nmsh"); }
+
+    /** The unit's mesh; an empty model (plus a log line) when the file is missing, so a broken pack never crashes the game. */
+    public static ModelPart bake(String id) {
+        ModelPart p = load(id);
+        if (p == null) { com.mojang.logging.LogUtils.getLogger().error("NieR: missing mesh {}", id); p = new ModelPart(List.of(), Map.of()); }
+        return p;
     }
 
     public static ModelPart load(String id) {
-        var res = Minecraft.getInstance().getResourceManager().getResource(new ResourceLocation(NierAutomata.MODID, "meshes/" + id + ".nmsh"));
+        var res = Minecraft.getInstance().getResourceManager().getResource(file(id));
         if (res.isEmpty()) return null;
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(res.get().open(), 1 << 16))) {
             if (in.readInt() != 0x4e4d5331) throw new IOException("bad magic");

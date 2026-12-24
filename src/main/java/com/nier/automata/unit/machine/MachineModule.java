@@ -52,9 +52,6 @@ public class MachineModule extends UnitModule<MachineUnit> {
     @Override public int eggSecondary() { return v.skin() == Skin.GOLD ? 0x705420 : v.skin() == Skin.HACKED ? 0x46e6ff : 0xff3020; }
     @Override public void registerExtra(DeferredRegister<EntityType<?>> reg) { MachineShot.register(reg); }
 
-    @Override public void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
-        com.nier.automata.unit.machine.client.MachineClient.layers(e);
-    }
     @Override public void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
         com.nier.automata.unit.machine.client.MachineClient.renderers(this, e);
     }

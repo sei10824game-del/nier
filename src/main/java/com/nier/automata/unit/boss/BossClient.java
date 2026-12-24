@@ -5,7 +5,6 @@ import com.nier.automata.NierAutomata;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.client.NierRenderer;
 import java.util.function.Function;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -21,7 +20,6 @@ public final class BossClient {
         e.registerEntityRenderer(BossOrb.TYPE.get(), com.nier.automata.client.ShotRenderer::new);
     }
 
-    public static ModelLayerLocation layer(String id) { return new ModelLayerLocation(new ResourceLocation(NierAutomata.MODID, id), "main"); }
     public static ResourceLocation tex(String name) { return new ResourceLocation(NierAutomata.MODID, "textures/entity/" + name + ".png"); }
 
     /** Renderer with a uniform model scale (bosses are modelled at humanoid scale then enlarged). */

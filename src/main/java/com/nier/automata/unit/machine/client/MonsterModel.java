@@ -4,16 +4,14 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.MonsterUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Hunched predator: jaw hinge, clawed arms, digitigrade legs. */
-public class MonsterModel extends NierModel<MachineUnit> {
+public class MonsterModel extends MachineModel {
     public MonsterModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.MONSTER_PATHS);
 
         // Crushing Bite: rear back + jaw wide 0-11, lunge and snap at 14, shake
         clip(BITE, AnimClip.of(30).blend(3)

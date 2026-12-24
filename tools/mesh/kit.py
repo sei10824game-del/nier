@@ -57,6 +57,9 @@ class Geo:
         g = s.copy(); g.V[:, 0] *= -1; g.N[:, 0] *= -1; g.Q = g.Q[:, ::-1][:, [0, 1, 2, 3]]; g.C = g.C[:, ::-1]
         t = g.Q[:, 0] == g.Q[:, 1]                                      # keep the repeated index last
         g.Q[t] = np.roll(g.Q[t], -1, axis=1); g.C[t] = np.roll(g.C[t], -1, axis=1); return g
+    def own(s):
+        """Give this geometry its own texture islands (for mirrored parts painted differently)."""
+        g = s.copy(); m = {int(k): _isl(*ISL[int(k)]) for k in np.unique(g.I)}; g.I = np.array([m[int(k)] for k in g.I]); return g
     def both(s): return s + s.mir()
     def map(s, f):
         """Deform vertices with f(V)->V and recompute normals (hard edges stay hard because their vertices are split)."""
@@ -204,12 +207,13 @@ def _ear(p):
         else: break
     out.append(tuple(idx[:3])); return out
 
-def plate(poly, t, b=.12, dens=1.0):
-    """Extruded polygon in the xy plane, thickness t along z, bevelled rim. Front and back share one island."""
+def plate(poly, t, b=.12, dens=1.0, split=False):
+    """Extruded polygon in the xy plane, thickness t along z, bevelled rim. Front and back share one island unless split."""
     p = np.array(poly, float); n = len(p); lo = p.min(0); e1 = nrmz(p - np.roll(p, 1, 0)); e2 = nrmz(np.roll(p, -1, 0) - p); s = np.sign(np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]))
     nb = nrmz(np.stack([-(e1 + e2)[:, 1], (e1 + e2)[:, 0]], 1)) * s; q = p + nb * b; k = _isl(*(p.max(0) - lo), dens); tri = _ear(q); per = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(p, -1, 0) - p, axis=1))]); k2 = _isl(per[-1], t, dens)
     out = 0; rim = {}
     for sg in (-1, 1):
+        if split and sg == 1: k = _isl(*(p.max(0) - lo), dens)
         V = np.concatenate([np.c_[q, np.full(n, sg * t / 2)], np.c_[p, np.full(n, sg * (t / 2 - b))]]); U = np.concatenate([q, p]) - lo
         Q = [[a, bb, c, c] for a, bb, c in tri] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
         Q = np.array(Q); g = Geo(V, Q, U[Q], np.full(len(Q), k), np.zeros_like(V)); g.N[:n] = (0, 0, sg); g.N[n:] = nrmz(np.c_[-nb, np.full(n, sg * .8)]); out = g + out
@@ -282,6 +286,15 @@ class Model:
         if local: R, t = s.world(bone); g = g.copy(); g.V = g.V @ R.T + t; g.N = g.N @ R.T
         up = up or getattr(mat, 'up', 0); g.up = up; s.parts.append((bone, g, mat)); return g
     # ---- baking
+    def shrink(s, k, about=(0, 24, 0)):
+        """Uniformly scale the finished model (children, giants)."""
+        a = np.array(about, float)
+        def f(g): u = getattr(g, 'up', 0); g = g.copy(); g.V = (g.V - a) * k + a; g.up = u; return g
+        s.parts = [(b, f(g), m) for b, g, m in s.parts]
+        for b in s.B.values():
+            b['pivot'] = (b['pivot'] - a) * k + a
+            if b['dyn'] and len(b['dyn']) == 7: b['dyn'] = tuple(v * k for v in b['dyn'][:6]) + (b['dyn'][6],)
+        s.org, s.unit = a, getattr(s, 'unit', 1) * k; return s
     def pack(s):
         ids = list(dict.fromkeys(int(k) for _, g, _ in s.parts for k in np.unique(g.I))); T = s.tex
         def tryd(D):
@@ -320,6 +333,7 @@ class Model:
             k = np.nonzero(on & (pid == pi))[0]
             if not len(k): continue
             c = Ctx(); B = s.buf[k]; c.P, c.N, c.u, c.v, c.w, c.h, c.uid, c.ao, c.D = B[:, :3].astype(float), nrmz(B[:, 3:6]).astype(float), B[:, 6], B[:, 7], B[:, 8], B[:, 9], B[:, 10], np.clip(B[:, 12], 0, 1), s.D
+            if hasattr(s, 'unit'): c.P = (c.P - s.org) / s.unit + s.org
             c.rng = np.random.default_rng(seed * 7919 + pi); r = m(c); r = r if isinstance(r, tuple) else (r, None); a = np.ones(len(k)) if len(r) < 3 else r[2]
             lo = getattr(m, 'ao', .42); sh = (lo + (1 - lo) * sst(.15, .92, c.ao)) * (.97 - .07 * c.N[:, 1]); gl = r[1]; q = np.clip(r[0], 0, 1.6) * sh[:, None]
             col[k, :3] = q; col[k, 3] = a
@@ -382,10 +396,20 @@ class Model:
             ims.append(Image.fromarray(img).resize((W, H), Image.LANCZOS))
         S = Image.new('RGB', (W * len(ims), H)); [S.paste(i, (j * W, 0)) for j, i in enumerate(ims)]; return S
 
-def build(fn, name=None, skins=None, low=.5):
-    """Run fn() at full and reduced resolution, bake once, write mesh + texture(s). skins = {suffix: callable(model)} recolours."""
-    LOD[0] = 1.0; m = fn(); LOD[0] = low; lo = fn(); LOD[0] = 1.0; m.bake()
+def build(fn, name=None, skins=None, low=.5, variants=()):
+    """Run fn() at full and reduced resolution, bake once, write mesh + texture(s). skins = {suffix: callable(model)} recolours in place;
+    variants = [(texture name, fn kwargs, heat)] = same geometry rebuilt with other colours (heat > 0 adds glowing overload cracks)."""
+    LOD[0] = 1.0; m = fn(); LOD[0] = low; lo = fn(); LOD[0] = 1.0; m.bake(); g = 0
     if skins:
-        for sf, f in skins.items(): f(m); m.paint(); m.save_tex(m.name + sf)
-    else: m.paint(); m.save_tex()
-    m.save_mesh(lo); print(f'{m.name:28s} quads {m.quads} dens {m.D:.1f} tex {m.tex} bones {len(m.B)}', flush=True); return m
+        for sf, f in skins.items(): f(m); m.paint(); m.save_tex(m.name + sf); g = np.maximum(g, m.glo)
+    else: m.paint(); m.save_tex(); g = m.glo
+    for tn, kw, *heat in variants:
+        v = fn(**kw); v.bake(); v.paint()
+        if heat and heat[0]: heatmap(v, heat[0])
+        v.save_tex(tn); g = np.maximum(g, v.glo); m.vars = getattr(m, 'vars', []) + [v]
+    keep = m.glo; m.glo = g; m.save_mesh(lo); m.glo = keep; print(f'{m.name:28s} quads {m.quads} dens {m.D:.1f} tex {m.tex} bones {len(m.B)}' + ''.join(' +' + v[0] for v in variants), flush=True); return m
+def heatmap(m, k=1.0, hot=(1.0, .28, .06)):
+    """Glowing cracks + charred skin for overloaded / burning units."""
+    W = m.tex; on = m.ids != 0; P = m.buf[on][:, :3].astype(float); q = np.abs(fbm(P * (.45, .33, .45) + 3.3, 9, 3) - .5); c = (1 - sst(.012, .035, q)) * sst(.35, .6, fbm(P * .3, 5, 2)) * k; h = np.clip(sst(.09, 0, q) * .45 * k * sst(.35, .6, fbm(P * .3, 5, 2)), 0, 1)
+    col = m.col.reshape(-1, 4); glo = m.glo.reshape(-1, 4); r = col[on, :3] / 255.; r = mix(r, np.array(hot), np.clip(c + h * .6, 0, 1)); col[on, :3] = np.clip(r, 0, 1) * 255
+    g = np.maximum(glo[on, :3] / 255., np.array(hot) * np.clip(c + h * .5, 0, 1)[:, None]); glo[on, :3] = np.clip(g, 0, 1) * 255; glo[on, 3] = np.where(g.max(1) > .03, 255, 0)

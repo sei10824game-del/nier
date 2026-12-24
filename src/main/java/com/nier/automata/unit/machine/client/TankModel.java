@@ -4,16 +4,14 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.TankUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import net.minecraft.util.Mth;
 import net.minecraft.client.model.geom.ModelPart;
 
 /** Tank: tracked hull, turret with cannon + missile pods, front cleaver arm, rear crane hammer, cargo box. */
-public class TankModel extends NierModel<MachineUnit> {
+public class TankModel extends MachineModel {
     public TankModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.TANK_PATHS);
 
         // Cannon Rounds: barrel elevates 0-13, three recoiling shots t14/18/22
         AnimClip cn = AnimClip.of(36);

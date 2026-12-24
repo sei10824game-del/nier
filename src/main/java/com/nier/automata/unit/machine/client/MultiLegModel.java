@@ -4,18 +4,16 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.MultiLegUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Eight-legged machine with two slab panels. Walk cycles the legs in alternating diagonal groups. */
-public class MultiLegModel extends NierModel<MachineUnit> {
+public class MultiLegModel extends MachineModel {
     private static final float PI = Mth.PI;
 
     public MultiLegModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.MULTILEG_PATHS);
 
         // Leg Stab: rear up on hind legs, front legs cock back 0-11, thrust 12, recover
         AnimClip st = AnimClip.of(28).blend(3);

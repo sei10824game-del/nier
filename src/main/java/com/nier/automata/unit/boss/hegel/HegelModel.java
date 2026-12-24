@@ -7,52 +7,22 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.boss.BossClient;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Box design: floating armoured core with a red lens, ringed by eight linked spherical units (each with one eye). */
 public class HegelModel extends NierModel<HegelUnit> {
-    static final ModelLayerLocation LAYER = BossClient.layer("boss_hegel");
     static final float R = 13f;
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, HegelModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, HegelModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.2f, BossClient.tex("boss_hegel"), new HegelModel(Meshes.bake(ctx, LAYER))));
-    }
-
-    static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition core = mesh.getRoot().addOrReplaceChild("core", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-6, -4, -4, 12, 8, 8).texOffs(40, 0).addBox(-4, -6, -4, 8, 12, 8).texOffs(72, 0).addBox(-4, -4, -6, 8, 8, 12)
-                .texOffs(0, 24).addBox(-2, -2, -7, 4, 4, 1), PartPose.offset(0, 10, 0));   // cream sphere (3 crossed boxes)
-        for (int k = 0; k < 4; k++) {   // spindly black claw legs around the core
-            float a = k * Mth.PI / 2 + Mth.PI / 4;
-            core.addOrReplaceChild("cleg" + k, CubeListBuilder.create().texOffs(0, 90).addBox(-0.5f, 0, -0.5f, 1, 9, 1).texOffs(8, 90).addBox(-1, 9, -1, 2, 3, 2),
-                    PartPose.offsetAndRotation(Mth.sin(a) * 5, 3, -Mth.cos(a) * 5, Mth.cos(a) * 0.5f, 0, -Mth.sin(a) * 0.5f));
-        }
-        PartDefinition ring = mesh.getRoot().addOrReplaceChild("ring", CubeListBuilder.create(), PartPose.offset(0, 10, 0));
-        for (int i = 0; i < 8; i++) {
-            float a = i * Mth.PI / 4;
-            PartDefinition sg = ring.addOrReplaceChild("seg" + i, CubeListBuilder.create()
-                    .texOffs(0, 40).addBox(-4, -3, -3, 8, 6, 6).texOffs(28, 40).addBox(-3, -4, -3, 6, 8, 6).texOffs(52, 40).addBox(-3, -3, -4, 6, 6, 8)
-                    .texOffs(16, 24).addBox(-1, -1, -4.5f, 2, 2, 1), PartPose.offsetAndRotation(Mth.sin(a) * R, 0, -Mth.cos(a) * R, 0, -a, 0));
-            sg.addOrReplaceChild("piston", CubeListBuilder.create().texOffs(16, 90).addBox(-1.5f, 3, -1.5f, 3, 5, 3), PartPose.ZERO);
-            sg.addOrReplaceChild("legA", CubeListBuilder.create().texOffs(0, 90).addBox(-0.5f, 0, -0.5f, 1, 7, 1), PartPose.offsetAndRotation(-3.5f, 1, 0, 0, 0, 0.7f));
-            sg.addOrReplaceChild("legB", CubeListBuilder.create().texOffs(0, 90).addBox(-0.5f, 0, -0.5f, 1, 7, 1), PartPose.offsetAndRotation(3.5f, 1, 0, 0, 0, -0.7f));
-        }
-        core.addOrReplaceChild("plate", CubeListBuilder.create().texOffs(0, 64).addBox(-8, -1, -8, 16, 2, 16), PartPose.offset(0, 6, 0));
-        return LayerDefinition.create(mesh, 128, 128);
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 2.2f, BossClient.tex("boss_hegel"), new HegelModel(Meshes.bake("boss_hegel"))));
     }
 
     private static final String[] SEG = {"seg0", "seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg7"};
 
     public HegelModel(ModelPart root) {
         super(root);
-        bind("core", "core/plate", "ring", "ring/seg0", "ring/seg1", "ring/seg2", "ring/seg3", "ring/seg4", "ring/seg5", "ring/seg6", "ring/seg7");
 
         // lens charges (core pulls back), then the whole structure yaws through the sweep 14..40
         clip(SWEEP_LASER, AnimClip.of(50)

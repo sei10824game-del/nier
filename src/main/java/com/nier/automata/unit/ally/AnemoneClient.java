@@ -7,10 +7,6 @@ import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
@@ -20,19 +16,6 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
  */
 public final class AnemoneClient {
     static final String ID = "ally_anemone";
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        AllyModel.Parts p = AllyModel.humanoid(m, false, -1.3f);
-        p.head().addOrReplaceChild("hair", CubeListBuilder.create().texOffs(48, 16).addBox(-4.5f, -8.5f, -4.5f, 9, 4, 9)
-                .texOffs(48, 0).addBox(-1.5f, -6, 4, 3, 6, 2), PartPose.ZERO);
-        p.torso().addOrReplaceChild("coat", CubeListBuilder.create().texOffs(0, 64).addBox(-4.6f, -1, -2.6f, 9.2f, 10, 5.2f), PartPose.ZERO);
-        p.torso().addOrReplaceChild("cape", CubeListBuilder.create().texOffs(32, 64).addBox(-5, -12.5f, -2.8f, 10, 4, 5.6f), PartPose.ZERO);
-        p.torso().addOrReplaceChild("backGun", AllyModel.rifle(), PartPose.offsetAndRotation(0, -11, 3, 0, 0, 0.7f));
-        p.leftArm().addOrReplaceChild("handGun", AllyModel.rifle(), PartPose.offsetAndRotation(0.5f, 9, 0, 0, 0, 0));
-        p.weapon().addOrReplaceChild("sabre", AllyModel.sword(14), PartPose.ZERO);
-        return LayerDefinition.create(m, 128, 128);
-    }
 
     /** Aim mirrored to the left hand (carbine), sabre held low in the right. */
     static Pose aimL() {
@@ -54,7 +37,7 @@ public final class AnemoneClient {
     }
 
     static class Model extends AllyClient.Model<AnemoneUnit> {
-        Model(ModelPart r) { super(r, clips(), "body/torso/backGun", "body/torso/leftArm/handGun"); }
+        Model(ModelPart r) { super(r, clips()); }
         @Override protected void idle(AnemoneUnit e, float ls, float la, float age, float yaw, float pitch) {
             super.idle(e, ls, la, age, yaw, pitch);
             boolean shooting = e.getSkillId() == VOLLEY || e.getSkillId() == COVER;
@@ -62,7 +45,6 @@ public final class AnemoneClient {
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, AnemoneClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<AnemoneUnit> t) {
         AllyClient.renderer(e, t, ID, 0.5f, u -> AllyClient.tex(ID), Model::new);
     }

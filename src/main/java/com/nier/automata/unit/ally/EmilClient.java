@@ -10,8 +10,6 @@ import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -29,32 +27,6 @@ public final class EmilClient {
         PartDefinition head = torso.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-6, -12, -6, 12, 12, 12), PartPose.offset(0, y, 0));
         head.addOrReplaceChild("eyes", CubeListBuilder.create().texOffs(48, 0).addBox(-4.5f, -7, -6.4f, 3, 1, 1).texOffs(48, 0).addBox(1.5f, -7, -6.4f, 3, 1, 1), PartPose.ZERO);
         return head;
-    }
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        PartDefinition body = m.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0, 14, 0));
-        PartDefinition torso = body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 24).addBox(-3.5f, -7, -2.5f, 7, 7, 5)
-                .texOffs(24, 24).addBox(-4.5f, -7.5f, -3, 9, 4, 6), PartPose.ZERO);
-        emilHead(torso, -7);
-        PartDefinition ra = torso.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(0, 40).addBox(-2, -1, -1, 2, 7, 2), PartPose.offset(-3.5f, -6, 0));
-        ra.addOrReplaceChild("weapon", CubeListBuilder.create(), PartPose.ZERO);
-        torso.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(8, 40).addBox(0, -1, -1, 2, 7, 2), PartPose.offset(3.5f, -6, 0));
-        // seated legs pointing forward
-        body.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(16, 40).addBox(-1, 0, -1, 2, 6, 2), PartPose.offsetAndRotation(-1.5f, 0, 0, -1.4f, 0, 0));
-        body.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(16, 40).addBox(-1, 0, -1, 2, 6, 2), PartPose.offsetAndRotation(1.5f, 0, 0, -1.4f, 0, 0));
-        body.addOrReplaceChild("pod", CubeListBuilder.create(), PartPose.ZERO);
-        PartDefinition cart = m.getRoot().addOrReplaceChild("cart", CubeListBuilder.create().texOffs(0, 64).addBox(-5, -3, -7, 10, 3, 14)
-                .texOffs(48, 64).addBox(-5, -9, 5, 10, 6, 2).texOffs(72, 64).addBox(-6, -6, -8, 12, 1, 1), PartPose.offset(0, 20, 0));
-        cart.addOrReplaceChild("wheels", CubeListBuilder.create().texOffs(0, 84).addBox(-7, -2, -2, 1, 4, 4).texOffs(0, 84).addBox(6, -2, -2, 1, 4, 4)
-                .texOffs(12, 84).addBox(-6, -0.5f, -0.5f, 12, 1, 1), PartPose.offset(0, 2, 0));
-        PartDefinition ring = m.getRoot().addOrReplaceChild("ring", CubeListBuilder.create(), PartPose.offset(0, 8, 0));
-        for (int k = 0; k < 6; k++) {
-            double a = k * Math.PI / 3;
-            ring.addOrReplaceChild("orb" + k, CubeListBuilder.create().texOffs(64, 0).addBox(-2, -2, -2, 4, 4, 4),
-                    PartPose.offset((float) Math.cos(a) * 13, (k % 2) * 3f, (float) Math.sin(a) * 13));
-        }
-        return LayerDefinition.create(m, 128, 128);
     }
 
     static Map<Integer, AnimClip> clips() {
@@ -92,19 +64,18 @@ public final class EmilClient {
     }
 
     static class Model extends AllyClient.Model<EmilUnit> {
-        Model(ModelPart r) { super(r, clips(), "cart", "cart/wheels", "ring"); }
+        Model(ModelPart r) { super(r, clips()); }
         @Override protected void idle(EmilUnit e, float ls, float la, float age, float yaw, float pitch) {
             super.idle(e, ls, la, age, yaw, pitch);
             b("rightLeg").xRot = -1.4f; b("leftLeg").xRot = -1.4f;   // stay seated
             boolean hover = e.hovering();
             b("cart").visible = !hover; b("ring").visible = hover;
-            b("wheels").xRot = -ls * 1.5f;
+            b("wheels").xRot = -ls * 1.5f; if (b("wheelsB") != null) b("wheelsB").xRot = -ls * 1.5f;
             b("ring").yRot = age * 0.08f;
             if (hover) { b("body").y += -4 + Mth.sin(age * 0.1f) * 1.5f; b("ring").y += Mth.sin(age * 0.1f) * 1.5f; }
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, EmilClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<EmilUnit> t) {
         AllyClient.renderer(e, t, ID, 0.7f, u -> AllyClient.tex(ID), Model::new);
     }

@@ -6,34 +6,12 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.Map;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Emil Hacked: original design - Emil's round head on a hulking dark frame with red circuit seams, huge gauntlets. */
 public final class EmilHackedClient {
     static final String ID = "ally_emil_hacked";
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        PartDefinition body = m.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0, 8, 0));
-        PartDefinition torso = body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 24).addBox(-8, -16, -5, 16, 16, 10)
-                .texOffs(52, 24).addBox(-6, -4, -4, 12, 5, 8), PartPose.ZERO);
-        EmilClient.emilHead(torso, -15);
-        PartDefinition ra = torso.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(0, 52).addBox(-5, -2, -3, 5, 14, 6)
-                .texOffs(24, 52).addBox(-6, 12, -4, 7, 7, 8), PartPose.offset(-8, -14, 0));
-        ra.addOrReplaceChild("weapon", CubeListBuilder.create(), PartPose.ZERO);
-        torso.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(0, 52).addBox(0, -2, -3, 5, 14, 6)
-                .texOffs(24, 52).addBox(-1, 12, -4, 7, 7, 8), PartPose.offset(8, -14, 0));
-        body.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(56, 52).addBox(-3, 0, -3, 6, 16, 6), PartPose.offset(-4, 0, 0));
-        body.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(56, 52).addBox(-3, 0, -3, 6, 16, 6), PartPose.offset(4, 0, 0));
-        body.addOrReplaceChild("pod", CubeListBuilder.create(), PartPose.ZERO);
-        return LayerDefinition.create(m, 128, 128);
-    }
 
     static Map<Integer, AnimClip> clips() {
         Pose cockR = Clips.P().r("rightArm", -0.6f, 0.6f, 0.6f).p("rightArm", 0, 0, 4).r("torso", 0, 0.6f, 0).r("head", 0, -0.4f, 0).r("leftArm", -0.9f, -0.3f, -0.2f)
@@ -62,7 +40,6 @@ public final class EmilHackedClient {
             MEGA_LASER, laser.build());
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, EmilHackedClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<EmilHackedUnit> t) {
         AllyClient.renderer(e, t, ID, 1.0f, u -> AllyClient.tex(ID), r -> new AllyClient.Model<>(r, clips()));
     }

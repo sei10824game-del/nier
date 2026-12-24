@@ -7,29 +7,12 @@ import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Resistance soldier: original design - olive field jacket, scarf, bandana, patched trousers; spear or rifle. */
 public final class ResistanceClient {
     static final String ID = "ally_resistance_soldier";
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        AllyModel.Parts p = AllyModel.humanoid(m, false, -1.3f);
-        p.head().addOrReplaceChild("bandana", CubeListBuilder.create().texOffs(48, 16).addBox(-5, -9, -5, 10, 8, 10)
-                .texOffs(48, 0).addBox(-1, -7, 4.5f, 2, 5, 1), PartPose.ZERO);
-        p.torso().addOrReplaceChild("jacket", CubeListBuilder.create().texOffs(0, 64).addBox(-4.5f, -12.3f, -2.5f, 9, 13, 5), PartPose.ZERO);
-        p.torso().addOrReplaceChild("scarf", CubeListBuilder.create().texOffs(28, 64).addBox(-4.5f, -12.6f, -2.8f, 9, 2, 5.6f), PartPose.ZERO);
-        p.torso().addOrReplaceChild("pouch", CubeListBuilder.create().texOffs(100, 16).addBox(-4.8f, -2, -3, 3, 3, 2), PartPose.ZERO);
-        p.weapon().addOrReplaceChild("spear", AllyModel.spear(), PartPose.ZERO);
-        p.weapon().addOrReplaceChild("gun", AllyModel.rifle(), PartPose.ZERO);
-        return LayerDefinition.create(m, 128, 128);
-    }
 
     static Map<Integer, AnimClip> clips() {
         // underhand grenade lob: reach back with the left hand, step, release at t=14
@@ -46,14 +29,13 @@ public final class ResistanceClient {
     }
 
     static class Model extends AllyClient.Model<ResistanceUnit> {
-        Model(ModelPart r) { super(r, clips(), "body/torso/rightArm/weapon/spear", "body/torso/rightArm/weapon/gun"); }
+        Model(ModelPart r) { super(r, clips()); }
         @Override protected void idle(ResistanceUnit e, float ls, float la, float age, float yaw, float pitch) {
             super.idle(e, ls, la, age, yaw, pitch);
             b("spear").visible = e.getForm() == 0; b("gun").visible = e.getForm() == 1;
         }
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, ResistanceClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<ResistanceUnit> t) {
         AllyClient.renderer(e, t, ID, 0.5f, u -> AllyClient.tex(ID), Model::new);
     }

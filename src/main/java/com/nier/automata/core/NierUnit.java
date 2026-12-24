@@ -92,6 +92,7 @@ public abstract class NierUnit extends PathfinderMob {
             cooldowns.replaceAll((k, v) -> Math.max(0, v - 1));
             if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 5 == 0 && !isCasting()) retarget();
+            if (isAggressive() != (getTarget() != null)) setAggressive(getTarget() != null);   // synced: machine eyes turn red
             if (tickCount % 20 == 0) { bossMusic(); if (getTarget() == null && musicOn && tickCount % 200 == 0) stopMusic(); }
         }
     }

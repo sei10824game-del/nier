@@ -7,49 +7,22 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.boss.BossClient;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Box design: barnacled sea-green armoured head on a submerged neck, EMP core on its brow, four laser masts, a hinged maw and two huge arms. */
 public class GrunModel extends NierModel<GrunUnit> {
-    static final ModelLayerLocation LAYER = BossClient.layer("boss_grun");
     static final ResourceLocation TEX = BossClient.tex("boss_grun"), TEX_CORE = BossClient.tex("boss_grun_core");
     static final String[] LASERS = {"laser0", "laser1", "laser2", "laser3"};
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, GrunModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, GrunModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 4.0f, (GrunUnit u) -> u.getForm() == 0 ? TEX : TEX_CORE, new GrunModel(Meshes.bake(ctx, LAYER))));
-    }
-
-    static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition base = mesh.getRoot().addOrReplaceChild("base", CubeListBuilder.create().texOffs(68, 48).addBox(-8, -20, -6, 16, 20, 12), PartPose.offset(0, 24, 0));
-        PartDefinition head = base.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-10, -14, -8, 20, 14, 16), PartPose.offset(0, -20, 0));
-        head.addOrReplaceChild("core", CubeListBuilder.create().texOffs(72, 0).addBox(-3, -3, -1, 6, 6, 1), PartPose.offset(0, -9, -8));
-        float[][] lp = {{-8, -5}, {8, -5}, {-8, 5}, {8, 5}};
-        for (int i = 0; i < 4; i++)
-            head.addOrReplaceChild(LASERS[i], CubeListBuilder.create().texOffs(72, 8).addBox(-1.5f, -5, -1.5f, 3, 5, 3), PartPose.offset(lp[i][0], -14, lp[i][1]));
-        PartDefinition jaw = head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(0, 30).addBox(-8, 0, -12, 16, 3, 12), PartPose.offset(0, -1, 4));
-        jaw.addOrReplaceChild("maw", CubeListBuilder.create().texOffs(56, 30).addBox(-6, -1.5f, -11, 12, 1, 9), PartPose.ZERO);
-        PartDefinition ra = head.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(0, 48).addBox(-2, -2, -2, 4, 24, 4), PartPose.offsetAndRotation(-10, -10, 0, -0.4f, 0, 0.3f));
-        PartDefinition la = head.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(0, 76).addBox(-2, -2, -2, 4, 24, 4), PartPose.offsetAndRotation(10, -10, 0, -0.4f, 0, -0.3f));
-        ra.addOrReplaceChild("rightHand", CubeListBuilder.create().texOffs(28, 48).addBox(-5, 0, -5, 10, 6, 10), PartPose.offset(0, 22, 0));
-        la.addOrReplaceChild("leftHand", CubeListBuilder.create().texOffs(28, 76).addBox(-5, 0, -5, 10, 6, 10), PartPose.offset(0, 22, 0));
-        head.addOrReplaceChild("rightArm2", CubeListBuilder.create().texOffs(0, 48).addBox(-2, -2, -2, 4, 24, 4), PartPose.offsetAndRotation(-10, -4, 3, 0.1f, 0, 0.25f));
-        head.addOrReplaceChild("leftArm2", CubeListBuilder.create().texOffs(0, 76).addBox(-2, -2, -2, 4, 24, 4), PartPose.offsetAndRotation(10, -4, 3, 0.1f, 0, -0.25f));
-        head.addOrReplaceChild("stack", CubeListBuilder.create().texOffs(72, 8).addBox(-1.5f, -18, -1.5f, 3, 4, 3), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 128, 128);
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 4.0f, (GrunUnit u) -> u.getForm() == 0 ? TEX : TEX_CORE, new GrunModel(Meshes.bake("boss_grun"))));
     }
 
     public GrunModel(ModelPart root) {
         super(root);
-        bind("base", "base/head", "base/head/core", "base/head/laser0", "base/head/laser1", "base/head/laser2", "base/head/laser3",
-             "base/head/jaw", "base/head/jaw/maw", "base/head/rightArm", "base/head/leftArm", "base/head/rightArm/rightHand", "base/head/leftArm/leftHand");
 
         // right arm rears up behind the head (0-24), hammers down at 30, head nods into it
         clip(SMASH, AnimClip.of(50).blend(6)

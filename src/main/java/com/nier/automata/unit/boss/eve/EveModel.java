@@ -7,46 +7,21 @@ import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.boss.BossClient;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Original box design: heavy-set brawler, charcoal plating, oversized gauntlets and pauldrons; rage form glows red. */
 public class EveModel extends NierModel<EveUnit> {
-    static final ModelLayerLocation LAYER = BossClient.layer("boss_eve");
     static final ResourceLocation TEX = BossClient.tex("boss_eve"), TEX_RAGE = BossClient.tex("boss_eve_rage");
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, EveModel::create); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EveModule m) {
-        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.1f, (EveUnit u) -> u.getForm() == 1 ? TEX_RAGE : TEX, new EveModel(Meshes.bake(ctx, LAYER))));
-    }
-
-    static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition body = mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0, 12, 0));
-        PartDefinition torso = body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(16, 16).addBox(-5, -12, -3, 10, 12, 6), PartPose.ZERO);
-        torso.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8), PartPose.offset(0, -12, -0.5f));
-        PartDefinition ra = torso.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(0, 34).addBox(-4, -2, -2.5f, 5, 13, 5)
-                .texOffs(40, 56).addBox(-5, -3.5f, -3, 6, 3, 6), PartPose.offset(-6, -10, 0));
-        PartDefinition la = torso.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(20, 34).addBox(-1, -2, -2.5f, 5, 13, 5)
-                .texOffs(40, 65).addBox(-1, -3.5f, -3, 6, 3, 6), PartPose.offset(6, -10, 0));
-        ra.addOrReplaceChild("rightFist", CubeListBuilder.create().texOffs(40, 34).addBox(-3, 0, -3, 6, 5, 6), PartPose.offset(-1.5f, 10, 0));
-        la.addOrReplaceChild("leftFist", CubeListBuilder.create().texOffs(40, 45).addBox(-3, 0, -3, 6, 5, 6), PartPose.offset(1.5f, 10, 0));
-        body.addOrReplaceChild("rods", CubeListBuilder.create().texOffs(0, 80).addBox(-12, -0.5f, -0.5f, 24, 1, 1)
-                .texOffs(64, 0).addBox(-0.5f, -0.5f, -12, 1, 1, 24), PartPose.offset(0, -8, 0));
-        body.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(0, 52).addBox(-2.5f, 0, -2.5f, 5, 12, 5), PartPose.offset(-2.5f, 0, 0));
-        body.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(20, 52).addBox(-2.5f, 0, -2.5f, 5, 12, 5), PartPose.offset(2.5f, 0, 0));
-        return LayerDefinition.create(mesh, 128, 128);
+        e.registerEntityRenderer(m.type.get(), ctx -> BossClient.scaled(ctx, 1.1f, (EveUnit u) -> u.getForm() == 1 ? TEX_RAGE : TEX, new EveModel(Meshes.bake("boss_eve"))));
     }
 
     public EveModel(ModelPart root) {
         super(root);
-        bind("body", "body/torso", "body/torso/head", "body/torso/rightArm", "body/torso/leftArm", "body/torso/rightArm/rightFist",
-             "body/torso/leftArm/leftFist", "body/rods", "body/rightLeg", "body/leftLeg");
 
         // three-hit combo: right jab (8), left hook (15), overhead double hammer (24)
         clip(FISTS, AnimClip.of(30)

@@ -7,26 +7,12 @@ import com.nier.automata.client.AnimClip.Ease;
 import com.nier.automata.unit.ally.Clips.Pose;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Demolitions researcher: original design - welding goggles, tool vest with charges, tube launcher on the right shoulder. */
 public final class JackassClient {
     static final String ID = "ally_jackass";
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition();
-        AllyModel.Parts p = AllyModel.humanoid(m, false, -1.3f);
-        p.head().addOrReplaceChild("hair", CubeListBuilder.create().texOffs(48, 16).addBox(-4.5f, -8.5f, -4.5f, 9, 5, 9), PartPose.ZERO);
-        p.head().addOrReplaceChild("goggles", CubeListBuilder.create().texOffs(84, 16).addBox(-4.4f, -8, -4.6f, 8.8f, 2, 1), PartPose.ZERO);
-        p.torso().addOrReplaceChild("vest", CubeListBuilder.create().texOffs(0, 64).addBox(-4.5f, -12, -2.6f, 9, 9, 5.2f), PartPose.ZERO);
-        p.torso().addOrReplaceChild("launcher", CubeListBuilder.create().texOffs(0, 80).addBox(-1.5f, -1.5f, -9, 3, 3, 16), PartPose.offset(-5, -14, 0));
-        return LayerDefinition.create(m, 128, 128);
-    }
 
     static Map<Integer, AnimClip> clips() {
         Pose windUp = Clips.P().r("rightArm", -2.8f, 0.3f, 0.3f).r("torso", -0.25f, 0.5f, 0).r("head", -0.1f, -0.4f, 0).p("body", 0, 1.2f, 1.5f)
@@ -49,8 +35,7 @@ public final class JackassClient {
             KICK, Clips.seq(16).key(5, kickWind).key(8, kickHit, Ease.OUT).key(11, kickHit).build());
     }
 
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { AllyClient.layers(e, ID, JackassClient::layer); }
     public static void renderers(EntityRenderersEvent.RegisterRenderers e, EntityType<JackassUnit> t) {
-        AllyClient.renderer(e, t, ID, 0.5f, u -> AllyClient.tex(ID), (ModelPart r) -> new AllyClient.Model<>(r, clips(), "body/torso/launcher"));
+        AllyClient.renderer(e, t, ID, 0.5f, u -> AllyClient.tex(ID), (ModelPart r) -> new AllyClient.Model<>(r, clips()));
     }
 }

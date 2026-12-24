@@ -4,19 +4,18 @@ import static com.nier.automata.client.AnimClip.Ease.*;
 import static com.nier.automata.unit.machine.StubbyUnit.*;
 
 import com.nier.automata.client.AnimClip;
-import com.nier.automata.client.NierModel;
 import com.nier.automata.unit.machine.MachineUnit;
+import com.nier.automata.unit.machine.MachineVariant.Skin;
 import com.nier.automata.unit.machine.MachineVariant.Weapon;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /** Stubby: round head, squat torso, long arms, stub legs; weapon parts toggled per variant. Clips match StubbyUnit frames. */
-public class StubbyModel extends NierModel<MachineUnit> {
+public class StubbyModel extends MachineModel {
     private static final float PI = Mth.PI;
 
     public StubbyModel(ModelPart root) {
         super(root);
-        bind(MachineGeo.STUBBY_PATHS);
 
         // Arm Swipe: right swipe lands t9, left swipe t15 (body twists through both, steps in on each)
         clip(SWIPE, AnimClip.of(24)
@@ -185,15 +184,10 @@ public class StubbyModel extends NierModel<MachineUnit> {
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {
-        var vv = e.v; boolean gun = vv.weapon() == com.nier.automata.unit.machine.MachineVariant.Weapon.GUN;
-        bone("hat").visible = gun; bone("ears").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.BRONZE;
-        bone("drum").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.GRAVE;
-        bone("tiers").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.TIER;
-        bone("jester").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.CLOWN;
-        bone("antlers").visible = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.GRAVE;
         Weapon w = e.v.weapon();
-        bone("bomb").visible = w == Weapon.BOMB; boolean sam = vv.skin() == com.nier.automata.unit.machine.MachineVariant.Skin.SAMURAI; bone("katana").visible = sam; bone("horns").visible = sam; bone("axe").visible = w == Weapon.AXE && !sam; bone("spear").visible = w == Weapon.SPEAR;
-        bone("hammer").visible = w == Weapon.HAMMER; bone("staff").visible = w == Weapon.STAFF; bone("shield").visible = w == Weapon.SHIELD;
+        bone("hat").visible = bone("gun").visible = w == Weapon.GUN; bone("katana").visible = e.v.skin() == Skin.SAMURAI;
+        bone("axe").visible = w == Weapon.AXE && e.v.skin() != Skin.SAMURAI; bone("spear").visible = w == Weapon.SPEAR; bone("hammer").visible = w == Weapon.HAMMER;
+        bone("staff").visible = w == Weapon.STAFF; bone("shield").visible = w == Weapon.SHIELD;
         float c = Mth.cos(ls * 0.9f) * 1.1f * la;
         bone("rightLeg").xRot = c; bone("leftLeg").xRot = -c;
         boolean armed = w != Weapon.NONE && w != Weapon.SHIELD;
@@ -205,4 +199,5 @@ public class StubbyModel extends NierModel<MachineUnit> {
         bone("head").yRot = headYaw * Mth.DEG_TO_RAD; bone("head").xRot = headPitch * Mth.DEG_TO_RAD;
         if (e.getForm() == 1) { body.zRot += Mth.sin(age * 2.5f) * 0.05f; }
     }
+    @Override protected void after(MachineUnit e, float age) { levelShield(); }
 }

@@ -22,40 +22,25 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
     protected final Map<String, float[]> rest = new HashMap<>(); // x,y,z,xr,yr,zr
     private final Map<Integer, AnimClip> clips = new HashMap<>();
     private final Meshes.Rig rig;
-    private Physics physics;
-    private float legLen, ground;
+    private final Physics physics;
+    private final float legLen;
 
     protected NierModel(ModelPart root) {
         this.root = root; bones.put("root", root); rig = Meshes.of(root);
-        if (rig != null) { bones.putAll(rig.bones()); finish(); }
-    }
-
-    /** Call at end of ctor: bind("body", "body/head") - key = last path segment. Bones a mesh does not have become empty dummies, so old code stays valid. */
-    protected final void bind(String... paths) {
-        for (String path : paths) {
-            String key = path.substring(path.lastIndexOf('/') + 1);
-            if (rig != null) { bones.computeIfAbsent(key, k -> new ModelPart(List.of(), Map.of())); continue; }
-            ModelPart p = root;
-            for (String seg : path.split("/")) p = p.getChild(seg);
-            bones.put(key, p);
-        }
-        finish();
-    }
-    private void finish() {
-        bones.forEach((n, p) -> rest.putIfAbsent(n, new float[]{p.x, p.y, p.z, p.xRot, p.yRot, p.zRot}));
-        if (rig != null && physics == null) physics = new Physics(rig, bones);
-        if (bones.containsKey("rightShin")) {
-            legLen = rest.get("rightShin")[1] + rest.get("rightFoot")[1]; ground = 0;
-        }
+        if (rig != null) bones.putAll(rig.bones());
+        bones.forEach((n, p) -> rest.put(n, new float[]{p.x, p.y, p.z, p.xRot, p.yRot, p.zRot}));
+        physics = rig == null ? null : new Physics(rig, bones);
+        legLen = rest.containsKey("rightShin") && rest.containsKey("rightFoot") ? rest.get("rightShin")[1] + rest.get("rightFoot")[1] : 0;
     }
 
     protected final void clip(int skillId, AnimClip c) { clips.put(skillId, c); }
-    public ModelPart bone(String n) { return bones.get(n); }
-    /** True when the unit uses one of the smooth meshes. */
-    protected final boolean meshed() { return rig != null; }
+    /** Bone by name; bones a mesh does not have become empty dummies, so shared animation code can address every variant. */
+    public ModelPart bone(String n) { return bones.computeIfAbsent(n, k -> new ModelPart(List.of(), Map.of())); }
 
     /** Idle / walk / look animation. Bones are already reset to rest. */
     protected abstract void idle(T e, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch);
+    /** Last touch after idle + clip, before joints and physics. */
+    protected void after(T e, float age) {}
     /** Colour multiplier (rgb) of the emissive layer. */
     public float[] glowTint(T e, float age) {
         float k = 0.86f + 0.14f * Mth.sin(age * 0.12f) + (e.isCasting() ? 0.25f : 0f);
@@ -74,6 +59,7 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
         AnimClip c = clips.get(e.getSkillId());
         float t = e.skillTime + (age - e.tickCount);
         if (c != null) c.apply(bones, rest, t);
+        after(e, age);
         if (rig != null) {
             if (legLen > 0) joints(e, c, t, limbSwing, limbSwingAmount, age);
             float hurt = e.hurtTime > 0 ? Mth.sin((e.hurtTime - (age - e.tickCount)) / 10f * Mth.PI) : 0;

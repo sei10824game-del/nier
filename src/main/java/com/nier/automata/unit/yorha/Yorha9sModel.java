@@ -5,37 +5,14 @@ import static com.nier.automata.unit.yorha.Yorha9sUnit.*;
 import com.nier.automata.client.AnimClip;
 import com.nier.automata.client.AnimClip.Ease;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /** Scanner android S: hooded jacket, spiky fringe, cyan visor, one-hand sword, greatsword on back, spear, slate pod. */
 public class Yorha9sModel extends AndroidModel<Yorha9sUnit> {
     public Yorha9sModel(ModelPart root) {
         super(root);
-        bind(paths("torso/hood", "torso/jacketTail", "torso/backBlade", "torso/leftArm/heldGreat", "torso/rightArm/heldSpear"));
         clip(COMBO, combo()); clip(DUAL, dual()); clip(SPEAR, spear()); clip(HACK_STUN, hack(40, 30)); clip(HACK_DESTROY, hack(60, 50));
         clip(POD_GUN, podGunClip()); clip(POD_MISSILE, missile()); clip(EVADE, evadeClip());
-    }
-
-    public static LayerDefinition layer() {
-        MeshDefinition m = new MeshDefinition(); PartDefinition r = m.getRoot();
-        base(r);
-        PartDefinition torso = r.getChild("torso"), head = torso.getChild("head");
-        head.addOrReplaceChild("hairCap", CubeListBuilder.create().texOffs(24, 32).addBox(-4.5f, -8.5f, -4.5f, 9, 3, 9)
-                .texOffs(60, 32).addBox(-1, -10, -3, 2, 2, 3).texOffs(72, 32).addBox(-4.5f, -5.2f, -4.6f, 9, 2, 1), PartPose.ZERO);
-        torso.addOrReplaceChild("hood", CubeListBuilder.create().texOffs(0, 32).addBox(-4.5f, -1, -1, 9, 4, 2), PartPose.offset(0, -12, 3));
-        torso.addOrReplaceChild("jacketTail", CubeListBuilder.create().texOffs(92, 32).addBox(-4, 0, -0.5f, 8, 6, 1), PartPose.offset(0, 0, 2.2f));
-        torso.addOrReplaceChild("backBlade", CubeListBuilder.create().texOffs(84, 48).addBox(-2, -12, 0, 4, 20, 1), PartPose.offsetAndRotation(0, -6, 2.6f, 0, 0, -0.55f));
-        torso.getChild("rightArm").getChild("rightWeapon").addOrReplaceChild("blade", sword(0, 48, 12), PartPose.ZERO);
-        torso.getChild("leftArm").addOrReplaceChild("heldGreat", CubeListBuilder.create().texOffs(32, 48).addBox(-0.5f, -0.5f, -1, 1, 1, 4)
-                .texOffs(76, 48).addBox(-0.5f, -2.5f, -3, 1, 5, 2).texOffs(32, 54).addBox(-0.5f, -2, -21, 1, 4, 18), PartPose.offsetAndRotation(0.5f, 10, 0, 0.35f, 0, 0));
-        torso.getChild("rightArm").addOrReplaceChild("heldSpear", CubeListBuilder.create().texOffs(0, 80).addBox(-0.5f, -0.5f, -22, 1, 1, 28)
-                .texOffs(60, 80).addBox(-0.5f, -1.5f, -27, 1, 3, 5), PartPose.offsetAndRotation(-0.5f, 10, 0, 0.1f, 0, 0));
-        return LayerDefinition.create(m, 128, 128);
     }
 
     @Override protected void idle(Yorha9sUnit e, float ls, float la, float age, float hy, float hp) {

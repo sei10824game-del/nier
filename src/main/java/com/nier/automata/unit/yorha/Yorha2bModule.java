@@ -14,6 +14,5 @@ public class Yorha2bModule extends UnitModule<Yorha2bUnit> {
     @Override public AttributeSupplier.Builder attributes() { return Yorha9sModule.attrs(80, 6, 0.32); }
     @Override public int eggPrimary() { return 0x1c2233; }
     @Override public int eggSecondary() { return 0xc9a35a; }
-    @Override public void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) { Yorha2bClient.layers(e); }
     @Override public void registerRenderers(EntityRenderersEvent.RegisterRenderers e) { Yorha2bClient.renderers(e, this); }
 }

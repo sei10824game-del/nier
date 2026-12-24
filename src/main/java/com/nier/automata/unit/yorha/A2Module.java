@@ -14,6 +14,5 @@ public class A2Module extends UnitModule<A2Unit> {
     @Override public AttributeSupplier.Builder attributes() { return Yorha9sModule.attrs(90, 5, 0.33); }
     @Override public int eggPrimary() { return 0x5a2e1e; }
     @Override public int eggSecondary() { return 0xd94030; }
-    @Override public void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) { A2Client.layers(e); }
     @Override public void registerRenderers(EntityRenderersEvent.RegisterRenderers e) { A2Client.renderers(e, this); }
 }
