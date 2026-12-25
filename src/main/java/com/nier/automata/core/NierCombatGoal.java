@@ -13,6 +13,8 @@ public class NierCombatGoal extends Goal {
 
     @Override public boolean canUse() { return u.isCasting() || u.getTarget() != null && u.getTarget().isAlive() || u.pickForced() != null; }
     @Override public boolean canContinueToUse() { return canUse(); }
+    /** Vanilla ticks goals only every other tick; skills are scripted frame by frame, so every single frame has to run. */
+    @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void stop() { if (u.isCasting()) u.endSkill(); u.getNavigation().stop(); }
 
     @Override public void tick() {
@@ -35,14 +37,15 @@ public class NierCombatGoal extends Goal {
         List<Skill> ok = new ArrayList<>();
         int total = 0;
         for (Skill s : u.skills()) {
+            if (s.cooldown == 0) continue;                                   // transformations and self-destructs: only through forcedSkill()
             if (u.onCooldown(s) || d < s.minRange || d > s.maxRange || !s.condition.test(u)) continue;
             if (s.maxRange > 3 && !u.getSensing().hasLineOfSight(t)) continue;
             ok.add(s); total += s.weight;
         }
         if (!ok.isEmpty()) {
             int r = u.getRandom().nextInt(total);
-            for (Skill s : ok) { r -= s.weight; if (r < 0) { u.faceTarget(t, 180f); u.startSkill(s); u.getNavigation().stop(); return; } }
+            for (Skill s : ok) { r -= s.weight; if (r < 0) { u.faceTarget(t, 180f); u.startSkill(s); u.getNavigation().stop(); s.tick.run(u, t, 0); return; } }
         }
-        if (d > u.preferredRange()) u.getNavigation().moveTo(t, 1.0); else u.getNavigation().stop();
+        if (d > u.preferredRange()) { if (u.getNavigation().isDone() || u.tickCount % 4 == 0) u.getNavigation().moveTo(t, 1.0); } else u.getNavigation().stop();
     }
 }

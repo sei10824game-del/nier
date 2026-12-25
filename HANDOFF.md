@@ -11,7 +11,7 @@ Branch: push to the session's assigned `claude/*` branch (latest work: `claude/d
     rm -rf run/world; timeout 150 ./gradlew runServer --no-daemon --offline    # expect "Done (" and no FATAL (needs run/eula.txt, accepted by the owner)
     # client screenshots under Xvfb (dev harness `PreviewDriver`, enabled by -Ppreview; needs run/world from a server start):
     tools/dev/runprev.sh "ids=a,b;views=30,150;skills=12;frames=0.45;skill=20,21;dist=1;pitch=12"   # -> run/preview/NNN_<id>_{idle,sNN_k}.png, ~4 s per picture
-    tools/dev/runprev.sh "fight=yorha_2b:boss_adam,a2:boss_eve;shots=10;every=14"                   # real AI duels with HUD, boss gauge and effects
+    tools/dev/runprev.sh "fight=yorha_2b:boss_adam,a2:boss_eve;shots=10;every=14;hp=0.2"                   # real AI duels with HUD, boss gauge and effects
     python3 tools/dev/pose.py out.png calm|fight|run|fidget <ids> [views]      # offline view of the stances, seconds instead of minutes
     python3 tools/dev/sheet.py "*_idle.png" <outPrefix>                        # contact sheets; tools/dev/zoom.py for crops
 
@@ -37,6 +37,8 @@ Skin in `MachineVariant.Skin`, variant in `MachineModules`, a build function (or
 - Every entity needs `models/item/<id>_spawn_egg.json` (check.py enforces) and ja/en lang parts.
 - Skill ids must be unique per unit (skillById returns first). Clips are keyed by skill id; bone names must exist in the mesh (missing ones are ignored silently).
 - Preview harness: `ids=` mode uses NoAI entities and runs skill ticks manually; `fight=` mode uses the real AI.
+- `NierCombatGoal` must keep `requiresUpdateEveryTick()`: vanilla ticks goals every other tick, which silently skipped every odd skill frame (2B's self-destruct never went off and looped). The `ids=` preview drives skills itself and hides such bugs: verify behaviour with `fight=` (it logs `DUEL` lines with hp/form/skill@frame; `hp=0.2` starts wounded).
+- A skill with cooldown 0 is never picked at random, only through `forcedSkill()` (transformations, self-destructs).
 - A clip that must aim a gun needs an explicit `rightForearm` track, otherwise the automatic elbow flex lifts the barrel.
 - JVM source encoding is ASCII: avoid non-ASCII literals in Java.
 

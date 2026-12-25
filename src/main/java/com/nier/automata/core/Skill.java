@@ -13,6 +13,7 @@ public final class Skill {
 
     public final int id;
     public final String name;
+    /** cooldown 0 = never picked at random, only started by NierUnit.forcedSkill(). */
     public final int duration, cooldown;
     public final double minRange, maxRange;
     public int weight = 1;

@@ -141,7 +141,7 @@ public final class PreviewDriver {
     }
     private static final String[] VIEWS = System.getProperty("nier.preview.views", "35").split(",");
 
-    /** -Dnier.preview.fight=a:b,c:d : real AI duels with the HUD on, a picture every "every" ticks ("shots" of them), camera from the side. */
+    /** -Dnier.preview.fight=a:b,c:d : real AI duels (hp=0.2 starts them wounded, to test forms and self-destructs) with the HUD on, a picture every "every" ticks ("shots" of them), camera from the side. */
     private static final String FIGHTS = System.getProperty("nier.preview.fight", "");
     private static final NierUnit[] PAIR = new NierUnit[2];
     private static void fight(Minecraft mc, String pair, int num) {
@@ -152,7 +152,7 @@ public final class PreviewDriver {
             for (var en : all) if (en != null && !(en instanceof net.minecraft.world.entity.player.Player)) en.discard();
             for (int k = 0; k < 2; k++) for (UnitModule<?> m : Modules.ALL) if (m.id().equals(id[k])) {
                 @SuppressWarnings("unchecked") NierUnit u = ((EntityType<? extends NierUnit>) m.type.get()).create(lv);
-                u.setPersistenceRequired(); u.moveTo(k == 0 ? -4 : 5, STAGE + 1, 0.5, k == 0 ? -90 : 90, 0); lv.addFreshEntity(u); PAIR[k] = u;
+                u.setPersistenceRequired(); u.moveTo(k == 0 ? -4 : 5, STAGE + 1, 0.5, k == 0 ? -90 : 90, 0); u.setHealth(u.getMaxHealth() * Float.parseFloat(System.getProperty("nier.preview.hp", "1"))); lv.addFreshEntity(u); PAIR[k] = u;
             }
             PAIR[0].setTarget(PAIR[1]); PAIR[1].setTarget(PAIR[0]);
         })));
@@ -165,7 +165,7 @@ public final class PreviewDriver {
                 p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities(); p.setNoGravity(true); p.setInvulnerable(true); p.setDeltaMovement(0, 0, 0);
                 p.teleportTo(p.serverLevel(), c.x, STAGE + 1 + h * 0.75 + 0.6 - p.getEyeHeight() + 0.4, c.z + d, java.util.Set.of(), 180f, 12f);
             })));
-            queue.add(new Step(1, () -> { cur = PAIR[0]; shot(mc, String.format("f%02d_%s_%02d", num, pair.replace(':', '_'), kk)); }));
+            queue.add(new Step(1, () -> { cur = PAIR[0]; for (NierUnit u : PAIR) System.out.println("DUEL " + kk + " " + u.getName().getString() + " hp=" + (int) u.getHealth() + "/" + (int) u.getMaxHealth() + " form=" + u.getForm() + " skill=" + u.getSkillId() + "@" + u.skillTime + (u.isRemoved() ? " gone" : "")); shot(mc, String.format("f%02d_%s_%02d", num, pair.replace(':', '_'), kk)); }));
         }
     }
 
