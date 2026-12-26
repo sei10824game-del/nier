@@ -78,6 +78,9 @@ public class FlyerUnit extends MachineUnit {
                 if (k == 10) { swing(2.6 * s, 160, dmg(1.2), 0.6, false); sound(Snd.SLASH, 1f, 0.7f); }
             }).weight(3));
         }
+        if (v.id().equals("machine_goliath_flyer")) l.add(new Skill(22, "Launch Small Flyers", 44, 240, 0, 32, (u, t, k) -> {
+            if (k == 14 || k == 22 || k == 30) for (NierUnit f : summon("machine_small_flyer", 1, 6, 2, 0.5)) { f.setDeltaMovement(at(0, 0, k == 22 ? 0 : k == 14 ? 1 : -1).subtract(position()).scale(0.5).add(0, 0.35, 0)); sound(Snd.SERVO, 1.2f, 0.8f); }
+        }).weight(4).when(u -> level().getEntities(MachineModules.SMALL_FLYER.type.get(), getBoundingBox().inflate(32), e -> true).size() < 4));
         if (v.flight()) {
             l.add(new Skill(20, "Strafing Run", 40, 80, 6, 26, (u, t, k) -> {
                 if (k >= 8 && k <= 30) { if (t != null) dash(0.35); if (k % 3 == 0) shoot(at(1.2 * v.scale(), 0.2, 0), targetPos(t), 0.9, MachineShot.Kind.HARD_ORB, dmg(0.6)); }

@@ -1,5 +1,6 @@
 package com.nier.automata.client;
 
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nier.automata.NierAutomata;
@@ -35,6 +36,8 @@ public final class Meshes {
     /** Render state read by the cubes: level of detail (0 near, 1 far) and whether only emissive quads are drawn. */
     static int lod = 0;
     static boolean glowPass = false;
+    /** Hologram outline: vertices are whitened (vanilla overlay texture) the more edge-on the surface is to the camera. */
+    public static boolean rim = false;
     /** Receives the pose of every trail bone while the normal pass is drawn; null = off. */
     static TrailSink trails;
     interface TrailSink { void accept(String bone, float[] marker, Matrix4f pose); }
@@ -121,7 +124,7 @@ public final class Meshes {
                 s[o + 3] = b00 * nx + b10 * ny + b20 * nz; s[o + 4] = b01 * nx + b11 * ny + b21 * nz; s[o + 5] = b02 * nx + b12 * ny + b22 * nz;
             }
             for (int i = from; i < q.length; i++) {
-                int k = q[i], o = k * 6, u = k * 8 + 6;
+                int k = q[i], o = k * 6, u = k * 8 + 6; if (rim) { float f = 1 - Math.abs(s[o + 5]); overlay = OverlayTexture.pack((int) (15.9f * f * f), 10); }
                 vc.vertex(s[o], s[o + 1], s[o + 2], r, g, b, a, v[u], v[u + 1], overlay, light, s[o + 3], s[o + 4], s[o + 5]);
             }
         }

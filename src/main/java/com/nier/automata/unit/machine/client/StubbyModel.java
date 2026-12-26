@@ -80,6 +80,11 @@ public class StubbyModel extends MachineModel {
         }
         sra.rot(42, -0.4f, 0, 1.2f).rot(49, -0.6f, 0, 1.4f); sla.rot(42, -0.4f, 0, -1.2f).rot(49, -0.6f, 0, -1.4f);
         srl.rot(42, 0, 0, 0.2f); sll.rot(42, 0, 0, -0.2f); sh.rot(42, -0.5f, 0, 0).rot(49, -0.6f, 0, 0);
+        // Vengeful Child Rocket Ram (23): lifts off, then two head-first dashes (10..22, 26..38)
+        clip(23, AnimClip.of(50).blend(2)
+            .bone("body").rot(0, 0, 0, 0).rot(8, -0.3f, 0, 0).rot(11, 1.35f, 0, 0, OUT).rot(22, 1.35f, 0, 0).rot(25, -0.2f, 0, 0).rot(27, 1.35f, 0, 0, OUT).rot(38, 1.35f, 0, 0).rot(50, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(11, 0.5f, 0, 0.2f).rot(38, 0.5f, 0, 0.2f).rot(50, 0, 0, 0).bone("leftArm").rot(0, 0, 0, 0).rot(11, 0.5f, 0, -0.2f).rot(38, 0.5f, 0, -0.2f).rot(50, 0, 0, 0)
+            .bone("rightLeg").rot(0, 0, 0, 0).rot(11, 0.3f, 0, 0).rot(38, 0.3f, 0, 0).rot(50, 0, 0, 0).bone("leftLeg").rot(0, 0, 0, 0).rot(11, 0.3f, 0, 0).rot(38, 0.3f, 0, 0).rot(50, 0, 0, 0).done());
         clip(SELF_DESTRUCT, sd);
 
         // Orb Burst: arms raised + charge 0-15, ring released t16 (second ring t26 for large)

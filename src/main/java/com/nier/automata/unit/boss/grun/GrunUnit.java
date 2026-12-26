@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * At 33%: Maw Opening -> form 2, the mouth opens: missile storm and maw cannon (the artillery/missile stages).
  */
 public class GrunUnit extends BossUnit {
-    public static final int SMASH = 1, SWEEP = 2, QUAD_LASER = 3, EMP_SHOTS = 4, BREACH = 5, CORE_SPHERES = 6, MAW_OPEN = 7, MISSILES = 8, MAW_CANNON = 9;
+    public static final int SMASH = 1, SWEEP = 2, QUAD_LASER = 3, EMP_SHOTS = 4, BREACH = 5, CORE_SPHERES = 6, MAW_OPEN = 7, MISSILES = 8, MAW_CANNON = 9, SWARM = 10;
     static final int CYAN = 0x40e0ff, LIME = 0xd0ff40, ORANGE = 0xff9a30, RED = 0xff3030;
 
     public GrunUnit(EntityType<? extends GrunUnit> t, Level l) { super(t, l); }
@@ -91,7 +91,12 @@ public class GrunUnit extends BossUnit {
                     BossFx.beam(u, mouth, d, 28, 1.2, k % 2 == 0 ? 0.45f : 0f, BossFx.dust(RED, 2.5f));
                     if (k % 6 == 0) BossFx.sound(u, Snd.CHIME, 3, 0.5f);
                 }
-            }).forms(2, 2).weight(2)
+            }).forms(2, 2).weight(2),
+            // "hundreds of small flyers" defend it
+            new Skill(SWARM, "Flyer Swarm", 60, 260, 0, 40, (u, t, k) -> {
+                if (k == 6) BossFx.sound(u, Snd.ROAR, 3, 0.4f);
+                if (k >= 20 && k <= 44 && k % 6 == 2) for (var f : u.summon("machine_small_flyer", 1, 10, 3, 7)) f.setDeltaMovement(BossFx.fwd(u).yRot(u.getRandom().nextFloat() * 3 - 1.5f).scale(0.4).add(0, 0.4, 0));
+            }).weight(4).when(u -> u.level().getEntities(com.nier.automata.unit.machine.MachineModules.SMALL_FLYER.type.get(), u.getBoundingBox().inflate(32), e -> true).size() < 6)
         );
     }
 }

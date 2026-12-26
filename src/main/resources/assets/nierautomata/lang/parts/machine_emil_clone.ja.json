@@ -1,4 +1,5 @@
 {
  "entity.nierautomata.machine_emil_clone": "エミールのクローン",
- "item.nierautomata.machine_emil_clone_spawn_egg": "エミールのクローンのスポーンエッグ"
+ "item.nierautomata.machine_emil_clone_spawn_egg": "エミールのクローンのスポーンエッグ",
+ "nierautomata.emil_clone": "エミールの複製が自爆シーケンスを開始！ 完了前に破壊せよ"
 }

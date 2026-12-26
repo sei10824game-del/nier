@@ -22,6 +22,27 @@ public class AdamModel extends NierModel<AdamUnit> {
     public AdamModel(ModelPart root) {
         super(root);
 
+        // both hands thrown forward as the arms of light shoot out (12), heave the victim up (30), slam down (42)
+        clip(ENERGY_ARMS, AnimClip.of(54)
+            .bone("body").pos(0, 0, 0, 0).pos(11, 0, 1, 2).pos(13, 0, 1, -2, Ease.OUT).pos(30, 0, 0, 0).pos(38, 0, -1, 1).pos(42, 0, 3, -2, Ease.IN).pos(54, 0, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(11, -0.35f, 0, 0).rot(13, 0.35f, 0, 0, Ease.OUT).rot(20, 0.2f, 0, 0).rot(34, -0.4f, 0, 0).rot(38, -0.45f, 0, 0).rot(42, 0.7f, 0, 0, Ease.IN).rot(48, 0.6f, 0, 0).rot(54, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(13, -0.2f, 0, 0).rot(34, -0.2f, 0, 0).rot(42, -0.4f, 0, 0).rot(54, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(11, 0.7f, 0, 0.5f).rot(13, -1.6f, 0.1f, 0.1f, Ease.OUT).rot(20, -1.5f, 0.1f, 0.1f).rot(34, -2.7f, 0, 0.2f).rot(38, -2.8f, 0, 0.2f).rot(42, -0.8f, 0, 0, Ease.IN).rot(54, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(11, 0.7f, 0, -0.5f).rot(13, -1.6f, -0.1f, -0.1f, Ease.OUT).rot(20, -1.5f, -0.1f, -0.1f).rot(34, -2.7f, 0, -0.2f).rot(38, -2.8f, 0, -0.2f).rot(42, -0.8f, 0, 0, Ease.IN).rot(54, 0, 0, 0)
+            .bone("rightLeg").rot(0, 0, 0, 0).rot(13, 0.5f, 0, 0).rot(42, 0.6f, 0, 0).rot(54, 0, 0, 0)
+            .bone("leftLeg").rot(0, 0, 0, 0).rot(13, -0.6f, 0, 0).rot(42, -0.9f, 0, 0).rot(54, 0, 0, 0).done());
+
+        // curls up behind the shield, then flings everything outward (16)
+        clip(SHIELD_BURST, AnimClip.of(34)
+            .bone("body").pos(0, 0, 0, 0).pos(12, 0, 2, 0).pos(16, 0, -3, 0, Ease.OUT).pos(34, 0, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(12, 0.6f, 0, 0).rot(16, -0.5f, 0, 0, Ease.OUT).rot(24, -0.3f, 0, 0).rot(34, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(12, 0.4f, 0, 0).rot(16, -0.4f, 0, 0).rot(34, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(12, -1.7f, -0.9f, 0).rot(16, -0.4f, 0, 1.7f, Ease.OUT).rot(24, -0.3f, 0, 1.5f).rot(34, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(12, -1.7f, 0.9f, 0).rot(16, -0.4f, 0, -1.7f, Ease.OUT).rot(24, -0.3f, 0, -1.5f).rot(34, 0, 0, 0)
+            .bone("coat").rot(0, 0, 0, 0).rot(12, 0, 0, 0).rot(17, 1.3f, 0, 0, Ease.OUT).rot(34, 0, 0, 0)
+            .bone("rightLeg").rot(0, 0, 0, 0).rot(12, -0.5f, 0, 0).rot(16, 0.2f, 0, 0.2f).rot(34, 0, 0, 0)
+            .bone("leftLeg").rot(0, 0, 0, 0).rot(12, -0.5f, 0, 0).rot(16, 0.2f, 0, -0.2f).rot(34, 0, 0, 0).done());
+
         clip(PHASE_STRIKE, AnimClip.of(24)
             .bone("body").pos(0, 0, 0, 0).pos(5, 0, 3, 0).pos(6, 0, -2, 0, Ease.SNAP).pos(9, 0, 1, -1).pos(12, 0, 2, -3, Ease.OUT).pos(24, 0, 0, 0)
             .bone("torso").rot(0, 0, 0, 0).rot(5, 0.5f, 0.3f, 0).rot(9, -0.2f, 0.9f, 0).rot(12, 0.5f, -0.6f, 0, Ease.OUT).rot(16, 0.4f, -0.7f, 0).rot(24, 0, 0, 0)

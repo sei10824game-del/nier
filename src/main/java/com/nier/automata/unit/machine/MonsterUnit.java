@@ -1,5 +1,6 @@
 package com.nier.automata.unit.machine;
 
+import net.minecraft.world.phys.Vec3;
 import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
@@ -32,6 +33,18 @@ public class MonsterUnit extends MachineUnit {
             if (k >= 14 && k < 26) swing(2.6 * s, 160, dmg(1.2), 0.6, true);
             if (!landed && k >= 18 && onGround()) { landed = true; area(position(), 2.8 * s, dmg(1.6), 1.0, true); dust(position(), 20, 0.7 * s); Fx.shock(level(), position(), 2.5 * s, Fx.MACHINE_HOT); }
         }).weight(2));
+        if (v.id().equals("machine_monster_type")) {   // wiki: enhanced projectiles and a laser from the mouth, "Shin Godzilla" style
+            l.add(new Skill(24, "Atomic Breath", 72, 130, 3, 22, (u, t, k) -> {
+                if (k == 0) lockYaw = t == null ? getYRot() : yawTo(t.position()) - 24;
+                face(lockYaw); Vec3 mouth = at(1.3 * s, 0.95 * s, 0);
+                if (k == 4) sound(Snd.CHARGE, 2f, 0.7f);
+                if (k < 22 && k % 2 == 0) fx(CHARGE_FX, mouth, 4, 0.3, 0);
+                if (k >= 22 && k <= 60) { lockYaw += 48f / 38; Vec3 end = beam(mouth, fwd(lockYaw).add(0, -0.12, 0), 20, dmg(0.7), k); if (k % 3 == 0) fx(ParticleTypes.FLAME, end, 6, 0.4, 0.05); if (k % 6 == 0) sound(Snd.HUM, 2f, 0.7f); }
+            }).weight(4).noTurn());
+            l.add(new Skill(25, "Orb Spray", 40, 70, 4, 20, (u, t, k) -> {
+                if (k >= 12 && k <= 30 && k % 3 == 0) { shoot(at(1.3 * s, 0.95 * s, 0), targetPos(t).add(random.nextGaussian(), random.nextGaussian() * 0.4, random.nextGaussian()), 0.55, k % 2 == 0 ? MachineShot.Kind.HARD_ORB : MachineShot.Kind.ORB, dmg(0.5)); sound(Snd.SHOT, 0.6f, 1.2f); }
+            }).weight(3));
+        }
         if (v.id().equals("machine_hook")) {
             // wiki: telegraphs shockwave by raising an arm (long windup, double-jump over the ring); fires energy orbs at Nier
             l.add(new Skill(TAIL, "Leg Shockwave", 46, 60, 0, 6 * s, (u, t, k) -> {

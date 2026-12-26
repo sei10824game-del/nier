@@ -31,3 +31,16 @@ for q in range(4):
     sheet[s_] = np.clip(1 - np.exp(-d * 1.05), 0, 1) * edge; lum[s_] = np.clip(.74 + 5 * gy + 2 * gx + .16 * (sm(128, 128, 2, 2) - .5), .45, 1)
 k = np.exp(-(np.hypot(np.fft.fftfreq(256)[:, None], np.fft.fftfreq(256)[None]) * 24) ** 2); blur = lambda z: np.real(np.fft.ifft2(np.fft.fft2(z) * k))
 save('textures/vfx/smoke.png', np.clip(blur(sheet), 0, 1) ** 1.25, blur(lum)[..., None].repeat(3, 2))
+# red girls' sphere: glassy dark-red ball with a hot rim (egoorb) and blue-violet lightning inside (egobolt, spun and flickered by the renderer)
+x, y = grid(256); r = np.hypot(x, y); n = sm(256, 256, 7, 7); n2 = sm(256, 256, 14, 14); rim = np.exp(-((r - .88) / .05) ** 2); d = np.clip(.18 + .75 * np.clip(n * 1.9 - .62, 0, 1) + .25 * (n2 - .5) - .25 * r, 0, 1); hi = np.exp(-(((x + .35) / .3) ** 2 + ((y + .42) / .2) ** 2))
+save('textures/vfx/egoorb.png', np.clip((.96 - r) / .03, 0, 1) * np.clip(.74 + .26 * rim + .2 * d, 0, 1), np.stack([.16 + .8 * d + rim + .25 * hi, .01 + .1 * d + .36 * rim + .12 * hi, .02 + .08 * d + .3 * rim + .12 * hi], -1))
+b = np.zeros((256, 256))
+def bolt(p, a, n, w):
+    global b
+    for i in range(n):
+        q = p + np.array((np.cos(a), np.sin(a))) * .11; t = np.clip(((x - p[0]) * (q - p)[0] + (y - p[1]) * (q - p)[1]) / .0121, 0, 1); dd = np.hypot(x - p[0] - t * (q - p)[0], y - p[1] - t * (q - p)[1]); b = np.maximum(b, w * np.exp(-(dd / .011) ** 2) + .4 * w * np.exp(-(dd / .045) ** 2))
+        if np.hypot(*q) > .86: return
+        if rng.random() < .28 and w > .5: bolt(q, a + rng.choice((-1, 1)) * .9, n // 2, w * .7)
+        p = q; a += rng.normal(0, .55)
+for i in range(4): bolt(np.array((.1 * np.cos(i * 1.7), .1 * np.sin(i * 1.7))), i * 1.7 + rng.normal(0, .3), 12, 1.)
+save('textures/vfx/egobolt.png', b * (r < .9), np.stack([.35 + .65 * b ** 3, .4 + .6 * b ** 3, np.ones_like(b)], -1))

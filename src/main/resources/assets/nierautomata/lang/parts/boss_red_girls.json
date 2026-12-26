@@ -1,4 +1,9 @@
 {
  "entity.nierautomata.boss_red_girls": "Red Girls",
- "item.nierautomata.boss_red_girls_spawn_egg": "Red Girls Spawn Egg"
+ "item.nierautomata.boss_red_girls_spawn_egg": "Red Girls Spawn Egg",
+ "nierautomata.red_girls.bar": "%s  [Consciousness data saturation %s%%]",
+ "nierautomata.red_girls.many": "We are one, and yet we are many.",
+ "nierautomata.red_girls.infinite": "We are finite, and yet we are infinite.",
+ "nierautomata.red_girls.rate": "Pod 042: Consciousness data saturation %s%%. Let it multiply.",
+ "nierautomata.red_girls.fracture": "Pod 042: The enemy ego has fractured. They turn on each other."
 }

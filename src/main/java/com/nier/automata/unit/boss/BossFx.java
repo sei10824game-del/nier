@@ -1,5 +1,7 @@
 package com.nier.automata.unit.boss;
 
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.Glow;
@@ -158,6 +160,20 @@ public final class BossFx {
         Vec3 d = toward(u, t);
         float y = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
         u.setYRot(y); u.setYBodyRot(y); u.setYHeadRot(y);
+    }
+    /** Logic virus: the senses of an android (or player) scramble for a few seconds. */
+    static void infect(NierUnit u, LivingEntity e) {
+        e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0, false, false)); e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1, false, false)); e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0, false, false));
+        Fx.burst(u.level(), e.position().add(0, e.getBbHeight() * 0.6, 0), 0xff2040, 10);
+        if (e instanceof net.minecraft.world.entity.player.Player p) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("nierautomata.virus"), true);
+    }
+    /** Expanding ground wave: call once per tick with the growing radius; hits only what stands on the ground inside the band. */
+    public static void wave(NierUnit u, Vec3 c, double r, float mult, int rgb) {
+        Fx.shock(u.level(), c, r, rgb);
+        for (LivingEntity e : u.level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r + 1, 1.2, r + 1), e -> foe(u, e))) {
+            double d = e.position().subtract(c).horizontalDistance();
+            if (Math.abs(d - r) < 0.9 && e.getY() - c.y < 1) hit(u, e, atk(u) * mult, 0.8, 0.35);
+        }
     }
     public static void sound(NierUnit u, SoundEvent s, float vol, float pitch) { u.playSound(s, vol, pitch); }
 }

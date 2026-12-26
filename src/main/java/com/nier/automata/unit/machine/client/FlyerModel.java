@@ -27,6 +27,22 @@ public class FlyerModel extends MachineModel {
         vo.bone("leftArm").rot(0, 0, 0, 0).rot(8, 0.5f, 0, -0.3f).rot(24, 0.5f, 0, -0.3f).rot(30, 0, 0, 0);
         clip(VOLLEY, vo);
 
+        // Strafing Run (20): nose down, thruster wings swept, small recoil on every third tick
+        AnimClip sf = AnimClip.of(40).blend(3);
+        AnimClip.Bone sb = sf.bone("body").rot(0, 0, 0, 0).rot(7, -0.2f, 0, 0.25f).rot(10, 0.35f, 0, -0.1f, OUT).pos(0, 0, 0, 0).pos(8, 0, 0, 0);
+        for (int f = 9; f <= 30; f += 3) sb.pos(f, 0, 0, 0.9f, OUT).pos(f + 2, 0, 0, 0).rot(f, 0.35f, 0, f % 2 == 0 ? 0.12f : -0.12f);
+        sb.rot(40, 0, 0, 0).pos(40, 0, 0, 0);
+        sf.bone("jwingR").rot(0, 0, 0, 0).rot(9, 0, 0.45f, 0.1f).rot(30, 0, 0.45f, 0.1f).rot(40, 0, 0, 0).bone("jwingL").rot(0, 0, 0, 0).rot(9, 0, -0.45f, -0.1f).rot(30, 0, -0.45f, -0.1f).rot(40, 0, 0, 0);
+        clip(20, sf);
+        // Great Sword Pass (21): rolls onto the wing, sword drawn back, barrel roll through the target
+        clip(21, AnimClip.of(34).blend(3)
+            .bone("body").rot(0, 0, 0, 0).rot(8, -0.25f, 0.4f, -0.7f).rot(11, 0.3f, -0.3f, 1.2f, OUT).rot(20, 0.3f, 0, 6.28f).rot(26, -0.1f, 0, 6.28f).rot(34, 0, 0, 6.28f)
+            .bone("gsword").rot(0, 0, 0, 0).rot(8, 0, 1.0f, 0).rot(12, 0, -1.2f, 0, OUT).rot(20, 0, -1.3f, 0).rot(34, 0, 0, 0).done());
+        // Launch Small Flyers (22): hatches swing open one after the other (14, 22, 30) with a jolt
+        AnimClip lf = AnimClip.of(44).blend(3);
+        lf.bone("gpodR").rot(0, 0, 0, 0).rot(12, 0, 0, 0.35f).rot(14, 0, 0, 0.7f, OUT).rot(32, 0, 0, 0.6f).rot(44, 0, 0, 0).bone("gpodL").rot(0, 0, 0, 0).rot(28, 0, 0, -0.35f).rot(30, 0, 0, -0.7f, OUT).rot(36, 0, 0, -0.6f).rot(44, 0, 0, 0)
+          .bone("body").rot(0, 0, 0, 0).rot(10, -0.25f, 0, 0).rot(14, -0.2f, 0, -0.12f, OUT).rot(22, -0.35f, 0, 0, OUT).rot(30, -0.2f, 0, 0.12f, OUT).rot(44, 0, 0, 0).pos(0, 0, 0, 0).pos(12, 0, 0, 0).pos(14, 0, 1.5f, 0, OUT).pos(20, 0, 0, 0).pos(22, 0, 1.5f, 0, OUT).pos(28, 0, 0, 0).pos(30, 0, 1.5f, 0, OUT).pos(44, 0, 0, 0);
+        clip(22, lf);
         // Dive Ram: rear up 0-9, nose-down swept-wing dive 10-23, pull-up 24-35
         clip(DIVE, AnimClip.of(36)
             .bone("body").rot(0, 0, 0, 0).rot(9, -0.55f, 0, 0).rot(11, 1.0f, 0, 0, OUT).rot(23, 1.0f, 0, 0).rot(27, -0.45f, 0, 0).rot(36, 0, 0, 0)

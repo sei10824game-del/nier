@@ -12,6 +12,7 @@ Branch: push to the session's assigned `claude/*` branch (latest work: `claude/d
     # client screenshots under Xvfb (dev harness `PreviewDriver`, enabled by -Ppreview; needs run/world from a server start):
     tools/dev/runprev.sh "ids=a,b;views=30,150;skills=12;frames=0.45;skill=20,21;dist=1;pitch=12"   # -> run/preview/NNN_<id>_{idle,sNN_k}.png, ~4 s per picture
     tools/dev/runprev.sh "fight=yorha_2b:boss_adam,a2:boss_eve;shots=10;every=14;hp=0.2"                   # real AI duels with HUD, boss gauge and effects
+    # fight= options: immortal=1 makes the second unit invulnerable (to watch a boss through all its stages); every run also prints `NOCLIP <id> <skill>` for skills without an animation
     python3 tools/dev/pose.py out.png calm|fight|run|fidget <ids> [views]      # offline view of the stances, seconds instead of minutes
     python3 tools/dev/sheet.py "*_idle.png" <outPrefix>                        # contact sheets; tools/dev/zoom.py for crops
 
@@ -41,6 +42,16 @@ Skin in `MachineVariant.Skin`, variant in `MachineModules`, a build function (or
 - A skill with cooldown 0 is never picked at random, only through `forcedSkill()` (transformations, self-destructs).
 - A clip that must aim a gun needs an explicit `rightForearm` track, otherwise the automatic elbow flex lifts the barrel.
 - JVM source encoding is ASCII: avoid non-ASCII literals in Java.
+
+- `getEntitiesOfClass(Player.class, box)` skips spectators (the preview player is one): use `NierUnit.say()` for dialogue lines.
+- Damage from pods/bullets must use `mobProjectile(null, this)`; `NierUnit.ranged(src)` (Adam's shield, goliath armour) depends on it.
+
+## Red Girls (session 5; `boss/redgirls`)
+One main body (the twins, boss bar, saved) + up to 24 copies of the same entity type (`SIDE` 1/2, `SIZE` 0.75..5.5, no goals, `noPhysics`, never saved, no loot, driven by `swarm()`). `divide()` spawns a copy out of a random member; the pace grows with `rate` (consciousness data saturation, shown in the boss bar), and `rate` grows with the number of living copies. Killing the main body before 100% only revives it (+25%). At 100%: FRACTURE -> form 2, copies of side 1 and 2 fight each other (`rival()`), the twins loop DUEL and die on their own; the kill is credited to the nearest player. Sphere look = `Shot.EGO`. White outline = `Meshes.rim`.
+
+## Wiki audit (session 5): traits added
+Adam ballistic shield that bursts + energy arm grab; Eve scrap levitation (5% max HP of damage breaks it), floating platform, energy arm grab; Simone infection rings, song wave, machine under the dress, hijacked androids (`AllyUnit.hijack()`), faster when hurt (`haste()`); Gruen and Goliath Flyer call small flyers (`summon()`); Ro-Shi drills, spinning lasers, flyers; Ko-Shi laser blade, energy wave (both lose the electric cover after a big attack); Monster Type breath + regeneration; Rabbit is a statue until 60 damage; golden siblings 290 HP, Vengeful Child rocket ram; Emil Clones as a boss with an 8 s countdown; goliaths shrug off bullets; tanks weak from behind.
+Not in the mod at all (wiki units): Auguste, Friedrich, So-Shi, Boku-Shi, Father Servo, Ernst, Immanuel, Jean-Paul, Kierkegaard, the fused Ko-Shi & Ro-Shi, the named villagers.
 
 ## Known gaps / ideas
 Sounds and music are synthesised and were only checked by level/spectrum, never by ear; combat balance and natural-spawn tuning need real play; attack kits without a wiki move list (Goose, Shahriyar, Hansel/Gretel, Wendy) are reconstructed from video frames; Administrators (Automata) and civilians not added.

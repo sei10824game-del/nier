@@ -58,14 +58,14 @@ def remap(dst, src, names, off=(0, 0, 0), sfx='', k=1.0, keep=()):
         f.ao = getattr(mt, 'ao', .42); dst.parts.append((names[b], g, f))
 def redgirl(net=False):
     m = Human('g', Body(child=True)); b = m.b; SKC = 0xf2d6cc; sk = skin(SKC); rd = cloth(0xa8202a, .5, .5, ff=(1.4, .12), tint=0xf08a80); bk = cloth(0x1a171b, .45, .5); lc = 0xc84a4a
-    m.head(face(SKC, eye=0xc02020, brow=0x2a1c1e, lash=0x120c0e, lip=0xb03a3a, mood=.6, eh=.4, ew=.55), SKC); hm = hair(0x1d1719, 0x080607, 0x8a5a5a)
+    m.head(face(SKC, eye=0x7d97ac, brow=0x2a1c1e, lash=0x120c0e, lip=0xb03a3a, mood=.6, eh=.4, ew=.55), SKC); hm = hair(0x1d1719, 0x080607, 0x8a5a5a)
     hairdo(m, hm, ((-46, 2.4, .6, .05, -20), (-28, 1.5, .55, .05, -12), (-9, 1.35, .55, .05, -2), (9, 1.35, .55, .05, 6), (28, 1.5, .55, .05, 16), (46, 2.4, .6, .05, 26)), ((66, 7.5, .75, .2), (88, 9.5, .9, .3)), ((112, 12, 1.1, .4), (140, 13, 1.2, .5), (168, 13.5, 1.25, .5), (194, 13.5, 1.25, .5), (222, 13, 1.2, .5), (250, 12, 1.1, .4)), flare=.03)
     m.add('head', loft([(2.2 * math.sin(a), -5.7 - 2.72 * math.cos(a), -.35 - .4 * math.cos(a), .16, .55) for a in np.linspace(-1.4, 1.4, 17)], 8, 1, (.1, .1)), cloth(0xb01c26, .2, .6)); m.add('head', loft([(1.75 + d, -7.3 + e, -1.0, w, .2) for d, e, w in ((-1.0, -.5, .1), (-.4, -.2, .4), (0, 0, .2), (.5, .3, .4), (1.1, .5, .1))], 7, 2, ref=(0, 0, 1)), cloth(0xb01c26, .2, .6))
-    m.torso(rd, lower=rd); m.arm(bk, bk, sk); m.leg(bk, bk, leather(0x9a1a22, .8, .1), .3); m.shell('chest', [(-1.0, .05), (0, .1), (2, .1), (4.4, .1)], deco(rd, filigree(0x1a171b, -.5, 2.5, .7, 1.8, .12), buttons((0,), (1.2, 2.4, 3.6), .16, 0x1a171b)), 18); m.collar(bk, [(-.8, 1.5, 1.2, 1.25), (-1.8, 1.05, 1.0, 1.05)]); m.add('chest', loft([(-.9, -1.0, -1.35, .08, .34), (0, -1.0, -1.5, .16, .16), (.9, -1.0, -1.35, .08, .34)], 7, 2, ref=(0, 1, 0)), bk)
-    x = -b.shx; m.pair('Arm', loft([(x + .5, -1.2, 0, .5, .6), (x, -.8, 0, 1.15, 1.25), (x - .15, .3, 0, 1.3, 1.4), (x, 1.5, 0, .8, .85)], 14, 2, (.2, .1), wave=lambda a, v: 1 + .07 * np.cos(np.radians(a) * 7)), bk); m.sl('Forearm', [(6.0, .6), (7.2, .95), (8.2, 1.2)], bk, 14, 2, wave=lambda a, v: 1 + .1 * v * np.cos(np.radians(a) * 8)); lh = deco(cloth(0x1a171b, .3), lambda c, r: mix(r, rgb(0x5a3a40), .5 * line(np.hypot(((c.u * 1.6) % 1) - .5, ((c.v * 1.6) % 1) - .5) - .3, .1)))
+    m.torso(rd, lower=rd); m.arm(bk, sk, sk); m.leg(bk, bk, leather(0x9a1a22, .8, .1), .3); m.shell('chest', [(-1.0, .05), (0, .1), (2, .1), (4.4, .1)], deco(rd, filigree(0x1a171b, -.5, 2.5, .7, 1.8, .12), buttons((0,), (1.2, 2.4, 3.6), .16, 0x1a171b)), 18); m.collar(bk, [(-.8, 1.5, 1.2, 1.25), (-1.8, 1.05, 1.0, 1.05)]); m.add('chest', loft([(-.9, -1.0, -1.35, .08, .34), (0, -1.0, -1.5, .16, .16), (.9, -1.0, -1.35, .08, .34)], 7, 2, ref=(0, 1, 0)), bk)
+    x = -b.shx; m.pair('Arm', loft([(x + .5, -1.2, 0, .5, .6), (x, -.8, 0, 1.15, 1.25), (x - .15, .3, 0, 1.3, 1.4), (x, 1.5, 0, .8, .85)], 14, 2, (.2, .1), wave=lambda a, v: 1 + .07 * np.cos(np.radians(a) * 7)), bk); m.sl('Arm', [(3.6, .5), (4.8, .85), (5.7, 1.15)], bk, 14, 2, wave=lambda a, v: 1 + .1 * v * np.cos(np.radians(a) * 8)); lh = deco(cloth(0x1a171b, .3), lambda c, r: mix(r, rgb(0x5a3a40), .5 * line(np.hypot(((c.u * 1.6) % 1) - .5, ((c.v * 1.6) % 1) - .5) - .3, .1)))
     S = [(0, 4.2, .05, 2.05, 1.45, 1.5), (0, 6.6, .05, 3.0, 2.2, 2.4), (0, 9.6, .1, 4.1, 3.3, 3.6), (0, 11.8, .15, 4.9, 4.1, 4.4)]; wv = lambda a, v: 1 + .07 * v * np.cos(np.radians(a) * 12); add_panels(m, 'torso', S, tuple((i * 72 - 36, i * 72 + 36) for i in range(5)), deco(rd, hem(0x1a171b, .2, .9, .5)), bk, wave=wv, n=8); U = [(0, 9.0, .1, 3.7, 2.9, 3.2), (0, 11.4, .15, 4.6, 3.8, 4.1), (0, 13.0, .2, 5.2, 4.4, 4.7)]
     for i in range(5): o, inn = panel(U, i * 72 - 40, i * 72 + 40, 8, wave=wv); m.add(f'sk{i}', o, lh); m.add(f'sk{i}', inn, bk)
-    bw = cloth(0x1a171b, .4); m.add('torso', loft([(-2.0, 4.2, 1.8, .1, .8), (-.8, 4.6, 1.9, .2, .5), (0, 4.6, 1.9, .3, .3), (.8, 4.6, 1.9, .2, .5), (2.0, 4.2, 1.8, .1, .8)], 8, 2, ref=(0, 1, 0)), bw); m.boots(leather(0x9a1a22, .8, .1), 19.4, 1.12)
+    bw = cloth(0x1a171b, .4); m.add('torso', loft([(-2.0, 4.2, 1.8, .1, .8), (-.8, 4.6, 1.9, .2, .5), (0, 4.6, 1.9, .3, .3), (.8, 4.6, 1.9, .2, .5), (2.0, 4.2, 1.8, .1, .8)], 8, 2, ref=(0, 1, 0)), bw); m.boots(leather(0x8a161e, .8, .1), 21.0, 1.08)
     m = headbig(m, 1.2)
     if net:
         def nt(mt):
@@ -75,15 +75,12 @@ def redgirl(net=False):
         m.parts = [(b_, g, nt(mt)) for b_, g, mt in m.parts]
     return m
 def redgirls(net=False):
-    m = Model('boss_red_girls', 1024); gl = glow(0xff3828, base=0x901c14)
+    m = Model('boss_red_girls', 1024)
     for s, x in (('A', -6), ('B', 6)):
         with res(.72): g = redgirl(net)
         m.bone('girl' + s, None, (x, 24 - 15.8 * .74, 0)); 
         for n, p in (('head', 'girl'), ('armR', 'girl'), ('armL', 'girl')): q = g.B[dict(head='head', armR='rightArm', armL='leftArm')[n]]['pivot']; m.bone(n + s, p + s, tuple((q - (0, 24, 0)) * .74 + (x, 24, 0)))
         remap(m, g, {'body': 'girl' + s, 'torso': 'girl' + s, 'chest': 'girl' + s, 'head': 'head' + s, 'rightArm': 'armR' + s, 'leftArm': 'armL' + s, 'rightForearm': 'armR' + s, 'leftForearm': 'armL' + s, **{k: 'girl' + s for k in ('rightLeg', 'leftLeg', 'rightShin', 'leftShin', 'rightFoot', 'leftFoot')}}, (x, 0, 0), s, .74)
-        m.bone('halo' + s, 'head' + s, (x, -1.6, 0)); 
-        for r_, w in ((3.4, .09), (2.8, .05)): m.add('halo' + s, ring(r_, w, 40, 4).rot(90, 0, 0).mv(x, -1.6, 0), gl)
-        for i in range(12): a = i * math.pi / 6; m.add('halo' + s, box((x + 3.1 * math.cos(a), -1.6, 3.1 * math.sin(a)), (.4, .05, .12 + .2 * (i % 2)), .02).rot(0, -30 * i, 0, about=(x + 3.1 * math.cos(a), -1.6, 3.1 * math.sin(a))), gl)
     return m
 if __name__ == '__main__':
     todo = sys.argv[1:] or ['adam', 'eve', 'redgirls']

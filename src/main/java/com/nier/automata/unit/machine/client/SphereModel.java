@@ -77,6 +77,10 @@ public class SphereModel extends MachineModel {
             .bone("rightFin").rot(0, 0, 0, 0).rot(22, 0, 0, 1.1f).rot(60, 0, 0, 1.1f).rot(70, 0, 0, 0)
             .bone("leftFin").rot(0, 0, 0, 0).rot(22, 0, 0, -1.1f).rot(60, 0, 0, -1.1f).rot(70, 0, 0, 0).done());
 
+        // Emil Clones countdown (12, len160): trembles harder and swells with every beat
+        AnimClip cd = AnimClip.of(160).blend(4); AnimClip.Bone cb = cd.bone("ball").pos(0, 0, 0, 0).scale(0, 1, 1, 1);
+        for (int f = 2; f <= 156; f += 2) { float q = f / 160f; cb.pos(f, (f % 4 == 0 ? 0.7f : -0.7f) * q, 0, 0); if (f % 20 == 2) { float z = 1 + 0.35f * q; cb.scale(f, z + 0.1f, z + 0.1f, z + 0.1f).scale(f + 8, z, z, z); } }
+        clip(12, cd);
         // Self-Destruct: overheating shudder while rushing 0-39, swelling 40-49
         AnimClip sd = AnimClip.of(50).blend(2);
         AnimClip.Bone b = sd.bone("ball").pos(0, 0, 0, 0).scale(0, 1, 1, 1).scale(39, 1.05f, 1.05f, 1.05f).scale(49, 1.5f, 1.5f, 1.5f);

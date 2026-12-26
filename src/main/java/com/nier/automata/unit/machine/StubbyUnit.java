@@ -49,6 +49,13 @@ public class StubbyUnit extends MachineUnit {
             if (k < 10) { if (k % 3 == 0) dust(position(), 2, 0.2); }
             else if (k < 20) { dash(0.6 * Math.sqrt(s)); swing(1.3 * s, 90, dmg(1.3), 1.2, true); }
         }));
+        if (v.id().equals("machine_vengeful_child")) l.add(new Skill(23, "Rocket Ram", 50, 50, 2, 20, (u, t, k) -> {
+            if (k < 10) { setDeltaMovement(0, 0.16, 0); if (k == 2) sound(Snd.MISSILE, 1.5f, 1.4f); }
+            if (k == 10 || k == 26) { aim = targetPos(t); hit.clear(); sound(Snd.EVADE, 1.2f, 0.8f); }
+            if (k >= 10 && k < 22 || k >= 26 && k < 38) { Vec3 d = aim.subtract(position()); if (d.lengthSqr() > 1) setDeltaMovement(d.normalize().scale(0.95)); swing(1.8 * s, 360, dmg(1.5), 1.4, true); }
+            else if (k >= 22 && k < 26) setDeltaMovement(getDeltaMovement().multiply(0.5, 0, 0.5).add(0, 0.25, 0));
+            if (k < 40) { fx(ParticleTypes.FLAME, at(-0.4 * s, 0.4 * s, 0), 4, 0.15, 0.04); fx(ParticleTypes.LARGE_SMOKE, at(-0.6 * s, 0.4 * s, 0), 1, 0.1, 0.01); }
+        }).weight(6).when(u -> getHealth() < getMaxHealth() * 0.6f));
         if (w == Weapon.NONE || w == Weapon.SHIELD) l.add(new Skill(ORB, "Energy Round", 26, 60, 4, 16, (u, t, k) -> {
             if (k < 12 && k % 2 == 0) fx(CHARGE_FX, at(0.3 * s, 1.0 * s, 0), 2, 0.1 * s, 0);
             if (k == 12) {
@@ -132,7 +139,7 @@ public class StubbyUnit extends MachineUnit {
             }).weight(2));
             default -> {}
         }
-        if ((w == Weapon.NONE || w == Weapon.BOMB) && v.small()) l.add(selfDestruct = new Skill(SELF_DESTRUCT, "Self-Destruct", 50, 0, 0, 999, (u, t, k) -> {
+        if ((w == Weapon.NONE || w == Weapon.BOMB) && v.small() && v.hp() < 200) l.add(selfDestruct = new Skill(SELF_DESTRUCT, "Self-Destruct", 50, 0, 0, 999, (u, t, k) -> {
             if (k == 0) { setForm(1); sound(Snd.PRIME, 1f, 0.8f); }
             fx(ParticleTypes.LARGE_SMOKE, at(0, 1.4, 0), 1, 0.2, 0.02);
             if (k < 40 && t != null) getNavigation().moveTo(t, 1.6);

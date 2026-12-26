@@ -54,6 +54,11 @@ public final class PreviewDriver {
         int maxSkills = Integer.getInteger("nier.preview.skills", 3);
         mc.options.fov().set(45); mc.options.bobView().set(false); mc.options.renderDistance().set(4); mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
         queue.add(new Step(5, () -> srv(mc, () -> { ServerLevel lv = mc.getSingleplayerServer().overworld(); lv.setDayTime(Integer.getInteger("nier.preview.time", 4000)); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, mc.getSingleplayerServer()); lv.setWeatherParameters(999999, 0, false, false); stage(lv); lv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, mc.getSingleplayerServer()); })));
+        queue.add(new Step(5, () -> { for (UnitModule<?> m : Modules.ALL) {                          // every skill needs its animation
+            @SuppressWarnings("unchecked") NierUnit u = ((EntityType<? extends NierUnit>) m.type.get()).create(mc.level);
+            if (mc.getEntityRenderDispatcher().getRenderer(u) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> r && r.getModel() instanceof NierModel<?> nm)
+                for (Skill s : u.skills()) if (!nm.hasClip(s.id)) System.out.println("NOCLIP " + m.id() + " " + s.id + " " + s.name);
+        } }));
         if (!FIGHTS.isEmpty()) { int k = 0; for (String p : FIGHTS.split(",")) fight(mc, p, k++); return; }
         int n = 0;
         for (UnitModule<?> m : Modules.ALL) {
@@ -152,7 +157,7 @@ public final class PreviewDriver {
             for (var en : all) if (en != null && !(en instanceof net.minecraft.world.entity.player.Player)) en.discard();
             for (int k = 0; k < 2; k++) for (UnitModule<?> m : Modules.ALL) if (m.id().equals(id[k])) {
                 @SuppressWarnings("unchecked") NierUnit u = ((EntityType<? extends NierUnit>) m.type.get()).create(lv);
-                u.setPersistenceRequired(); u.moveTo(k == 0 ? -4 : 5, STAGE + 1, 0.5, k == 0 ? -90 : 90, 0); u.setHealth(u.getMaxHealth() * Float.parseFloat(System.getProperty("nier.preview.hp", "1"))); lv.addFreshEntity(u); PAIR[k] = u;
+                u.setPersistenceRequired(); u.moveTo(k == 0 ? -4 : 5, STAGE + 1, 0.5, k == 0 ? -90 : 90, 0); u.setHealth(u.getMaxHealth() * Float.parseFloat(System.getProperty("nier.preview.hp", "1"))); if (k == 1 && Integer.getInteger("nier.preview.immortal", 0) == 1) u.setInvulnerable(true); lv.addFreshEntity(u); PAIR[k] = u;
             }
             PAIR[0].setTarget(PAIR[1]); PAIR[1].setTarget(PAIR[0]);
         })));

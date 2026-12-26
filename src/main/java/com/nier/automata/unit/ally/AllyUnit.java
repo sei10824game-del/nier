@@ -32,7 +32,12 @@ public abstract class AllyUnit extends NierUnit {
 
     protected AllyUnit(EntityType<? extends NierUnit> type, Level level) { super(type, level); }
 
-    @Override public Faction faction() { return Faction.ANDROID; }
+    private boolean hijacked;
+    /** Strung up by Simone: from now on this body drags itself along and fights for the machines. */
+    public void hijack() { hijacked = true; getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.12); }
+    @Override public Faction faction() { return hijacked ? Faction.MACHINE : Faction.ANDROID; }
+    @Override public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag t) { super.addAdditionalSaveData(t); t.putBoolean("Hijacked", hijacked); }
+    @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag t) { super.readAdditionalSaveData(t); hijacked = t.getBoolean("Hijacked"); }
 
     /** Number of loadout variants picked at spawn (stored as form). 1 = none. */
     protected int variants() { return 1; }
@@ -157,7 +162,7 @@ public abstract class AllyUnit extends NierUnit {
             for (LivingEntity e : foesIn(new AABB(s.pos, next).inflate(s.size))) {
                 if (e.getBoundingBox().inflate(s.size).clip(s.pos, next).isPresent() || e.getBoundingBox().inflate(s.size).contains(next)) {
                     if (s.resetIframes) e.invulnerableTime = 0;
-                    e.hurt(damageSources().mobAttack(this), s.dmg); hit = true; break;
+                    e.hurt(damageSources().mobProjectile(null, this), s.dmg); hit = true; break;
                 }
             }
             if (!hit && !level().getBlockState(net.minecraft.core.BlockPos.containing(next)).getCollisionShape(level(), net.minecraft.core.BlockPos.containing(next)).isEmpty()) hit = true;

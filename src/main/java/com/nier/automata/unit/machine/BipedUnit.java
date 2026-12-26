@@ -1,5 +1,9 @@
 package com.nier.automata.unit.machine;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
+import org.joml.Vector3f;
+import com.nier.automata.core.Glow;
 import com.nier.automata.core.Snd;
 import com.nier.automata.core.Fx;
 import com.nier.automata.core.NierUnit;
@@ -115,6 +119,33 @@ public class BipedUnit extends MachineUnit {
             l.add(new Skill(22, "Rapid Claws", 36, 30, 0, 3.2 * s, (u, t, k) -> {
                 if (k == 8 || k == 12 || k == 16 || k == 20) { swing(3.2 * s, 140, dmg(1.2), 0.5, false); hit.clear(); sound(Snd.SLASH, 1f, 1.2f); }
             }).weight(4).when(u -> getHealth() < getMaxHealth() * 0.25f));
+            if (v.skin() == MachineVariant.Skin.ROSHI) {
+                l.add(new Skill(23, "Drill Ejection", 48, 80, 0, 9, (u, t, k) -> {   // drill spheres shoot out in rapid stabs
+                    if (k >= 12 && k <= 36 && k % 4 == 0) {
+                        Vec3 from = at(0.7 * s, 1.0 * s, ((k / 4) % 3 - 1) * 0.6 * s), to = from.add(targetPos(t).subtract(from).normalize().scale(4.2 * s));
+                        if (level() instanceof ServerLevel sl) Fx.trail(sl, from, to, new Glow(new Vector3f(1f, 0.75f, 0.45f), 1.6f), 0.35);
+                        hit.clear(); for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(from, to).inflate(1), this::foe)) if (e.getBoundingBox().inflate(0.6).clip(from, to).isPresent()) strike(e, dmg(0.6), 0.2);
+                        Fx.burst(level(), to, Fx.MACHINE_HOT, 6); sound(Snd.DRILL, 1f, 1.5f); }
+                }).weight(3).when(u -> getHealth() < getMaxHealth() * 0.7f));
+                l.add(new Skill(24, "Spinning Lasers", 70, 160, 0, 14, (u, t, k) -> {   // last stage; the cover is spent afterwards
+                    if (k < 16 && k % 2 == 0) fx(CHARGE_FX, at(0, 1.4 * s, 0), 4, 0.5 * s, 0);
+                    if (k >= 16 && k <= 60) { float a = getYRot() + (k - 16) * 9; for (int i = 0; i < 3; i++) beam(at(0, 0.8 * s, 0), fwd(a + i * 120).add(0, -0.04, 0), 13, dmg(0.8), k); if (k % 6 == 0) sound(Snd.HUM, 2f, 1.4f); }
+                    if (k == 60) dischargedUntil = tickCount + 160;
+                }).weight(3).noTurn().when(u -> getHealth() < getMaxHealth() * 0.4f));
+                l.add(new Skill(27, "Call Flyers", 40, 300, 0, 30, (u, t, k) -> { if (k == 18) summon("machine_small_flyer", 3, 4, 4, 5); }).weight(2).when(u -> getHealth() < getMaxHealth() * 0.7f));
+            } else {
+                l.add(new Skill(25, "Laser Blade", 44, 60, 0, 5 * s, (u, t, k) -> {   // slash whose edge is a sweeping laser
+                    if (k < 12 && k % 2 == 0) fx(CHARGE_FX, at(0.8 * s, 1.2 * s, 0), 3, 0.3 * s, 0);
+                    if (k == 0) lockYaw = t == null ? getYRot() : yawTo(t.position());
+                    if (k >= 12 && k <= 20 || k >= 28 && k <= 36) { double q = k <= 20 ? (k - 12) / 8.0 : 1 - (k - 28) / 8.0; if (k == 12 || k == 28) { hit.clear(); sound(Snd.SLASH_HEAVY, 1.4f, 0.7f); }
+                        Vec3 from = at(0, 0.9 * s, 0), to = from.add(fwd(lockYaw + (float) (-65 + 130 * q)).scale(4.6 * s)); Fx.beam(level(), from, to, Fx.HACK, 0.22);
+                        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(from, to).inflate(1.5), this::foe)) if (!hit.contains(e.getId()) && e.getBoundingBox().inflate(0.8).clip(from, to).isPresent()) { hit.add(e.getId()); strike(e, dmg(1.3), 0.8); } }
+                }).weight(3).noTurn());
+                l.add(new Skill(26, "Energy Wave", 46, 90, 3, 18, (u, t, k) -> {   // three crescents rolling out along the ground
+                    if (k == 14 || k == 22 || k == 30) { for (int i = -2; i <= 2; i++) shoot(at(0.8 * s, 0.35 * s, 0), at(6, 0.3, i * 1.6), 0.75, MachineShot.Kind.HARD_ORB, dmg(0.7)); Fx.slash(level(), at(0.8 * s, 0.5 * s, 0), getYRot(), 0, 150, 3, Fx.HACK, k == 22 ? -1 : 1); sound(Snd.SLASH_HEAVY, 1.2f, 1.1f); }
+                    if (k == 30) dischargedUntil = tickCount + 120;
+                }).weight(3));
+            }
         }
         if (v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) {   // video: translucent energy bubble raised around themselves; wiki: Gretel spins
             l.add(new Skill(30, "Energy Barrier", 80, 160, 0, 99, (u, t, k) -> {

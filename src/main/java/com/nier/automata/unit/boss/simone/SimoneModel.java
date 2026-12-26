@@ -21,6 +21,30 @@ public class SimoneModel extends NierModel<SimoneUnit> {
         super(root);
 
         // arms gather in (0-10), whole figure whirls 3 turns (10..34), skirt flares outward, unwinds
+        // one hoop conjured from each hand in turn (16, 24), the last from both (32)
+        clip(INFECT, AnimClip.of(46)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(12, -2.6f, 0, 0.9f).rot(16, -1.4f, 0, 0.1f, Ease.OUT).rot(24, -0.8f, 0, 0.7f).rot(29, -2.7f, 0, 0.6f).rot(32, -1.4f, 0.3f, 0, Ease.OUT).rot(46, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(12, -0.5f, 0, -0.8f).rot(20, -2.6f, 0, -0.9f).rot(24, -1.4f, 0, -0.1f, Ease.OUT).rot(29, -2.7f, 0, -0.6f).rot(32, -1.4f, -0.3f, 0, Ease.OUT).rot(46, 0, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(12, -0.1f, 0.4f, 0).rot(16, 0.15f, -0.3f, 0, Ease.OUT).rot(24, 0.15f, 0.3f, 0, Ease.OUT).rot(29, -0.3f, 0, 0).rot(32, 0.25f, 0, 0, Ease.OUT).rot(46, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(12, -0.3f, -0.2f, 0).rot(29, -0.4f, 0, 0).rot(32, 0.1f, 0, 0).rot(46, 0, 0, 0).done());
+        // a held note: head back, arms wide, the skirt flares with every wave
+        clip(WAVE, AnimClip.of(48)
+            .bone("head").rot(0, 0, 0, 0).rot(10, 0.3f, 0, 0).rot(14, -0.7f, 0, 0, Ease.OUT).rot(38, -0.7f, 0, 0.1f).rot(48, 0, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(10, 0.35f, 0, 0).rot(14, -0.35f, 0, 0, Ease.OUT).rot(38, -0.35f, 0, 0).rot(48, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(10, -1.2f, -0.6f, 0).rot(14, -0.6f, 0, 1.7f, Ease.OUT).rot(38, -0.8f, 0, 1.9f).rot(48, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(10, -1.2f, 0.6f, 0).rot(14, -0.6f, 0, -1.7f, Ease.OUT).rot(38, -0.8f, 0, -1.9f).rot(48, 0, 0, 0)
+            .bone("skirt").scale(0, 1, 1, 1).scale(12, 0.9f, 1.04f, 0.9f).scale(15, 1.3f, 0.9f, 1.3f).scale(22, 1.05f, 1, 1.05f).scale(26, 1.25f, 0.92f, 1.25f).scale(48, 1, 1, 1).done());
+        // the dress hikes up and spins while the saws underneath cut three times (12, 17, 22)
+        clip(HIDDEN, AnimClip.of(36)
+            .bone("body").pos(0, 0, 0, 0).pos(8, 0, 2, 0).pos(12, 0, -5, 0, Ease.OUT).pos(26, 0, -5, 0).pos(36, 0, 0, 0)
+            .bone("skirt").rot(0, 0, 0, 0).rot(12, -0.25f, 1.5f, 0).rot(26, 0.25f, 12f, 0, Ease.LINEAR).rot(36, 0, 12.566f, 0).scale(0, 1, 1, 1).scale(12, 1.35f, 0.7f, 1.35f).scale(26, 1.35f, 0.7f, 1.35f).scale(36, 1, 1, 1)
+            .bone("torso").rot(0, 0, 0, 0).rot(12, 0.4f, 0, 0).rot(26, 0.4f, 0, 0).rot(36, 0, 0, 0).bone("head").rot(0, 0, 0, 0).rot(12, -0.1f, 0, 0.3f).rot(26, -0.1f, 0, -0.3f).rot(36, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(12, 0.4f, 0, 1.4f).rot(26, 0.4f, 0, 1.4f).rot(36, 0, 0, 0).bone("leftArm").rot(0, 0, 0, 0).rot(12, 0.4f, 0, -1.4f).rot(26, 0.4f, 0, -1.4f).rot(36, 0, 0, 0).done());
+        // conductor: both hands jerk up the strings (20)
+        clip(PUPPETS, AnimClip.of(40)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(14, -0.7f, 0, 0.5f).rot(20, -2.8f, 0, 0.7f, Ease.OUT).rot(30, -2.6f, 0, 0.8f).rot(40, 0, 0, 0).bone("leftArm").rot(0, 0, 0, 0).rot(14, -0.7f, 0, -0.5f).rot(20, -2.8f, 0, -0.7f, Ease.OUT).rot(30, -2.6f, 0, -0.8f).rot(40, 0, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(14, 0.4f, 0, 0).rot(20, -0.3f, 0, 0, Ease.OUT).rot(40, 0, 0, 0).bone("head").rot(0, 0, 0, 0).rot(14, 0.4f, 0, 0).rot(20, -0.5f, 0, 0.2f, Ease.OUT).rot(40, 0, 0, 0).done());
+
         clip(PIROUETTE, AnimClip.of(40)
             .bone("body").rot(0, 0, 0, 0).rot(10, 0, -0.6f, 0).rot(34, 0, 18.25f, 0, Ease.LINEAR).rot(40, 0, 18.85f, 0, Ease.OUT).pos(0, 0, 0, 0).pos(10, 0, 1, 0).pos(14, 0, -2, 0).pos(34, 0, -2, 0).pos(40, 0, 0, 0)
             .bone("skirt").scale(0, 1, 1, 1).scale(10, 0.95f, 1, 0.95f).scale(14, 1.35f, 0.85f, 1.35f).scale(34, 1.35f, 0.85f, 1.35f).scale(40, 1, 1, 1)

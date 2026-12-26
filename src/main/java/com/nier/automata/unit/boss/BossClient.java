@@ -1,5 +1,6 @@
 package com.nier.automata.unit.boss;
 
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nier.automata.NierAutomata;
 import com.nier.automata.client.NierModel;
@@ -30,6 +31,13 @@ public final class BossClient {
     public static <T extends BossUnit> NierRenderer<T> scaled(EntityRendererProvider.Context ctx, float scale, Function<T, ResourceLocation> tex, NierModel<T> model) {
         return new NierRenderer<T>(ctx, 0.5f * scale, tex, model) {
             @Override protected void scale(T e, PoseStack ps, float pt) { ps.scale(scale, scale, scale); }
+        };
+    }
+    /** Hologram: translucent, size per entity. */
+    public static <T extends BossUnit> NierRenderer<T> projected(EntityRendererProvider.Context ctx, Function<T, Float> size, Function<T, ResourceLocation> tex, NierModel<T> model) {
+        return new NierRenderer<T>(ctx, 0.5f, tex, model) {
+            @Override protected void scale(T e, PoseStack ps, float pt) { float s = size.apply(e); ps.scale(s, s, s); }
+            @Override protected RenderType getRenderType(T e, boolean vis, boolean ghost, boolean outline) { return vis ? RenderType.entityTranslucent(tex.apply(e)) : super.getRenderType(e, vis, ghost, outline); }
         };
     }
 }

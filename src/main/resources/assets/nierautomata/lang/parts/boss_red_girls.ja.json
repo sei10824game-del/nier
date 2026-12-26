@@ -1,4 +1,9 @@
 {
  "entity.nierautomata.boss_red_girls": "赤い少女",
- "item.nierautomata.boss_red_girls_spawn_egg": "赤い少女のスポーンエッグ"
+ "item.nierautomata.boss_red_girls_spawn_egg": "赤い少女のスポーンエッグ",
+ "nierautomata.red_girls.bar": "%s [意識データ飽和率 %s%%]",
+ "nierautomata.red_girls.many": "我々は一つであり、数多でもある",
+ "nierautomata.red_girls.infinite": "我々は有限であり、無限でもある",
+ "nierautomata.red_girls.rate": "ポッド042: 意識データ飽和率 %s%%。提案: 増殖させ続ける",
+ "nierautomata.red_girls.fracture": "ポッド042: 敵プログラムの自我が分裂。相互破壊を開始"
 }

@@ -1,4 +1,5 @@
 {
  "entity.nierautomata.boss_simone": "シモーヌ",
- "item.nierautomata.boss_simone_spawn_egg": "シモーヌのスポーンエッグ"
+ "item.nierautomata.boss_simone_spawn_egg": "シモーヌのスポーンエッグ",
+ "nierautomata.virus": "警告: 論理ウィルスに感染。感覚系に異常"
 }

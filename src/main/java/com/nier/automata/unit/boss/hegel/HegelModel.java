@@ -80,6 +80,11 @@ public class HegelModel extends NierModel<HegelUnit> {
             b.pos(50, 0, 0, 0);
         }
         clip(SPHERE_BURST, sb);
+        // the formation tilts toward the target; every sphere pulls back and kicks as it fires (10, 13 .. 34)
+        AnimClip ff = AnimClip.of(44); AnimClip.Bone fc = ff.bone("core").pos(0, 0, 0, 0).rot(0, 0, 0, 0).rot(8, 0.2f, 0, 0);
+        ff.bone("ring").rot(0, 0, 0, 0).rot(8, 0.35f, 0, 0).rot(36, 0.35f, 0, 0).rot(44, 0, 0, 0);
+        for (int i = 0; i < 8; i++) { int f = 10 + i * 3; ff.bone(SEG[i]).pos(0, 0, 0, 0).pos(f - 4, 0, 0, 0).pos(f - 1, 0, -2, -3).pos(f, 0, 0, 6, Ease.OUT).pos(f + 5, 0, 0, 0).pos(44, 0, 0, 0); }
+        fc.pos(30, 0, 0, 0).pos(33, 0, -2, -3).pos(34, 0, 0, 5, Ease.OUT).pos(44, 0, 0, 0).rot(36, 0.2f, 0, 0).rot(44, 0, 0, 0); clip(FOCUS, ff);
     }
 
     @Override protected void idle(HegelUnit e, float ls, float la, float age, float yaw, float pitch) {

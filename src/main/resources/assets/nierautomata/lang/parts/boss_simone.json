@@ -1,4 +1,5 @@
 {
  "entity.nierautomata.boss_simone": "Simone",
- "item.nierautomata.boss_simone_spawn_egg": "Simone Spawn Egg"
+ "item.nierautomata.boss_simone_spawn_egg": "Simone Spawn Egg",
+ "nierautomata.virus": "WARNING: logic virus infection. Sensory systems compromised."
 }

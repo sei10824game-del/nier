@@ -45,7 +45,10 @@ public abstract class MachineUnit extends NierUnit {
         super.aiStep();
         if (!level().isClientSide && tickCount % 10 == 0 && getTarget() == null) { MachineUnit p = partner(); if (p != null && p.getTarget() != null) setTarget(p.getTarget()); }
         if (!level().isClientSide && v.id().equals("machine_jack") && tickCount % 20 == 0 && getHealth() < getMaxHealth()) heal(getMaxHealth() * 0.01f);   // Jack regrows lost body
-        if (!level().isClientSide && v.electric() && tickCount % 8 == 0) {
+        if (!level().isClientSide && v.id().equals("machine_monster_type") && tickCount % 10 == 0 && tickCount - getLastHurtByMobTimestamp() > 80 && getHealth() < getMaxHealth()) {   // wiki: recovers extremely fast unless kept under fire
+            heal(getMaxHealth() * 0.04f); fx(ParticleTypes.HAPPY_VILLAGER, position().add(0, getBbHeight() * 0.6, 0), 4, getBbWidth() * 0.4, 0);
+        }
+        if (!level().isClientSide && v.electric() && tickCount > dischargedUntil && tickCount % 8 == 0) {
             double r = 2.2 * v.scale() * 0.8;
             Fx.burst(level(), position().add(0, getBbHeight() * 0.5, 0), v.skin() == MachineVariant.Skin.KOSHI ? Fx.HACK : 0xb060ff, 3);
             for (var e : level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, getBoundingBox().inflate(r, 1, r), this::foe)) strike(e, dmg(0.35f), 0.15);
@@ -55,6 +58,14 @@ public abstract class MachineUnit extends NierUnit {
     @Override protected net.minecraft.network.chat.Component bossName() { return v.hp() >= 300 ? net.minecraft.network.chat.Component.translatable("entity.nierautomata." + v.id()) : null; }
 
     @Override protected int revives() { return switch (v.id()) { case "machine_goose" -> 2; case "machine_jack" -> 1; case "machine_kalil" -> 1; default -> 0; }; }
+    /** Ko-Shi / Ro-Shi lose the electric cover for a while after a powerful attack. */
+    protected int dischargedUntil;
+    /** The golden rabbit is a statue until it has taken a good beating. */
+    private float patience = 60;
+    private boolean statue() { return patience > 0 && v.id().equals("machine_park_rabbit"); }
+    @Override protected boolean isImmobile() { return statue() || super.isImmobile(); }
+    @Override public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag t) { super.addAdditionalSaveData(t); t.putFloat("Patience", patience); }
+    @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag t) { super.readAdditionalSaveData(t); if (t.contains("Patience")) patience = t.getFloat("Patience"); }
     @Override public Faction faction() { return v.faction(); }
     @Override public void startSkill(Skill s) {
         hit.clear(); landed = false; lockYaw = getYRot();
@@ -207,11 +218,18 @@ public abstract class MachineUnit extends NierUnit {
 
     /** Shield carriers block frontal hits (80% reduction). Machines never take fall damage. */
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource src, float amt) {
+        if (statue() && !src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (level().isClientSide) return false;
+            patience -= amt; playSound(Snd.GUARD, 1f, 0.7f); fx(ParticleTypes.CRIT, position().add(0, getBbHeight() * 0.6, 0), 6, 0.5, 0.1);
+            if (patience <= 0) { say("rabbit"); playSound(Snd.ROAR, 2f, 1.3f); Fx.burst(level(), position().add(0, getBbHeight() * 0.7, 0), 0xffd040, 30); if (src.getEntity() instanceof LivingEntity e && canAttack(e)) setTarget(e); }
+            return false;
+        }
+        if (this instanceof GoliathUnit && v.skin() != MachineVariant.Skin.REVERSE && v.skin() != MachineVariant.Skin.CUBE && ranged(src)) { playSound(Snd.GUARD, 0.7f, 1.2f); amt *= 0.35f; } // wiki: anti-ballistic shield
         if (v.weapon() == MachineVariant.Weapon.SHIELD && src.getSourcePosition() != null
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) > 0.4) {
             playSound(Snd.GUARD, 1f, 1f); amt *= 0.2f;
         }
-        else if ((v.id().equals("machine_hansel") || v.id().equals("machine_gretel")) && src.getSourcePosition() != null
+        else if ((v.id().equals("machine_hansel") || v.id().equals("machine_gretel") || this instanceof TankUnit) && src.getSourcePosition() != null
                 && src.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3) amt *= 1.5f; // blind spot at the back
         if (v.id().equals("machine_wendy") && tickCount % 200 < 140 && tickCount > eyeOpenUntil) { playSound(Snd.GUARD, 1f, 0.6f); amt *= 0.2f; } // wiki: eye only vulnerable when unshielded
         if (tickCount < barrierUntil) { playSound(Snd.GUARD, 1f, 1.4f); amt *= 0.15f; } // energy bubble

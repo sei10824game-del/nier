@@ -25,6 +25,12 @@ public class GrunModel extends NierModel<GrunUnit> {
         super(root);
 
         // right arm rears up behind the head (0-24), hammers down at 30, head nods into it
+        // bellows with both arms raised while the flyers pour off its back (20..44)
+        clip(SWARM, AnimClip.of(60).blend(6)
+            .bone("head").rot(0, 0, 0, 0).rot(14, -0.35f, 0, 0).rot(20, -0.4f, 0.15f, 0).rot(32, -0.4f, -0.15f, 0).rot(44, -0.4f, 0.1f, 0).rot(60, 0, 0, 0)
+            .bone("jaw").rot(0, 0, 0, 0).rot(14, 0.6f, 0, 0).rot(44, 0.6f, 0, 0).rot(60, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(18, -1.2f, 0, 0.5f).rot(44, -1.3f, 0, 0.55f).rot(60, 0, 0, 0).bone("leftArm").rot(0, 0, 0, 0).rot(18, -1.2f, 0, -0.5f).rot(44, -1.3f, 0, -0.55f).rot(60, 0, 0, 0).done());
+
         clip(SMASH, AnimClip.of(50).blend(6)
             .bone("rightArm").rot(0, 0, 0, 0).rot(22, -2.2f, 0.2f, -0.2f).rot(26, -2.4f, 0.2f, -0.25f).rot(30, 0.2f, 0, 0.1f, Ease.IN).rot(40, 0.15f, 0, 0.1f).rot(50, 0, 0, 0)
             .bone("rightHand").rot(0, 0, 0, 0).rot(22, -0.6f, 0, 0).rot(30, 0.5f, 0, 0, Ease.IN).rot(50, 0, 0, 0)

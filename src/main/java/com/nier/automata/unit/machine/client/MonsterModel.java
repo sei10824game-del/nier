@@ -40,6 +40,16 @@ public class MonsterModel extends MachineModel {
             .bone("armL").rot(0, 0, 0, 0).rot(11, 0.6f, 0, 0).rot(13, -2.2f, 0, -0.3f, OUT).rot(24, -1.2f, 0, 0).rot(38, 0, 0, 0)
             .bone("jaw").rot(0, 0, 0, 0).rot(13, 0.8f, 0, 0).rot(22, 0, 0, 0, SNAP).rot(38, 0, 0, 0).done());
 
+        // Monster Type Atomic Breath (24): head drawn back while the throat charges (0-21), jaws torn open, braced on all fours (22..60)
+        clip(24, AnimClip.of(72).blend(4)
+            .bone("head").rot(0, 0, 0, 0).rot(18, -0.75f, 0, 0).rot(22, 0.1f, 0, 0, OUT).rot(60, 0.1f, 0, 0).rot(72, 0, 0, 0)
+            .bone("jaw").rot(0, 0, 0, 0).rot(18, 0.25f, 0, 0).rot(22, 1.0f, 0, 0, OUT).rot(60, 0.95f, 0, 0).rot(64, 0, 0, 0).rot(72, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(18, -0.2f, 0, 0).rot(22, 0.12f, 0, 0, OUT).rot(60, 0.12f, 0, 0).rot(72, 0, 0, 0).pos(0, 0, 0, 0).pos(18, 0, 0, 2).pos(22, 0, 1, 1, OUT).pos(60, 0, 1, 1.5f).pos(72, 0, 0, 0)
+            .bone("armR").rot(0, 0, 0, 0).rot(22, -0.3f, 0, 0.2f).rot(60, -0.3f, 0, 0.2f).rot(72, 0, 0, 0).bone("armL").rot(0, 0, 0, 0).rot(22, -0.3f, 0, -0.2f).rot(60, -0.3f, 0, -0.2f).rot(72, 0, 0, 0).done());
+        // Monster Type Orb Spray (25): snapping jaws, one round every 3 ticks
+        AnimClip os = AnimClip.of(40).blend(3); AnimClip.Bone oj = os.bone("jaw").rot(0, 0, 0, 0).rot(10, 0.7f, 0, 0), oh = os.bone("head").rot(0, 0, 0, 0).rot(10, -0.25f, 0, 0);
+        for (int f = 12; f <= 30; f += 3) { oj.rot(f, 0.9f, 0, 0, OUT).rot(f + 2, 0.45f, 0, 0); oh.rot(f, -0.12f, f % 2 == 0 ? 0.12f : -0.12f, 0, OUT).rot(f + 2, 0, 0, 0); }
+        oj.rot(40, 0, 0, 0); oh.rot(40, 0, 0, 0); clip(25, os);
         // Hook Leg Shockwave (4, len46): arm raised 8-22 (telegraph), slam + stomp at 24
         clip(4, AnimClip.of(46).blend(3)
             .bone("armR").rot(0, 0, 0, 0).rot(8, -2.6f, 0, 0.3f).rot(22, -2.8f, 0, 0.3f).rot(24, 0.4f, 0, 0, OUT).rot(34, 0.2f, 0, 0).rot(46, 0, 0, 0)

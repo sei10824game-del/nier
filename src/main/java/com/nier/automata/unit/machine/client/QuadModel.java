@@ -44,6 +44,12 @@ public class QuadModel extends MachineModel {
             .bone("head").rot(0, 0, 0, 0).rot(9, 0, -0.5f, 0).rot(12, 0, 0.6f, 0).rot(26, 0, 0, 0)
             .bone("tail").rot(0, 0, 0, 0).rot(9, 0, 1.2f, 0.3f).rot(12, 0, -1.4f, -0.3f, OUT).rot(20, 0, -0.5f, 0).rot(26, 0, 0, 0).done());
 
+        // Goose Shade Volley: wings of shadow raised, head jabs with every bolt (12, 16 .. 32)
+        AnimClip gv = AnimClip.of(40).blend(3); AnimClip.Bone gh = gv.bone("head").rot(0, 0, 0, 0).rot(10, -0.55f, 0, 0);
+        for (int f = 12; f <= 32; f += 4) gh.rot(f, 0.2f, f % 8 == 0 ? -0.25f : 0.25f, 0, OUT).rot(f + 2, -0.3f, 0, 0);
+        gh.rot(40, 0, 0, 0);
+        gv.bone("body").rot(0, 0, 0, 0).rot(10, -0.3f, 0, 0).rot(33, -0.22f, 0, 0).rot(40, 0, 0, 0).pos(0, 0, 0, 0).pos(10, 0, -1, 1).pos(33, 0, -1, 1).pos(40, 0, 0, 0).bone("tail").rot(0, 0, 0, 0).rot(12, 0.6f, 0.4f, 0).rot(22, 0.6f, -0.4f, 0).rot(32, 0.6f, 0.4f, 0).rot(40, 0, 0, 0);
+        clip(4, gv);
         // Goose Dark Beam (20, len64): head lowered and thrust forward charging 0-15, held 16-48
         clip(20, AnimClip.of(64).blend(3)
             .bone("head").rot(0, 0, 0, 0).rot(14, 0.5f, 0, 0).rot(48, 0.5f, 0, 0).rot(64, 0, 0, 0)

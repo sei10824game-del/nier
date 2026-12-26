@@ -111,6 +111,11 @@ public class GoliathModel extends MachineModel {
             .bone("rightArm").rot(0, 0, 0, 0).rot(18, -2.4f, 0, 0.4f).rot(20, -2.4f, 0, 0.4f).rot(22, -1.2f, 0, 0, OUT).rot(34, -1.2f, 0, 0).rot(56, 0, 0, 0)
             .bone("leftArm").rot(0, 0, 0, 0).rot(18, -2.4f, 0, -0.4f).rot(20, -2.4f, 0, -0.4f).rot(22, -1.2f, 0, 0, OUT).rot(34, -1.2f, 0, 0).rot(56, 0, 0, 0)
             .bone("body").rot(0, 0, 0, 0).rot(18, -0.2f, 0, 0).rot(22, 0.15f, 0, 0, OUT).rot(56, 0, 0, 0).done());
+        // Shahriyar Block Rain (30): both arms lifted while the marks glow (8..26), dropped as the blocks hit (28)
+        clip(30, AnimClip.of(46).blend(3)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(12, -2.7f, 0, 0.5f).rot(26, -2.9f, 0, 0.35f).rot(28, -0.7f, 0, 0.3f, OUT).rot(36, -0.7f, 0, 0.3f).rot(46, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(12, -2.7f, 0, -0.5f).rot(26, -2.9f, 0, -0.35f).rot(28, -0.7f, 0, -0.3f, OUT).rot(36, -0.7f, 0, -0.3f).rot(46, 0, 0, 0)
+            .bone("body").rot(0, 0, 0, 0).rot(26, -0.25f, 0, 0).rot(28, 0.3f, 0, 0, OUT).rot(36, 0.25f, 0, 0).rot(46, 0, 0, 0).pos(0, 0, 0, 0).pos(26, 0, -1, 0).pos(28, 0, 2, 0, OUT).pos(46, 0, 0, 0).done());
     }
 
     @Override protected void idle(MachineUnit e, float ls, float la, float age, float headYaw, float headPitch) {

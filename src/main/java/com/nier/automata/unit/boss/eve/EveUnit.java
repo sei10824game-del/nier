@@ -1,5 +1,14 @@
 package com.nier.automata.unit.boss.eve;
 
+import com.nier.automata.unit.boss.BossOrb;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import java.util.ArrayList;
+import com.nier.automata.core.Shot;
+import com.nier.automata.core.Fx;
+import net.minecraft.world.damagesource.DamageSource;
 import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.boss.BossFx;
@@ -15,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  * meteor leap. At 50% HP: Eve's Rage -> form 1 (glowing) adding radial energy barrages and rotating chain beams.
  */
 public class EveUnit extends BossUnit {
-    public static final int FISTS = 1, POUND = 2, RUSH = 3, PIPE_STORM = 4, LEAP = 5, RAGE = 6, BARRAGE = 7, CHAIN_BEAMS = 8;
+    public static final int FISTS = 1, POUND = 2, RUSH = 3, PIPE_STORM = 4, LEAP = 5, RAGE = 6, BARRAGE = 7, CHAIN_BEAMS = 8, SCRAP = 9, PLATFORM = 10, ENERGY_ARMS = 11;
     static final int RED = 0xff3020, GOLD = 0xffc040;
     private Vec3 lockDir = Vec3.ZERO;
 
@@ -23,6 +32,27 @@ public class EveUnit extends BossUnit {
 
     @Override public double preferredRange() { return 2.5; }
     @Override public boolean isPushable() { return false; }
+
+    // ---- telekinesis: machinery torn loose, held in the air and hurled; enough damage breaks his focus ----
+    private static final Block[] MACHINERY = {Blocks.BLAST_FURNACE, Blocks.PISTON, Blocks.IRON_BLOCK, Blocks.ANVIL, Blocks.DISPENSER, Blocks.IRON_TRAPDOOR};
+    private final List<BossOrb> junk = new ArrayList<>(), deck = new ArrayList<>();
+    private float focus;
+    private double floor;
+    private boolean landed;
+    private BossOrb tear(BlockState b, Vec3 at, float size) {
+        BossOrb o = BossFx.orb(this, at, Vec3.ZERO, 0.9f, Block.getId(b), size, BossOrb.STRAIGHT, 220).look(Shot.SCRAP);
+        BossFx.puff(this, at, BossFx.dust(GOLD, 1.2f), 4, 0.3); return o;
+    }
+    private BlockState machinery() { return MACHINERY[random.nextInt(MACHINERY.length)].defaultBlockState(); }
+    private void letGo() { for (BossOrb o : junk) o.drop(); for (BossOrb o : deck) o.drop(); junk.clear(); deck.clear(); setNoGravity(false); }
+    @Override public void endSkill() { super.endSkill(); letGo(); }
+    @Override public boolean hurt(DamageSource src, float amount) {
+        boolean r = super.hurt(src, amount);
+        if (r && !level().isClientSide && (getSkillId() == SCRAP || getSkillId() == PLATFORM) && (focus += amount) > getMaxHealth() * 0.05f) {
+            endSkill(); Fx.burst(level(), position().add(0, 1.2, 0), GOLD, 20); playSound(Snd.GUARD, 1.5f, 0.7f);
+        }
+        return r;
+    }
 
     private boolean rage() { return getForm() == 1; }
 
@@ -89,7 +119,37 @@ public class EveUnit extends BossUnit {
                         BossFx.beam(u, u.position().add(0, 1.2, 0).add(dir.scale(0.8)), dir, 10, 0.5, k % 2 == 0 ? 0.25f : 0f, BossFx.dust(RED, 1.8f));
                     }
                 }
-            }).forms(1, 1).noTurn().weight(2)
+            }).forms(1, 1).noTurn().weight(2),
+            new Skill(SCRAP, "Scrap Levitation", 66, 130, 4, 24, (u, t, k) -> {
+                EveUnit e = (EveUnit) u; int n = 6;
+                if (k == 0) { e.focus = 0; BossFx.sound(u, Snd.HUM, 2, 0.6f); }
+                if (k >= 6 && k < 6 + n * 2 && k % 2 == 0) { double a = k * 1.1; e.junk.add(e.tear(e.machinery(), u.position().add(Math.cos(a) * 2.6, 1, Math.sin(a) * 2.6), 0.55f)); }
+                for (int i = 0; i < e.junk.size(); i++) {
+                    BossOrb o = e.junk.get(i); int go = 32 + i * 5; double a = k * 0.13 + i * Math.PI * 2 / n;
+                    if (k < go) o.setDeltaMovement(u.position().add(Math.cos(a) * 2.6, 2.6 + Math.sin(k * 0.2 + i) * 0.25, Math.sin(a) * 2.6).subtract(o.position()).scale(0.4));
+                    else if (k == go) { o.setDeltaMovement((t == null ? BossFx.fwd(u) : t.getEyePosition().subtract(o.position()).normalize()).scale(1.05)); BossFx.sound(u, Snd.EVADE, 1.2f, 0.6f); }
+                }
+            }).weight(3),
+            // half health: rides a slab of torn up ground and bombards from above, then drops back on the target
+            new Skill(PLATFORM, "Floating Platform", 134, 420, 0, 30, (u, t, k) -> {
+                EveUnit e = (EveUnit) u;
+                if (k == 0) {
+                    e.focus = 0; e.landed = false; e.floor = u.getY(); u.setNoGravity(true); BossFx.sound(u, Snd.QUAKE, 2, 0.7f);
+                    BlockState g = u.level().getBlockState(u.blockPosition().below()); if (g.isAir()) g = Blocks.STONE_BRICKS.defaultBlockState();
+                    for (int i = 0; i < 7; i++) e.deck.add(e.tear(g, u.position().add(0, 0.6, 0), 0.62f));
+                }
+                if (k < 108) {
+                    u.setDeltaMovement(0, Mth.clamp((e.floor + 6.5 - u.getY()) * 0.1, -0.2, 0.3), 0);
+                    for (int i = 0; i < e.deck.size(); i++) { double a = i * Math.PI / 3 + k * 0.01; Vec3 at = u.position().add(i == 6 ? 0 : Math.cos(a), -0.9, i == 6 ? 0 : Math.sin(a)); BossOrb o = e.deck.get(i); o.setDeltaMovement(at.add(u.getDeltaMovement()).subtract(o.position())); }
+                }
+                if (k >= 34 && k <= 98 && k % 9 == 7 && t != null) {
+                    Vec3 from = u.position().add(BossFx.fwd(u).yRot(k % 2 == 0 ? 1.2f : -1.2f).scale(1.8)).add(0, 1.6, 0); BossOrb o = e.tear(e.machinery(), from, 0.7f);
+                    o.setDeltaMovement(t.getEyePosition().subtract(from).normalize().scale(0.85)); BossFx.sound(u, Snd.EVADE, 1.2f, 0.7f);
+                }
+                if (k == 108) { for (BossOrb o : e.deck) o.drop(); e.deck.clear(); if (t != null) { BossFx.warn(u, t.position(), 4, RED); Vec3 d = t.position().subtract(u.position()); u.setDeltaMovement(d.x / 9, -0.7, d.z / 9); u.hurtMarked = true; } u.setNoGravity(false); }
+                if (k > 110 && !e.landed && (u.onGround() || k == 128)) { e.landed = true; BossFx.blast(u, u.position(), 4.5, 1.6f, 1.8, true); Fx.shock(u.level(), u.position(), 5, RED); BossFx.sound(u, Snd.EXPLODE, 2, 0.5f); }
+            }).when(u -> u.getHealth() < u.getMaxHealth() * 0.6f).weight(3),
+            new Skill(ENERGY_ARMS, "Energy Arms", 54, 220, 2, 9, (u, t, k) -> energyArms(u, k, GOLD)).weight(2)
         );
     }
 }

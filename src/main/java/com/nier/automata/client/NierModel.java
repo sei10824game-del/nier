@@ -42,6 +42,7 @@ public abstract class NierModel<T extends NierUnit> extends EntityModel<T> {
     /** Idle / walk / look animation. Bones are already reset to rest. */
     protected abstract void idle(T e, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch);
     /** Last touch after idle, clip and joints, before physics. */
+    public final boolean hasClip(int skill) { return clips.containsKey(skill); }
     protected void after(T e, float age) {}
     /** Colour multiplier (rgb) of the emissive layer. */
     public float[] glowTint(T e, float age) {

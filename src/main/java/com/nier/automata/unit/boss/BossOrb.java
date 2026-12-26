@@ -53,6 +53,13 @@ public class BossOrb extends Projectile implements com.nier.automata.core.Shot {
     }
 
     @Override protected void defineSynchedData() { entityData.define(COLOR, 0xff3060); entityData.define(SIZE, 0.4f); entityData.define(LOOK, 0); }
+    private boolean virus;
+    /** Infects whoever it hits with the logic virus. */
+    public BossOrb virus() { virus = true; return this; }
+    /** Lets go of it: from now on it simply falls. */
+    public void drop() { kind = FALL; }
+    /** Changes the appearance only (Shot.*); SCRAP reads the colour as a block state id. */
+    public BossOrb look(int l) { entityData.set(LOOK, l); return this; }
     @Override public int look() { return entityData.get(LOOK); }
     @Override public int color() { return entityData.get(COLOR); }
     @Override public float radius() { return entityData.get(SIZE) * 0.62f; }
@@ -61,7 +68,7 @@ public class BossOrb extends Projectile implements com.nier.automata.core.Shot {
         super.tick();
         Vec3 v = getDeltaMovement();
         if (level().isClientSide) {
-            if (tickCount % 2 == 0) level().addParticle(Fx.dust(color(), 0.8f + radius()), getX(), getY() + 0.25, getZ(), 0, 0, 0);
+            if (tickCount % 2 == 0 && look() < EGO) level().addParticle(Fx.dust(color(), 0.8f + radius()), getX(), getY() + 0.25, getZ(), 0, 0, 0);
             setPos(getX() + v.x, getY() + v.y, getZ() + v.z);
             return;
         }
@@ -72,7 +79,7 @@ public class BossOrb extends Projectile implements com.nier.automata.core.Shot {
         } else if (kind == FALL) v = v.add(0, -0.04, 0);
         setDeltaMovement(v);
         Vec3 next = position().add(v);
-        double r = entityData.get(SIZE) + 0.3;
+        double r = look() == EGO ? radius() * 0.8 - 0.25 : entityData.get(SIZE) + 0.3;
         if (kind == PULL) {
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7), e -> BossFx.foe(owner, e))) {
                 Vec3 pull = position().subtract(e.position()).normalize().scale(0.09);
@@ -82,7 +89,7 @@ public class BossOrb extends Projectile implements com.nier.automata.core.Shot {
             if (life == 1) BossFx.blast(owner, position(), 3.5, damage, 1.0, false);
         } else {
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(r), e -> BossFx.foe(owner, e))) {
-                e.hurt(damageSources().indirectMagic(this, owner), damage);
+                e.hurt(damageSources().indirectMagic(this, owner), damage); if (virus) BossFx.infect(owner, e);
                 discard(); return;
             }
             if (!level().getBlockState(net.minecraft.core.BlockPos.containing(next)).getCollisionShape(level(), net.minecraft.core.BlockPos.containing(next)).isEmpty()) {

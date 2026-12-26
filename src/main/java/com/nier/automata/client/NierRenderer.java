@@ -28,7 +28,7 @@ public class NierRenderer<T extends NierUnit> extends MobRenderer<T, NierModel<T
     }
     @Override public void render(T e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         this.model = models[Math.min(Math.max(e.getForm(), 0), models.length - 1)];
-        double far = LOD_NEAR * Math.max(1, e.getBbHeight() * 0.5);
+        double far = LOD_NEAR * e.detail() * Math.max(1, e.getBbHeight() * 0.5);
         Meshes.lod = entityRenderDispatcher.distanceToSqr(e) > far * far ? 1 : 0;
         Trails.begin(e, pt);
         super.render(e, yaw, pt, ps, buf, light);

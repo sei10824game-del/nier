@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Sphere machine: rolling ram, bounce slam, orb burst, fin spin; overheats (form 1) and self-destructs at low HP. */
 public class SphereUnit extends MachineUnit {
-    public static final int ROLL = 1, BOUNCE = 2, BURST = 3, FIN_SPIN = 4, SELF_DESTRUCT = 5, DRILL = 6, SAW = 7, WHIP = 8, EYE_BEAM = 9;
+    public static final int ROLL = 1, BOUNCE = 2, BURST = 3, FIN_SPIN = 4, SELF_DESTRUCT = 5, COUNTDOWN = 12, DRILL = 6, SAW = 7, WHIP = 8, EYE_BEAM = 9;
     private Skill selfDestruct;
 
     public SphereUnit(EntityType<? extends NierUnit> t, Level l, MachineVariant v) { super(t, l, v); }
@@ -24,6 +24,7 @@ public class SphereUnit extends MachineUnit {
 
     @Override protected List<Skill> createSkills() {
         final float s = v.scale();
+        final int fuse = headChain() ? 160 : 50;                    // the clones leave time to stop the countdown
         List<Skill> l = new ArrayList<>();
         l.add(new Skill(ROLL, "Rolling Ram", 40, 60, 3, 14, (u, t, k) -> {
             if (k < 10 && k % 3 == 0) dust(position(), 3, 0.2);
@@ -59,21 +60,23 @@ public class SphereUnit extends MachineUnit {
             if (k < 12 && k % 3 == 0) fx(CHARGE_FX, at(-1.5 * s, 0.6 * s, 0), 3, 0.3, 0);
             if (k == 14 || k == 24) { swing(6.0 * s, 330, dmg(1.6), 0.9, false); hit.clear(); sound(Snd.SLASH, 1f, 0.7f); Fx.shock(level(), position(), 5.0 * s, Fx.MACHINE_HOT); }
         }).weight(4).when(u -> v.weapon() == MachineVariant.Weapon.LINK));
-        if (v.id().equals("machine_wendy")) l.add(new Skill(EYE_BEAM, "Eye Beam", 70, 160, 4, 30, (u, t, k) -> {   // wiki: fires a beam once HP is low; eye exposed meanwhile
+        if (v.id().equals("machine_wendy") || headChain()) l.add(new Skill(EYE_BEAM, "Eye Beam", 70, 160, 4, 30, (u, t, k) -> {   // wiki: fires a beam once HP is low; eye exposed meanwhile
             if (k == 0) { eyeOpenUntil = tickCount + 90; if (t != null) lockYaw = yawTo(t.position()); }
             face(lockYaw);
             if (k < 24 && k % 2 == 0) fx(CHARGE_FX, at(0, getBbHeight() * 0.6, 0.8 * s), 4, 0.4, 0);
             if (k >= 24 && k <= 60) { beam(at(0, getBbHeight() * 0.6, 0.8 * s), fwd(lockYaw).add(0, -0.1, 0), 26, dmg(0.9), k); if (k % 6 == 0) sound(Snd.HUM, 2f, 0.8f); }
-        }).weight(5).noTurn().when(u -> getHealth() < getMaxHealth() * 0.6f));
-        l.add(selfDestruct = new Skill(SELF_DESTRUCT, "Self-Destruct", 50, 0, 0, 999, (u, t, k) -> {
-            if (k == 0) { setForm(1); sound(Snd.PRIME, 1f, 0.6f); }
+        }).weight(5).noTurn().when(u -> headChain() || getHealth() < getMaxHealth() * 0.6f));
+        l.add(selfDestruct = new Skill(headChain() ? COUNTDOWN : SELF_DESTRUCT, "Self-Destruct", fuse, 0, 0, 999, (u, t, k) -> {
+            if (k == 0) { if (headChain()) say("emil_clone"); setForm(1); sound(Snd.PRIME, 1f, 0.6f); }
             fx(ParticleTypes.LARGE_SMOKE, at(0, 0.8 * s, 0), 1, 0.2, 0.02);
-            if (k < 40 && t != null) getNavigation().moveTo(t, 1.7);
-            if (k >= 40) { getNavigation().stop(); fx(ParticleTypes.FLAME, at(0, 0.4 * s, 0), 3, 0.3, 0.02); }
-            if (k == 49) { area(position(), 3, dmg(3), 1.5, true); Fx.explode(this, getX(), getY() + 0.4, getZ(), 1.5f); kill(); }
+            if (headChain() && k % 20 == 0) { sound(Snd.PRIME, 2f, 0.6f + k * 0.006f); Fx.shock(level(), position(), 2 + k * 0.05, 0xffffff); }
+            if (k < fuse - 10 && t != null && !headChain()) getNavigation().moveTo(t, 1.7);
+            if (k >= fuse - 10) { getNavigation().stop(); fx(ParticleTypes.FLAME, at(0, 0.4 * s, 0), 3, 0.3, 0.02); }
+            if (k == fuse - 1) { double r = headChain() ? 12 : 3; area(position(), r, dmg(headChain() ? 4 : 3), 1.5, true); Fx.explode(this, getX(), getY() + 0.4, getZ(), headChain() ? 6 : 1.5f); kill(); }
         }).noTarget().when(u -> false));
         return l;
     }
 
-    @Override @Nullable protected Skill forcedSkill() { return getHealth() < getMaxHealth() * 0.25f && !v.id().equals("machine_wendy") ? selfDestruct : null; }
+    private boolean headChain() { return v.id().equals("machine_emil_clone"); }
+    @Override @Nullable protected Skill forcedSkill() { return getHealth() < getMaxHealth() * (headChain() ? 0.12f : 0.25f) && !v.id().equals("machine_wendy") ? selfDestruct : null; }
 }

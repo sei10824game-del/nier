@@ -1,5 +1,7 @@
 package com.nier.automata.unit.boss.adam;
 
+import com.nier.automata.core.Fx;
+import net.minecraft.world.damagesource.DamageSource;
 import com.nier.automata.core.Snd;
 import com.nier.automata.core.Skill;
 import com.nier.automata.unit.boss.BossFx;
@@ -17,13 +19,29 @@ import net.minecraft.world.phys.Vec3;
  * levitating) adding a sword combo and a ring of spikes.
  */
 public class AdamUnit extends BossUnit {
-    public static final int PHASE_STRIKE = 1, SPIKE_LINE = 2, CUBE_VOLLEY = 3, SINGULARITY = 4, BEAM = 5, AWAKEN = 6, BLADE_WALTZ = 7, SPIKE_CROWN = 8;
+    public static final int PHASE_STRIKE = 1, SPIKE_LINE = 2, CUBE_VOLLEY = 3, SINGULARITY = 4, BEAM = 5, AWAKEN = 6, BLADE_WALTZ = 7, SPIKE_CROWN = 8, SHIELD_BURST = 9, ENERGY_ARMS = 10;
     static final int RED = 0xff2a3a, DARK = 0x301018;
     private Vec3 lockDir = Vec3.ZERO;
 
     public AdamUnit(EntityType<? extends AdamUnit> t, Level l) { super(t, l); }
 
     @Override public double preferredRange() { return 7; }
+
+    /** Pod fire and arrows splash on a projected shield; once it has soaked up enough it goes off in the attacker's face. */
+    private float absorbed;
+    private int shieldFx;
+    @Override public boolean hurt(DamageSource src, float amount) {
+        if (!level().isClientSide && getSkillId() != SHIELD_BURST && ranged(src)) {
+            absorbed += amount; amount *= 0.2f;
+            if (tickCount - shieldFx > 3) {
+                shieldFx = tickCount; Vec3 d = src.getEntity().position().subtract(position()).multiply(1, 0, 1).normalize(), c = position().add(d.scale(1.2)).add(0, 1.2, 0), r = d.yRot((float) Math.PI / 2);
+                for (int i = 0; i < 12; i++) BossFx.puff(this, c.add(r.scale(Math.cos(i * Math.PI / 6))).add(0, Math.sin(i * Math.PI / 6), 0), BossFx.dust(RED, 1f), 1, 0);
+                Fx.burst(level(), c, 0xffd0c0, 4); BossFx.sound(this, Snd.GUARD, 1, 1.5f);
+            }
+        }
+        return super.hurt(src, amount);
+    }
+    @Override protected Skill forcedSkill() { return !isCasting() && absorbed >= 30 ? skillById(SHIELD_BURST) : super.forcedSkill(); }
 
     @Override protected List<Skill> createSkills() {
         return List.of(
@@ -79,7 +97,14 @@ public class AdamUnit extends BossUnit {
                 if (k == 14) for (int i = 0; i < 8; i++) BossFx.pillar(u, u.position().add(new Vec3(3, 0, 0).yRot(i * 0.785f)), 1.0, 1.2f, BossFx.dust(RED, 2f));
                 if (k == 24) for (int i = 0; i < 12; i++) BossFx.pillar(u, u.position().add(new Vec3(5.5, 0, 0).yRot(i * 0.524f + 0.26f)), 1.0, 1.2f, BossFx.dust(RED, 2f));
                 if (k == 14 || k == 24) BossFx.sound(u, Snd.SPELL, 2, 0.5f);
-            }).forms(1, 1).noTurn().weight(2)
+            }).forms(1, 1).noTurn().weight(2),
+            new Skill(SHIELD_BURST, "Shield Burst", 34, 0, 0, 99, (u, t, k) -> {
+                if (k == 0) { BossFx.warn(u, u.position(), 5.5, RED); BossFx.sound(u, Snd.CHARGE, 2, 1.8f); }
+                if (k < 14 && k % 2 == 0) BossFx.ring(u, u.position().add(0, 1.2, 0), 3 - k * 0.18, BossFx.dust(0xffd0c0, 1.4f), 16);
+                if (k == 16) { ((AdamUnit) u).absorbed = 0; Fx.burst(u.level(), u.position().add(0, 1.2, 0), RED, 40); Fx.shock(u.level(), u.position(), 5.5, RED);
+                    BossFx.blast(u, u.position(), 5.5, 1.3f, 2.6, true); BossFx.sound(u, Snd.EXPLODE, 1.5f, 1.3f); }
+            }).noTarget().noTurn(),
+            new Skill(ENERGY_ARMS, "Energy Arms", 54, 220, 2, 9, (u, t, k) -> energyArms(u, k, RED)).weight(2)
         );
     }
 }

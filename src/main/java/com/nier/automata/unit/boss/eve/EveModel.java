@@ -24,6 +24,36 @@ public class EveModel extends NierModel<EveUnit> {
         super(root);
 
         // three-hit combo: right jab (8), left hook (15), overhead double hammer (24)
+        // both hands thrown forward as the arms of light shoot out (12), heave the victim up (30), slam down (42)
+        clip(ENERGY_ARMS, AnimClip.of(54)
+            .bone("body").pos(0, 0, 0, 0).pos(11, 0, 1, 2).pos(13, 0, 1, -2, Ease.OUT).pos(30, 0, 0, 0).pos(38, 0, -1, 1).pos(42, 0, 3, -2, Ease.IN).pos(54, 0, 0, 0)
+            .bone("torso").rot(0, 0, 0, 0).rot(11, -0.35f, 0, 0).rot(13, 0.35f, 0, 0, Ease.OUT).rot(20, 0.2f, 0, 0).rot(34, -0.4f, 0, 0).rot(38, -0.45f, 0, 0).rot(42, 0.7f, 0, 0, Ease.IN).rot(48, 0.6f, 0, 0).rot(54, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(13, -0.2f, 0, 0).rot(34, -0.2f, 0, 0).rot(42, -0.4f, 0, 0).rot(54, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(11, 0.7f, 0, 0.5f).rot(13, -1.6f, 0.1f, 0.1f, Ease.OUT).rot(20, -1.5f, 0.1f, 0.1f).rot(34, -2.7f, 0, 0.2f).rot(38, -2.8f, 0, 0.2f).rot(42, -0.8f, 0, 0, Ease.IN).rot(54, 0, 0, 0)
+            .bone("leftArm").rot(0, 0, 0, 0).rot(11, 0.7f, 0, -0.5f).rot(13, -1.6f, -0.1f, -0.1f, Ease.OUT).rot(20, -1.5f, -0.1f, -0.1f).rot(34, -2.7f, 0, -0.2f).rot(38, -2.8f, 0, -0.2f).rot(42, -0.8f, 0, 0, Ease.IN).rot(54, 0, 0, 0)
+            .bone("rightLeg").rot(0, 0, 0, 0).rot(13, 0.5f, 0, 0).rot(42, 0.6f, 0, 0).rot(54, 0, 0, 0)
+            .bone("leftLeg").rot(0, 0, 0, 0).rot(13, -0.6f, 0, 0).rot(42, -0.9f, 0, 0).rot(54, 0, 0, 0).done());
+
+        // telekinesis: palms up while the scrap rises (6..30), then one cast of the hand per piece (32, 37, 42 ...)
+        AnimClip sc = AnimClip.of(66);
+        var sr = sc.bone("rightArm").rot(0, 0, 0, 0).rot(8, -0.9f, 0, 0.9f).rot(28, -2.4f, 0, 0.6f); var sl = sc.bone("leftArm").rot(0, 0, 0, 0).rot(8, -0.9f, 0, -0.9f).rot(28, -2.4f, 0, -0.6f);
+        var st = sc.bone("torso").rot(0, 0, 0, 0).rot(28, -0.25f, 0, 0);
+        for (int i = 0; i < 6; i++) { int g = 32 + i * 5; boolean r = i % 2 == 0; (r ? sr : sl).rot(g - 2, -2.7f, 0, r ? 0.4f : -0.4f).rot(g, -1.3f, r ? -0.3f : 0.3f, 0, Ease.OUT).rot(g + 4, -2.2f, 0, r ? 0.6f : -0.6f); st.rot(g, 0.2f, r ? -0.4f : 0.4f, 0, Ease.OUT); }
+        sr.rot(66, 0, 0, 0); sl.rot(66, 0, 0, 0); st.rot(66, 0, 0, 0);
+        sc.bone("body").pos(0, 0, 0, 0).pos(20, 0, -3, 0).pos(58, 0, -3, 0).pos(66, 0, 0, 0).bone("head").rot(0, 0, 0, 0).rot(20, 0.1f, 0, 0).rot(66, 0, 0, 0)
+          .bone("rightLeg").rot(0, 0, 0, 0).rot(20, 0.15f, 0, 0.08f).rot(58, 0.15f, 0, 0.08f).rot(66, 0, 0, 0).bone("leftLeg").rot(0, 0, 0, 0).rot(20, -0.35f, 0, -0.05f).rot(58, -0.35f, 0, -0.05f).rot(66, 0, 0, 0);
+        clip(SCRAP, sc);
+        // on the floating slab: arms crossed high, casting every 9 ticks, then the plunge (108) and the impact
+        AnimClip pf = AnimClip.of(134);
+        var pr = pf.bone("rightArm").rot(0, 0, 0, 0).rot(14, -1.0f, 0, 1.4f); var pl = pf.bone("leftArm").rot(0, 0, 0, 0).rot(14, -1.0f, 0, -1.4f);
+        for (int g = 34; g <= 97; g += 9) { boolean r = g % 2 == 0; (r ? pr : pl).rot(g - 3, -2.8f, 0, r ? 0.4f : -0.4f).rot(g, -1.2f, r ? -0.3f : 0.3f, 0, Ease.OUT).rot(g + 5, -1.4f, 0, r ? 0.9f : -0.9f); }
+        pr.rot(108, -2.9f, 0, -0.2f).rot(116, -2.9f, 0, -0.2f).rot(119, -0.8f, 0, 0.1f, Ease.IN).rot(134, 0, 0, 0); pl.rot(108, -2.9f, 0, 0.2f).rot(116, -2.9f, 0, 0.2f).rot(119, -0.8f, 0, -0.1f, Ease.IN).rot(134, 0, 0, 0);
+        pf.bone("torso").rot(0, 0, 0, 0).rot(30, 0.15f, 0, 0).rot(104, 0.15f, 0, 0).rot(110, -0.5f, 0, 0).rot(119, 0.9f, 0, 0, Ease.IN).rot(126, 0.8f, 0, 0).rot(134, 0, 0, 0)
+          .bone("head").rot(0, 0, 0, 0).rot(30, 0.35f, 0, 0).rot(104, 0.35f, 0, 0).rot(119, -0.5f, 0, 0).rot(134, 0, 0, 0)
+          .bone("rightLeg").rot(0, 0, 0, 0).rot(108, 0, 0, 0).rot(112, 0.4f, 0, 0).rot(119, -1.1f, 0, 0.2f).rot(126, -1.1f, 0, 0.2f).rot(134, 0, 0, 0).bone("leftLeg").rot(0, 0, 0, 0).rot(108, 0, 0, 0).rot(112, -0.5f, 0, 0).rot(119, 0.7f, 0, -0.2f).rot(126, 0.7f, 0, -0.2f).rot(134, 0, 0, 0)
+          .bone("body").pos(0, 0, 0, 0).pos(116, 0, 0, 0).pos(119, 0, 5, -1, Ease.IN).pos(126, 0, 5, -1).pos(134, 0, 0, 0);
+        clip(PLATFORM, pf);
+
         clip(FISTS, AnimClip.of(30)
             .bone("body").pos(0, 0, 0, 0).pos(6, 0, 1, 1).pos(8, 0, 1, -3, Ease.OUT).pos(13, 0, 1, 0).pos(15, 0, 1, -3, Ease.OUT).pos(21, 0, -1, 1).pos(24, 0, 3, -4, Ease.IN).pos(30, 0, 0, 0)
             .bone("torso").rot(0, 0, 0, 0).rot(6, 0, 0.6f, 0).rot(8, 0.2f, -0.5f, 0, Ease.OUT).rot(13, 0, -0.7f, 0).rot(15, 0.2f, 0.6f, 0, Ease.OUT)

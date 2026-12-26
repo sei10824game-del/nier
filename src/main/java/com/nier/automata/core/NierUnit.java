@@ -50,6 +50,33 @@ public abstract class NierUnit extends PathfinderMob {
     public double preferredRange() { return 2.0; }
     /** Return a skill to force-start now (e.g. phase transition). Checked every tick, ignores cooldown/range. */
     @Nullable protected Skill forcedSkill() { return null; }
+    /** Scales the distance up to which the full mesh is drawn (less for units that come in crowds). */
+    public float detail() { return 1f; }
+    /** Cooldown multiplier (enraged units attack more often). */
+    protected float haste() { return 1f; }
+    /** Hit from afar: arrows, pod fire, spells. */
+    protected final boolean ranged(net.minecraft.world.damagesource.DamageSource src) {
+        Entity a = src.getEntity();
+        return a != null && a != this && (src.getDirectEntity() != a || distanceTo(a) > 5 + getBbWidth() / 2) && !src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+    /** A line of dialogue for every player close by (lang key without the mod prefix). */
+    public final void say(String key, Object... args) {
+        for (Player p : level().players()) if (distanceToSqr(p) < 48 * 48) p.displayClientMessage(Component.translatable("nierautomata." + key, args), true);
+    }
+    /** Calls up to n units of the given id around this one, never more than cap of them nearby. Returns the newcomers. */
+    public final List<NierUnit> summon(String id, int n, int cap, double r, double up) {
+        List<NierUnit> out = new ArrayList<>();
+        var type = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation(com.nier.automata.NierAutomata.MODID, id));
+        if (type == null || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return out;
+        n = Math.min(n, cap - sl.getEntities(type, getBoundingBox().inflate(32), e -> e.isAlive() && e != this).size());
+        for (int i = 0; i < n; i++) if (type.create(sl) instanceof NierUnit u) {
+            double a = random.nextDouble() * Math.PI * 2; u.moveTo(getX() + Math.cos(a) * r, getY() + up, getZ() + Math.sin(a) * r, getYRot(), 0);
+            u.finalizeSpawn(sl, sl.getCurrentDifficultyAt(blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+            u.setTarget(getTarget()); sl.addFreshEntity(u); out.add(u);
+            Fx.burst(sl, u.position().add(0, u.getBbHeight() * 0.5, 0), faction() == Faction.MACHINE ? Fx.MACHINE_HOT : Fx.YORHA, 6);
+        }
+        return out;
+    }
     /** Colour of the light ribbon behind swung weapons. */
     public int trailColor() { return faction() == Faction.MACHINE ? 0xff5a30 : 0xffe6b0; }
     /** Display name used for boss bar; null = no boss bar. */
@@ -73,7 +100,7 @@ public abstract class NierUnit extends PathfinderMob {
     public void startSkill(Skill s) { skillTime = 0; setSkillId(s.id); }
     public void endSkill() {
         Skill s = activeSkill();
-        if (s != null) cooldowns.put(s.id, s.cooldown);
+        if (s != null) cooldowns.put(s.id, (int) (s.cooldown * haste()));
         setSkillId(0); skillTime = 0;
     }
     public boolean onCooldown(Skill s) { return cooldowns.getOrDefault(s.id, 0) > 0; }
@@ -92,7 +119,7 @@ public abstract class NierUnit extends PathfinderMob {
         super.aiStep();
         if (!level().isClientSide) {
             cooldowns.replaceAll((k, v) -> Math.max(0, v - 1));
-            if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
+            if (bossBar != null) { bossBar.setProgress(getHealth() / getMaxHealth()); bossBar.setName(bossName()); }
             if (tickCount % 5 == 0 && !isCasting()) retarget();
             if (isAggressive() != (getTarget() != null)) { setAggressive(getTarget() != null); if (isAggressive() && faction() == Faction.MACHINE) onAlert(); }   // synced: machine eyes turn red
         } else if (isAlive() && !isInvisible()) ambient();

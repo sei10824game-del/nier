@@ -118,6 +118,25 @@ public class BipedModel extends MachineModel {
         clip(21, MachineClips.volley(48, 12, 14, 30, 4, false, "rightArm", "leftArm", "body", "head", -1.55f));
         clip(22, MachineClips.rake(36, "rightArm", "leftArm", "body", 8, 12, 16, 20));
 
+        // Ro-Shi Drill Ejection (23): the body kicks back with every stab (12, 16 .. 36)
+        AnimClip de = AnimClip.of(48).blend(3);
+        AnimClip.Bone db = de.bone("body").rot(0, 0, 0, 0).rot(10, -0.25f, 0, 0).pos(0, 0, 0, 0).pos(10, 0, -1, 1.5f), dh = de.bone("head").rot(0, 0, 0, 0).rot(10, -0.2f, 0, 0);
+        for (int f = 12; f <= 36; f += 4) { float q = ((f / 4) % 3 - 1) * 0.16f; db.rot(f, 0.22f, q, 0, OUT).pos(f, 0, 0, -2.4f, OUT).rot(f + 2, -0.1f, q, 0).pos(f + 2, 0, -0.5f, 1); dh.rot(f, 0.15f, q, 0, OUT); }
+        db.rot(48, 0, 0, 0).pos(48, 0, 0, 0); dh.rot(48, 0, 0, 0); clip(23, de);
+        // Ro-Shi Spinning Lasers (24): sinks, spins up and whirls with the three beams (16..60), then sags, spent
+        clip(24, AnimClip.of(70).blend(3)
+            .bone("body").rot(0, 0, 0, 0).rot(14, 0, 0.6f, 0).rot(16, 0, 0, 0).rot(60, 0, -6.912f, 0, LINEAR).rot(61, 0, -6.912f, 0).rot(66, 0.2f, -6.283f, 0).rot(70, 0, -6.283f, 0).pos(0, 0, 0, 0).pos(14, 0, 3, 0).pos(18, 0, -1, 0, OUT).pos(60, 0, -1, 0).pos(64, 0, 3, 0).pos(70, 0, 0, 0)
+            .bone("head").rot(0, 0, 0, 0).rot(14, 0.3f, 0, 0).rot(18, -0.2f, 0, 0).rot(60, -0.2f, 0, 0).rot(64, 0.5f, 0, 0).rot(70, 0, 0, 0).done());
+        // Ko-Shi Laser Blade (25): two wide cuts of the whole upper body, left to right (12..20) and back (28..36)
+        clip(25, AnimClip.of(44).blend(3)
+            .bone("body").rot(0, 0, 0, 0).rot(10, 0, 0.9f, 0.1f).rot(12, 0, 0.9f, 0.1f).rot(20, 0.1f, -0.9f, -0.1f, LINEAR).rot(26, 0, -1.0f, -0.1f).rot(28, 0, -0.9f, -0.1f).rot(36, 0.1f, 0.9f, 0.1f, LINEAR).rot(44, 0, 0, 0).pos(0, 0, 0, 0).pos(10, 0, 1, 1).pos(16, 0, 0, -2).pos(26, 0, 1, 1).pos(32, 0, 0, -2).pos(44, 0, 0, 0)
+            .bone("rightArm").rot(0, 0, 0, 0).rot(10, -0.5f, 0, 0.5f).rot(20, -0.9f, 0, -0.1f).rot(36, -0.5f, 0, 0.5f).rot(44, 0, 0, 0).bone("leftArm").rot(0, 0, 0, 0).rot(10, -0.9f, 0, 0.1f).rot(20, -0.5f, 0, -0.5f).rot(36, -0.9f, 0, 0.1f).rot(44, 0, 0, 0).done());
+        // Ko-Shi Energy Wave (26): three scooping blows (14, 22, 30)
+        AnimClip ew = AnimClip.of(46).blend(3); AnimClip.Bone eb = ew.bone("body").rot(0, 0, 0, 0).pos(0, 0, 0, 0);
+        for (int i = 0; i < 3; i++) { float q = i % 2 == 0 ? 0.5f : -0.5f; eb.rot(11 + i * 8, -0.35f, q, 0).pos(11 + i * 8, 0, 1, 1.5f).rot(14 + i * 8, 0.35f, -q, 0, OUT).pos(14 + i * 8, 0, 0, -2, OUT); }
+        eb.rot(46, 0, 0, 0).pos(46, 0, 0, 0); clip(26, ew);
+        // Call Flyers (27): head thrown up, a long bellow
+        clip(27, AnimClip.of(40).blend(4).bone("body").rot(0, 0, 0, 0).rot(14, -0.4f, 0, 0).rot(28, -0.4f, 0, 0).rot(40, 0, 0, 0).bone("head").rot(0, 0, 0, 0).rot(14, -0.6f, 0, 0).rot(20, -0.6f, 0.2f, 0).rot(28, -0.6f, -0.2f, 0).rot(40, 0, 0, 0).done());
         // Hansel/Gretel Energy Barrier (30, len80): arms crossed in front, held
         clip(30, AnimClip.of(80).blend(4)
             .bone("rightArm").rot(0, 0, 0, 0).rot(8, -1.1f, 0.6f, 0).rot(72, -1.1f, 0.6f, 0).rot(80, 0, 0, 0)

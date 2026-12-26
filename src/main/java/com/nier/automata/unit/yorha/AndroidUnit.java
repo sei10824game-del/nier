@@ -40,6 +40,8 @@ public abstract class AndroidUnit extends NierUnit {
     public ServerLevel sl() { return (ServerLevel) level(); }
     public Vec3 fwd() { return Vec3.directionFromRotation(0, getYRot()); }
     public boolean foe(LivingEntity e) { return e != this && e.isAlive() && (e == getTarget() || isEnemy(e)); }
+    /** Pod fire counts as a projectile: ballistic shields react to it. */
+    private void shot(LivingEntity e, double dmg) { e.hurt(damageSources().mobProjectile(null, this), (float) dmg * damageMult()); e.invulnerableTime = 0; }
     public void strike(LivingEntity e, double dmg) { e.hurt(damageSources().mobAttack(this), (float) dmg * damageMult()); }
 
     /** Melee arc in front: range (blocks), half angle (deg). Returns hits. */
@@ -86,7 +88,7 @@ public abstract class AndroidUnit extends NierUnit {
         if (t == null) return;
         Vec3 from = podPos(), to = t.getEyePosition().add(random.nextGaussian() * 0.15, random.nextGaussian() * 0.15, random.nextGaussian() * 0.15);
         tracer(from, to, ParticleTypes.ELECTRIC_SPARK, 6);
-        if (hasLineOfSight(t)) { strike(t, dmg); t.invulnerableTime = 0; }
+        if (hasLineOfSight(t)) shot(t, dmg);
         sound(Snd.GUN, 0.5f, 1.8f);
     }
 
@@ -94,7 +96,7 @@ public abstract class AndroidUnit extends NierUnit {
     public void beam(Vec3 from, Vec3 dir, double len, float dmg) {
         Vec3 to = from.add(dir.normalize().scale(len));
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1), this::foe))
-            if (e.getBoundingBox().inflate(0.4).clip(from, to).isPresent()) { strike(e, dmg); e.invulnerableTime = 0; }
+            if (e.getBoundingBox().inflate(0.4).clip(from, to).isPresent()) shot(e, dmg);
         Fx.beam(level(), from, to, Fx.YORHA_DEEP, 0.12);
     }
 
